@@ -21,9 +21,6 @@ export const organizationJsonLd = {
   telephone: "+34616684214",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Avenida Constitución, 4",
-    postalCode: "30008",
-    addressLocality: "Murcia",
     addressCountry: "ES",
   },
 };

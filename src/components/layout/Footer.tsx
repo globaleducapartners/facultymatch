@@ -219,7 +219,7 @@ export function Footer() {
             © {new Date().getFullYear()} FacultyMatch · Grupo Global Educa SL. Todos los derechos reservados.
           </span>
           <span style={{ fontFamily: SANS, fontSize: 12, color: "rgba(255,255,255,0.5)" }}>
-            Murcia · España
+            Spain
           </span>
         </div>
       </div>

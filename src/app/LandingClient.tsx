@@ -142,7 +142,7 @@ const HERO_CARDS: Array<
   | { name: string; role: string; initials: string; from: string; bar: number }
   | { pending: true }
 > = [
-  { name: "Miguel A. Martí", role: "Estrategia empresarial · Murcia", initials: "MA", from: "#1B4FD8", bar: 88 },
+  { name: "Miguel A. Martí", role: "Estrategia empresarial · Spain", initials: "MA", from: "#1B4FD8", bar: 88 },
   { name: "Rocío Guijarro", role: "Marketing y Publicidad · Valencia", initials: "RG", from: "#FF6A1A", bar: 71 },
   { name: "Javier Plitt Stevens", role: "Derecho mercantil · Madrid", initials: "JP", from: "#0D2240", bar: 94 },
   { pending: true },
