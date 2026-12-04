@@ -1,9 +1,10 @@
 // src/app/page.tsx  ← reemplaza el archivo completo
 import type { Metadata } from "next";
 import LandingClient from "./LandingClient";
+import { languageAlternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  alternates: languageAlternates("/", "es"),
   title: "FacultyMatch | Directorio de talento para la educación superior",
   description:
     "El directorio de docentes, investigadores y expertos para instituciones educativas. Perfiles revisados. Contacto directo. Sin intermediarios.",

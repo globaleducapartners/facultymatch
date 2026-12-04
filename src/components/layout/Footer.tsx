@@ -1,9 +1,11 @@
+"use client";
 // src/components/layout/Footer.tsx — FacultyMatch v2
 import Link from "next/link";
 import { CookieSettingsLink } from "./CookieSettingsLink";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 const SANS = `var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif`;
-const WHATSAPP = `https://wa.me/34616684214?text=${encodeURIComponent("Hola, me gustaría obtener más información sobre FacultyMatch.")}`;
 
 const D = {
   dark:   "#071326",
@@ -40,6 +42,9 @@ function WhatsAppIcon() {
 }
 
 export function Footer() {
+  const { locale, t, href } = useI18n();
+  const WHATSAPP = `https://wa.me/34616684214?text=${encodeURIComponent(t("Hola, me gustaría obtener más información sobre FacultyMatch."))}`;
+
   return (
     <footer style={{
       background: D.dark,
@@ -74,7 +79,7 @@ export function Footer() {
           fontFamily: SANS, fontSize: 12, fontWeight: 600, letterSpacing: "0.02em",
           color: "rgba(255,255,255,0.5)",
         }}>
-          Verificado · Sin comisiones · Sin intermediarios
+          {t("Verificado · Sin comisiones · Sin intermediarios")}
         </p>
 
         {/* Top row */}
@@ -99,9 +104,7 @@ export function Footer() {
               fontFamily: SANS, fontSize: 13, color: D.text,
               lineHeight: 1.75, margin: "0 0 22px", maxWidth: 290,
             }}>
-              Conectamos expertos reales con la educación del siglo XXI.
-              Médicos, investigadores, directivos y docentes que quieren
-              dejar su legado en el aula.
+              {t("Conectamos expertos reales con la educación del siglo XXI. Médicos, investigadores, directivos y docentes que quieren dejar su legado en el aula.")}
             </p>
             {/* Contact */}
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 22 }}>
@@ -163,20 +166,21 @@ export function Footer() {
               letterSpacing: "0.14em", textTransform: "uppercase" as const,
               color: "#9DB8FF", marginBottom: 18,
             }}>
-              Plataforma
+              {t("Plataforma")}
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {[
-                { label: "Para docentes",      href: "/faculty" },
-                { label: "Para instituciones", href: "/institutions" },
-                { label: "Precios",            href: "/faculty#precios" },
-                { label: "Recursos",           href: "/resources" },
+                { label: t("Para docentes"),      href: href("/faculty") },
+                { label: t("Para instituciones"), href: href("/institutions") },
+                { label: t("Precios"),            href: href("/faculty#precios") },
+                { label: t("Recursos"),           href: "/resources", spanishOnly: true },
               ].map((l) => (
                 <Link key={l.href} href={l.href} style={{
                   fontFamily: SANS, fontSize: 13, color: D.text,
                   textDecoration: "none",
                 }}>
                   {l.label}
+                  {locale === "en" && l.spanishOnly && <sup style={{ marginLeft: 2, fontSize: 9, fontWeight: 700 }}>ES</sup>}
                 </Link>
               ))}
             </div>
@@ -189,14 +193,14 @@ export function Footer() {
               letterSpacing: "0.14em", textTransform: "uppercase" as const,
               color: "#9DB8FF", marginBottom: 18,
             }}>
-              Legal
+              {t("Legal")}{locale === "en" && ` ${t("(en español)")}`}
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {[
-                { label: "Aviso legal",            href: "/legal" },
-                { label: "Política de privacidad", href: "/privacy" },
-                { label: "Términos de uso",        href: "/terms" },
-                { label: "Política de cookies",    href: "/cookies" },
+                { label: t("Aviso legal"),            href: "/legal" },
+                { label: t("Política de privacidad"), href: "/privacy" },
+                { label: t("Términos de uso"),        href: "/terms" },
+                { label: t("Política de cookies"),    href: "/cookies" },
               ].map((l) => (
                 <Link key={l.href} href={l.href} style={{
                   fontFamily: SANS, fontSize: 13, color: D.text,
@@ -205,7 +209,7 @@ export function Footer() {
                   {l.label}
                 </Link>
               ))}
-              <CookieSettingsLink style={{ fontFamily: SANS, fontSize: 13, color: D.text }} />
+              <CookieSettingsLink style={{ fontFamily: SANS, fontSize: 13, color: D.text }}>{t("Configurar cookies")}</CookieSettingsLink>
             </div>
           </div>
         </div>
@@ -216,11 +220,14 @@ export function Footer() {
           flexWrap: "wrap" as const, gap: 12,
         }}>
           <span style={{ fontFamily: SANS, fontSize: 12, color: "rgba(255,255,255,0.5)" }}>
-            © {new Date().getFullYear()} FacultyMatch · Grupo Global Educa SL. Todos los derechos reservados.
+            © {new Date().getFullYear()} FacultyMatch · Grupo Global Educa SL. {t("Todos los derechos reservados.")}
           </span>
-          <span style={{ fontFamily: SANS, fontSize: 12, color: "rgba(255,255,255,0.5)" }}>
-            Spain
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <LanguageSwitch dark />
+            <span style={{ fontFamily: SANS, fontSize: 12, color: "rgba(255,255,255,0.5)" }}>
+              Spain
+            </span>
+          </div>
         </div>
       </div>
     </footer>

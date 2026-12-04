@@ -13,6 +13,7 @@ export type SiteImage = {
   source: "Pexels" | "Unsplash" | "Pixabay";
   license: string;
   url: string;       // página original de la foto
+  en?: { alt: string; title: string }; // solo las fotos de páginas traducidas
 };
 
 const pexels = (id: number) => `https://www.pexels.com/photo/${id}/`;
@@ -21,60 +22,70 @@ const pixabay = (id: number) => `https://pixabay.com/photos/id-${id}/`;
 
 export const IMAGES = {
   docenteTableta: {
+    en: { alt: "Faculty expert with a tablet in a meeting room, a profile from a directory of verified faculty", title: "Verified faculty and experts for higher education" },
     src: "/images/docente-experta-con-tableta.jpg", width: 1100, height: 1647,
     alt: "Docente experta con una tableta en una sala de reuniones, perfil de un directorio de docentes verificados",
     title: "Docentes y expertos verificados para educación superior",
     author: "Cristian Rojas", source: "Pexels", license: "Licencia Pexels", url: pexels(10041273),
   },
   docentePizarra: {
+    en: { alt: "Instructor pointing at a whiteboard while teaching a university class", title: "What you know how to do is in demand in the classroom" },
     src: "/images/docente-senalando-pizarra-explicando-clase.jpg", width: 1600, height: 1069,
     alt: "Docente señalando una pizarra mientras explica en clase en una universidad",
     title: "Lo que sabes hacer tiene demanda en las aulas",
     author: "Cristian Rojas", source: "Pexels", license: "Licencia Pexels", url: pexels(10041253),
   },
   heroInstituciones: {
+    en: { alt: "Program lead presenting to a team in a glass-walled room, institutions looking for verified faculty", title: "Institutions looking for verified faculty and experts" },
     src: "/images/directora-programa-presenta-equipo-sala.jpg", width: 1800, height: 1012,
     alt: "Responsable de programa presentando ante su equipo en una sala acristalada, instituciones que buscan profesorado verificado",
     title: "Instituciones que buscan docentes y expertos verificados",
     author: "Vitaly Gariev", source: "Unsplash", license: "Licencia Unsplash", url: unsplash("SvYifX5HkeQ"),
   },
   equipoReunion: {
+    en: { alt: "Academic leadership team meeting to choose faculty and review instructor profiles", title: "Program directors looking for faculty" },
     src: "/images/equipo-direccion-academica-reunion.jpg", width: 1500, height: 1001,
     alt: "Equipo de dirección académica reunido para elegir profesorado y revisar perfiles de docentes",
     title: "Directores de programa buscando profesorado",
     author: "Mikhail Nilov", source: "Pexels", license: "Licencia Pexels", url: pexels(7988219),
   },
   comisionSeleccion: {
+    en: { alt: "Academic lead and their team in an office assessing faculty candidates", title: "Faculty selection based on real criteria" },
     src: "/images/comision-seleccion-profesorado-oficina.jpg", width: 1500, height: 837,
     alt: "Responsable académico y su equipo en una oficina valorando candidatos a profesorado",
     title: "Selección de profesorado con criterios reales",
     author: "Gerd Altmann (geralt)", source: "Pixabay", license: "Licencia de contenido de Pixabay", url: pixabay(10181740),
   },
   medico: {
+    en: { alt: "Medical specialist in a white coat, an industry expert profile for executive programs", title: "Industry expert" },
     src: "/images/medico-docente-bata.jpg", width: 700, height: 1050,
     alt: "Médico especialista con bata blanca, perfil de experto profesional para programas ejecutivos",
     title: "Experto profesional",
     author: "Nasro Azaizia", source: "Unsplash", license: "Licencia Unsplash", url: unsplash("dNE6m94RUPA"),
   },
   investigador: {
+    en: { alt: "Researcher working with a laptop and notebook, a university faculty profile", title: "University faculty" },
     src: "/images/investigador-docente-portatil.jpg", width: 700, height: 1050,
     alt: "Investigador trabajando con un portátil y una libreta, perfil de docente universitario",
     title: "Docente universitario",
     author: "Irina Leoni", source: "Unsplash", license: "Licencia Unsplash", url: unsplash("AFw-dU-R2KY"),
   },
   formadora: {
+    en: { alt: "Independent trainer leaning against the wall of a bright classroom", title: "Independent educator" },
     src: "/images/formadora-independiente-aula.jpg", width: 1400, height: 933,
     alt: "Formadora independiente apoyada en la pared de un aula luminosa",
     title: "Educador independiente",
     author: "LinkedIn Sales Solutions", source: "Unsplash", license: "Licencia Unsplash", url: unsplash("NpyF7rjqmq4"),
   },
   presentacion: {
+    en: { alt: "Professional presenting to a team in an office, an expert visible to those who hire faculty", title: "Visible to the people who matter" },
     src: "/images/profesor-presentando-equipo-oficina.jpg", width: 1500, height: 850,
     alt: "Profesional presentando ante un equipo en una oficina, experto visible para quien contrata docentes",
     title: "Visible para quien importa",
     author: "Artaxis", source: "Pixabay", license: "Licencia de contenido de Pixabay", url: pixabay(9978146),
   },
   confianza: {
+    en: { alt: "Confident professional with arms crossed, picturing someone who decides who sees their faculty profile", title: "You decide who sees your profile" },
     src: "/images/profesional-experta-confianza.jpg", width: 1400, height: 788,
     alt: "Profesional segura de sí misma con los brazos cruzados, imagen de quien decide quién ve su perfil docente",
     title: "Tú decides quién ve tu perfil",
@@ -131,3 +142,8 @@ export const IMAGES = {
 } satisfies Record<string, SiteImage>;
 
 export type ImageKey = keyof typeof IMAGES;
+
+/** alt y title de una foto en el idioma de la página. */
+export function imageText(img: SiteImage, locale: "es" | "en") {
+  return (locale === "en" && img.en) || { alt: img.alt, title: img.title };
+}

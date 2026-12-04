@@ -5,17 +5,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 const SANS = `var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif`;
 
-const NAV_LINKS = [
-  { name: "Para docentes",      href: "/faculty" },
-  { name: "Para instituciones", href: "/institutions" },
-  { name: "Recursos",           href: "/resources" },
-];
-
 export function Navbar() {
   const pathname = usePathname();
+  const { locale, t, href } = useI18n();
+  const NAV_LINKS = [
+    { name: t("Para docentes"),      href: href("/faculty") },
+    { name: t("Para instituciones"), href: href("/institutions") },
+    { name: t("Recursos"),           href: "/resources", spanishOnly: true },
+  ];
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [user, setUser]   = useState<any>(null);
@@ -57,7 +59,7 @@ export function Navbar() {
     "/app/faculty";
 
   // Hidden on landing — landing has its own nav
-  if (pathname === "/") return null;
+  if (pathname === "/" || pathname === "/en") return null;
 
   const D = {
     navy:   "#0D2240",
@@ -86,7 +88,7 @@ export function Navbar() {
           justifyContent: "space-between", padding: "0 32px",
         }}>
           {/* Logo */}
-          <Link href={user ? dashboardHref : "/"} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+          <Link href={user ? dashboardHref : href("/")} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
             <svg width="32" height="32" viewBox="0 0 120 120" style={{ flexShrink: 0 }}>
               <circle cx="60" cy="60" r="55" fill="none" stroke="#0D2240" strokeWidth="3.5" />
               <path d="M61.1 75.2 L58.9 75.2 L18.9 61.6 L16.7 60.5 L14.7 58.1 L14.0 56.3 L14.0 53.4 L15.1 50.8 L17.1 48.8 L19.3 47.7 L32.1 43.7 L33.2 42.9 L58.2 34.5 L62.2 34.5 L64.4 35.6 L101.8 48.1 L104.0 49.5 L105.3 51.2 L106.0 53.0 L106.0 56.3 L104.9 58.9 L103.3 60.5 L101.1 61.6 L100.0 61.6 L97.0 59.8 L93.0 58.7 L88.6 58.7 L84.6 59.8 L81.3 61.6 L77.4 65.5 L75.6 68.4 L75.0 70.4 Z" fill="#0D2240" />
@@ -112,12 +114,14 @@ export function Navbar() {
                 transition: "color 0.15s, border-color 0.15s",
               }}>
                 {l.name}
+                {locale === "en" && l.spanishOnly && <sup style={{ marginLeft: 2, fontSize: 9, fontWeight: 700 }}>ES</sup>}
               </Link>
             ))}
           </div>
 
           {/* Desktop auth */}
           <div className="fm-nav-desktop" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <LanguageSwitch className="mr-1" />
             {user ? (
               <Link href={dashboardHref} className="transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.97]" style={{
                 fontFamily: SANS, fontSize: 13, fontWeight: 700,
@@ -125,7 +129,7 @@ export function Navbar() {
                 color: "#fff", padding: "8px 22px", borderRadius: 8,
                 cursor: "pointer", textDecoration: "none", display: "inline-block",
               }}>
-                Mi dashboard
+                {t("Mi dashboard")}
               </Link>
             ) : (
               <>
@@ -136,7 +140,7 @@ export function Navbar() {
                   color: D.ink, padding: "7px 20px", borderRadius: 8,
                   cursor: "pointer", textDecoration: "none", display: "inline-block",
                 }}>
-                  Acceder
+                  {t("Acceder")}
                 </Link>
                 <Link href="/signup" className="transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.97]" style={{
                   fontFamily: SANS, fontSize: 13, fontWeight: 700,
@@ -144,7 +148,7 @@ export function Navbar() {
                   color: "#fff", padding: "7px 22px", borderRadius: 8,
                   cursor: "pointer", textDecoration: "none", display: "inline-block",
                 }}>
-                  Publicar perfil
+                  {t("Publicar perfil")}
                 </Link>
               </>
             )}
@@ -154,7 +158,7 @@ export function Navbar() {
           <button
             className="fm-hamburger transition-transform duration-150 ease-out active:scale-90"
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-label={menuOpen ? t("Cerrar menú") : t("Abrir menú")}
             aria-expanded={menuOpen}
             style={{ background: "none", border: "none", cursor: "pointer", padding: 11, margin: -11 }}
           >
@@ -181,8 +185,12 @@ export function Navbar() {
               borderBottom: `1px solid ${D.border}`,
             }}>
               {l.name}
+              {locale === "en" && l.spanishOnly && <sup style={{ marginLeft: 2, fontSize: 10, fontWeight: 700 }}>ES</sup>}
             </Link>
           ))}
+          <div style={{ marginTop: 14 }} onClick={() => setMenuOpen(false)}>
+            <LanguageSwitch />
+          </div>
           <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 8 }}>
             {user ? (
               <Link href={dashboardHref} onClick={() => setMenuOpen(false)} className="transition-transform duration-150 ease-out active:scale-[0.97]" style={{
@@ -191,7 +199,7 @@ export function Navbar() {
                 fontSize: 14, fontWeight: 700, cursor: "pointer",
                 textDecoration: "none", display: "block", textAlign: "center",
               }}>
-                Mi dashboard
+                {t("Mi dashboard")}
               </Link>
             ) : (
               <>
@@ -201,7 +209,7 @@ export function Navbar() {
                   fontSize: 14, fontWeight: 700, cursor: "pointer",
                   textDecoration: "none", display: "block", textAlign: "center",
                 }}>
-                  Acceder
+                  {t("Acceder")}
                 </Link>
                 <Link href="/signup" onClick={() => setMenuOpen(false)} className="transition-transform duration-150 ease-out active:scale-[0.97]" style={{
                   fontFamily: SANS, background: D.white, color: D.ink,
@@ -209,7 +217,7 @@ export function Navbar() {
                   fontSize: 14, fontWeight: 600, cursor: "pointer",
                   textDecoration: "none", display: "block", textAlign: "center",
                 }}>
-                  Publicar perfil
+                  {t("Publicar perfil")}
                 </Link>
               </>
             )}
@@ -220,7 +228,7 @@ export function Navbar() {
       <style>{`
         .fm-nav-desktop { display: flex !important; }
         .fm-hamburger   { display: none !important; }
-        @media (max-width: 768px) {
+        @media (max-width: 939px) {
           .fm-nav-desktop { display: none !important; }
           .fm-hamburger   { display: flex !important; }
         }

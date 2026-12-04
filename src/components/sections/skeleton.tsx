@@ -2,6 +2,7 @@
 // recursos): pasos con numerales, filas alternas con panel pastel y franja
 // oscura. Sin etiquetas ni píldoras; la identidad (tokens fm-*) no cambia.
 import Link from "next/link";
+import { t, type Locale } from "@/lib/i18n";
 
 export function CheckIcon({ size = 16 }: { size?: number }) {
   return (
@@ -22,7 +23,7 @@ const MiniBtn = ({ children, solid = true }: { children: React.ReactNode; solid?
   <span className={`inline-flex h-6 items-center rounded-md px-2.5 text-[10px] font-bold ${solid ? "bg-fm-blue text-white" : "border border-[#E1E7F5] text-[#4B5A7A]"}`}>{children}</span>
 );
 
-function StepVisualArt({ kind }: { kind: StepVisual }) {
+function StepVisualArt({ kind, locale }: { kind: StepVisual; locale: Locale }) {
   const card = "w-full max-w-[236px] rounded-xl border border-[#E1E7F5] bg-white p-3 text-left shadow-[0_14px_28px_-18px_rgba(13,34,64,0.35)]";
   switch (kind) {
     case "publish":
@@ -31,11 +32,11 @@ function StepVisualArt({ kind }: { kind: StepVisual }) {
           <div className="mb-2.5 flex items-center gap-2.5">
             <Dot />
             <div className="flex-1 space-y-1.5"><Line w="70%" dark /><Line w="45%" /></div>
-            <span className="rounded-[5px] bg-fm-gold/15 px-1.5 py-0.5 text-[9px] font-bold text-[#B77A1B]">Verificado</span>
+            <span className="rounded-[5px] bg-fm-gold/15 px-1.5 py-0.5 text-[9px] font-bold text-[#B77A1B]">{t(locale, "Verificado")}</span>
           </div>
-          {["Titulación", "Trayectoria"].map((t) => (
-            <div key={t} className="mb-1.5 flex items-center gap-2 text-[10.5px] font-semibold text-fm-ink">
-              <CheckIcon size={12} /> {t}
+          {([t(locale, "Titulación"), t(locale, "Trayectoria")]).map((item) => (
+            <div key={item} className="mb-1.5 flex items-center gap-2 text-[10.5px] font-semibold text-fm-ink">
+              <CheckIcon size={12} /> {item}
             </div>
           ))}
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#EEF1F8]"><i className="block h-full w-[88%] rounded-full bg-fm-blue" /></div>
@@ -46,17 +47,17 @@ function StepVisualArt({ kind }: { kind: StepVisual }) {
         <div className={card}>
           <div className="mb-2 flex h-7 items-center gap-1.5 rounded-lg border border-[#E1E7F5] bg-[#F7F9FD] px-2 text-[10px] text-[#5E6F8E]">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3 w-3"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" strokeLinecap="round" /></svg>
-            Marketing estratégico…
+            {t(locale, "Marketing estratégico…")}
           </div>
           <div className="mb-2.5 flex gap-1.5">
-            {["Área", "Idioma", "Disponible"].map((c) => (
+            {([t(locale, "Área"), t(locale, "Idioma"), t(locale, "Disponible")]).map((c) => (
               <span key={c} className="rounded-md border border-[#E1E7F5] px-1.5 py-0.5 text-[9.5px] font-semibold text-[#4B5A7A]">{c}</span>
             ))}
           </div>
           <div className="flex items-center gap-2.5 rounded-lg border border-[#E1E7F5] p-2">
             <Dot />
             <div className="flex-1 space-y-1.5"><Line w="65%" dark /><Line w="40%" /></div>
-            <span className="flex items-center gap-1 text-[9.5px] font-bold text-[#1F9D5A]"><i className="h-1.5 w-1.5 rounded-full bg-[#1F9D5A]" />Disponible</span>
+            <span className="flex items-center gap-1 text-[9.5px] font-bold text-[#1F9D5A]"><i className="h-1.5 w-1.5 rounded-full bg-[#1F9D5A]" />{t(locale, "Disponible")}</span>
           </div>
         </div>
       );
@@ -64,25 +65,25 @@ function StepVisualArt({ kind }: { kind: StepVisual }) {
       return (
         <div className={card}>
           <div className="mb-2 flex items-center gap-2">
-            <Dot /><span className="text-[10.5px] font-bold text-fm-ink">Nueva propuesta</span>
+            <Dot /><span className="text-[10.5px] font-bold text-fm-ink">{t(locale, "Nueva propuesta")}</span>
           </div>
           <div className="mb-3 space-y-1.5"><Line w="100%" /><Line w="82%" /><Line w="55%" /></div>
-          <div className="flex gap-2"><MiniBtn>Aceptar</MiniBtn><MiniBtn solid={false}>Rechazar</MiniBtn></div>
+          <div className="flex gap-2"><MiniBtn>{t(locale, "Aceptar")}</MiniBtn><MiniBtn solid={false}>{t(locale, "Rechazar")}</MiniBtn></div>
         </div>
       );
     case "register":
       return (
         <div className={card}>
-          {["Institución", "Correo corporativo"].map((f) => (
+          {([t(locale, "Institución"), t(locale, "Correo corporativo")]).map((f) => (
             <div key={f} className="mb-2 h-7 rounded-lg border border-[#E1E7F5] bg-[#F7F9FD] px-2 text-[10px] leading-7 text-[#8A97B1]">{f}</div>
           ))}
-          <div className="mt-1 flex h-7 items-center justify-center rounded-lg bg-fm-blue text-[10px] font-bold text-white">Acceder al directorio</div>
+          <div className="mt-1 flex h-7 items-center justify-center rounded-lg bg-fm-blue text-[10px] font-bold text-white">{t(locale, "Acceder al directorio")}</div>
         </div>
       );
     case "filters":
       return (
         <div className={card}>
-          {["Área de conocimiento", "Acreditación", "Idioma"].map((f, i) => (
+          {([t(locale, "Área de conocimiento"), t(locale, "Acreditación"), t(locale, "Idioma")]).map((f, i) => (
             <div key={f} className="mb-1.5 flex items-center gap-2 text-[10.5px] font-semibold text-fm-ink">
               <span className={`flex h-3.5 w-3.5 items-center justify-center rounded ${i < 2 ? "bg-fm-blue" : "border border-[#C9D5EC]"}`}>
                 {i < 2 && <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>}
@@ -90,7 +91,7 @@ function StepVisualArt({ kind }: { kind: StepVisual }) {
               {f}
             </div>
           ))}
-          <div className="mt-2.5 border-t border-[#EEF1F8] pt-2 text-[10px] font-bold text-fm-blue">Docentes que encajan con tu programa</div>
+          <div className="mt-2.5 border-t border-[#EEF1F8] pt-2 text-[10px] font-bold text-fm-blue">{t(locale, "Docentes que encajan con tu programa")}</div>
         </div>
       );
     case "contact":
@@ -101,15 +102,16 @@ function StepVisualArt({ kind }: { kind: StepVisual }) {
             <div className="flex-1 space-y-1.5"><Line w="60%" dark /><Line w="38%" /></div>
           </div>
           <div className="mb-2.5 space-y-1.5"><Line w="100%" /><Line w="70%" /></div>
-          <div className="flex items-center justify-between"><MiniBtn>Enviar solicitud</MiniBtn><span className="text-[9.5px] font-semibold text-[#5E6F8E]">Sin comisiones</span></div>
+          <div className="flex items-center justify-between"><MiniBtn>{t(locale, "Enviar solicitud")}</MiniBtn><span className="text-[9.5px] font-semibold text-[#5E6F8E]">{t(locale, "Sin comisiones")}</span></div>
         </div>
       );
   }
 }
 
 export function SectionSteps({
-  title, subtitle, steps,
+  title, subtitle, steps, locale = "es",
 }: {
+  locale?: Locale;
   title: string;
   subtitle?: string;
   steps: { title: string; body: string; visual?: StepVisual }[];
@@ -129,7 +131,7 @@ export function SectionSteps({
             <li key={s.title} className="relative flex flex-col items-center rounded-[20px] border border-fm-border bg-white px-6 pb-8 pt-6 text-center shadow-[0_18px_40px_-28px_rgba(13,34,64,0.25)]">
               {s.visual && (
                 <div aria-hidden className="mb-6 flex h-[172px] w-full items-center justify-center rounded-[14px] bg-[#DCE8FB] px-4">
-                  <StepVisualArt kind={s.visual} />
+                  <StepVisualArt kind={s.visual} locale={locale} />
                 </div>
               )}
               <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-fm-blue text-xl font-extrabold leading-none text-white [font-variant-numeric:tabular-nums]">

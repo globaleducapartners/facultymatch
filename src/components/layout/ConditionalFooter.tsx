@@ -9,6 +9,7 @@ export function ConditionalFooter() {
 
   const hideFooter =
     pathname === "/" ||               // Landing tiene su propio footer
+    pathname === "/en" ||             // Landing en inglés
     pathname?.startsWith("/app") ||
     pathname?.startsWith("/login") ||
     pathname?.startsWith("/signup") ||

@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { createAdminClient } from "@/lib/supabase-server";
 import { ARTICLES } from "@/lib/articles";
+import { localizedHref } from "@/lib/i18n";
 
 const BASE = "https://www.facultymatch.app";
 
@@ -39,14 +40,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const directoryUpdated =
     newest((profiles || []).map((p) => (p.updated_at ? new Date(p.updated_at) : undefined))) || SITE_UPDATED;
 
+  // Páginas que existen en español y en inglés: cada versión declara la otra (hreflang).
+  const EN_UPDATED = new Date("2026-12-04");
+  const bilingual = (path: string, changeFrequency: "weekly" | "monthly", priority: number): MetadataRoute.Sitemap => {
+    const es = `${BASE}${path === "/" ? "" : path}`;
+    const en = `${BASE}${localizedHref(path, "en")}`;
+    const alternates = { languages: { es, en } };
+    return [
+      { url: es, lastModified: SITE_UPDATED, changeFrequency, priority, alternates },
+      { url: en, lastModified: EN_UPDATED, changeFrequency, priority, alternates },
+    ];
+  };
+
   return [
-    { url: BASE,                   lastModified: SITE_UPDATED, changeFrequency: "weekly",  priority: 1.0 },
-    { url: `${BASE}/faculty`,      lastModified: SITE_UPDATED, changeFrequency: "weekly",  priority: 0.9 },
-    { url: `${BASE}/institutions`, lastModified: SITE_UPDATED, changeFrequency: "weekly",  priority: 0.9 },
+    ...bilingual("/", "weekly", 1.0),
+    ...bilingual("/faculty", "weekly", 0.9),
+    ...bilingual("/institutions", "weekly", 0.9),
     { url: `${BASE}/docentes`,     lastModified: directoryUpdated, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/resources`,    lastModified: SITE_UPDATED, changeFrequency: "weekly",  priority: 0.7 },
     ...articleUrls,
-    { url: `${BASE}/help`,         lastModified: SITE_UPDATED, changeFrequency: "monthly", priority: 0.4 },
+    ...bilingual("/help", "monthly", 0.4),
     { url: `${BASE}/legal`,        lastModified: LEGAL_NOTICE_UPDATED, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/privacy`,      lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/terms`,        lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.3 },

@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ConditionalFooter } from "@/components/layout/ConditionalFooter";
 import { CookieConsent } from "@/components/layout/CookieConsent";
+import { HtmlLang } from "@/components/layout/HtmlLang";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AcquisitionTracker } from "@/components/AcquisitionTracker";
 import Script from "next/script";
@@ -76,6 +77,7 @@ export default function RootLayout({
           </div>
           <ConditionalFooter />
           <CookieConsent />
+          <HtmlLang />
           {/* Suspense: GoogleAnalytics lee los parámetros de la URL (useSearchParams). */}
           <Suspense fallback={null}>
             <GoogleAnalytics />
