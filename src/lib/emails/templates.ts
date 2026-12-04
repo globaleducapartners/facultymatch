@@ -7,9 +7,9 @@ export const COLORS = {
   text: "#334155"
 };
 
-const baseTemplate = (content: string) => `
+export const baseTemplate = (content: string, locale: "es" | "en" = "es") => `
 <!DOCTYPE html>
-<html lang="es">
+<html lang="${locale}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -48,7 +48,7 @@ const baseTemplate = (content: string) => `
     <div class="header">
       <img src="https://www.facultymatch.app/icon-192.png" width="30" height="30" alt="" class="logo-mark">
       <span class="logo-text">facultymatch</span>
-      <div class="tagline">Directorio académico verificado</div>
+      <div class="tagline">${locale === "en" ? "Verified academic directory" : "Directorio académico verificado"}</div>
     </div>
     <div class="content">
       ${content}
@@ -56,8 +56,8 @@ const baseTemplate = (content: string) => `
     <div class="footer">
       <div class="footer-logo">facultymatch</div>
       <div class="footer-text">
-        &copy; 2026 FacultyMatch Network &mdash; Elevando los estándares de la educación superior global.<br>
-        Si no solicitaste este correo, puedes ignorarlo de forma segura.
+        &copy; 2026 FacultyMatch Network &mdash; ${locale === "en" ? "Raising the bar for higher education worldwide." : "Elevando los estándares de la educación superior global."}<br>
+        ${locale === "en" ? "If you didn't request this email, you can safely ignore it." : "Si no solicitaste este correo, puedes ignorarlo de forma segura."}
       </div>
     </div>
   </div>

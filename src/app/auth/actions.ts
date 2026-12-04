@@ -10,6 +10,8 @@ import { Resend } from 'resend';
 import { notifyAdminNewRegistration } from "@/lib/admin-alerts";
 import { attributeReferral } from "@/lib/referrals";
 import { rateLimit } from "@/lib/rate-limit";
+import { asLocale, localizedHref, t, userLocale } from "@/lib/i18n";
+import * as mailEn from "@/lib/emails/en";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || 'FacultyMatch <noreply@facultymatch.app>';
@@ -27,6 +29,7 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
   const role = formData.get("role") as "faculty" | "institution";
   const institutionName = formData.get("institutionName") as string;
   const referralCode = (formData.get("referralCode") as string | null)?.trim() || null;
+  const locale = asLocale(formData.get("locale"));
 
   const supabase = await createClient();
 
@@ -40,14 +43,14 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
     const marketingOptIn = formData.get("marketing_opt_in") === "on";
 
     if (!termsAccepted || !privacyAccepted) {
-      return { error: "Debes aceptar los términos y la política de privacidad." };
+      return { error: t(locale, "Debes aceptar los términos y la política de privacidad.") };
     }
     if (role !== "faculty" && role !== "institution") {
-      return { error: "Indica si eres docente o institución." };
+      return { error: t(locale, "Indica si eres docente o institución.") };
     }
 
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return { error: "No se encontró sesión de Google activa. Vuelve a intentarlo." };
+    if (!user) return { error: t(locale, "No se encontró sesión de Google activa. Vuelve a intentarlo.") };
 
     const resolvedFullName =
       fullName?.trim() ||
@@ -90,7 +93,7 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
         console.error("[SignUp][SSO] Error upserting institutions:", ssoInstitutionError);
       }
 
-      sendWelcomeEmail(user.email!, resolvedFullName, "institution", resolvedInstitutionName).catch(e =>
+      sendWelcomeEmail(user.email!, resolvedFullName, "institution", resolvedInstitutionName, locale).catch(e =>
         console.error("[SignUp][SSO] Welcome email failed:", e)
       );
     } else {
@@ -116,7 +119,7 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
 
     // Marca que ya eligió rol — así /auth/callback no lo vuelve a mandar
     // aquí en el próximo login con Google.
-    await supabase.auth.updateUser({ data: { sso_role_confirmed: true } });
+    await supabase.auth.updateUser({ data: { sso_role_confirmed: true, locale } });
 
     notifyAdminNewRegistration({
       role,
@@ -136,22 +139,22 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
     const marketingOptIn = formData.get("marketing_opt_in") === "on";
 
     if (!termsAccepted || !privacyAccepted) {
-      return { error: "Debes aceptar los términos y la política de privacidad." };
+      return { error: t(locale, "Debes aceptar los términos y la política de privacidad.") };
     }
 
     if (!email || !password || !fullName) {
-      return { error: "Por favor completa todos los campos requeridos." };
+      return { error: t(locale, "Por favor completa todos los campos requeridos.") };
     }
 
     if (!(await rateLimit("signup", 8, 3600))) {
-      return { error: "Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato." };
+      return { error: t(locale, "Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.") };
     }
 
     // El cliente ya exige 8 caracteres mínimo, pero un POST directo al
     // servidor lo saltaba — solo se comprobaba que password no estuviera
     // vacío.
     if (password.length < 8) {
-      return { error: "La contraseña debe tener al menos 8 caracteres." };
+      return { error: t(locale, "La contraseña debe tener al menos 8 caracteres.") };
     }
 
     // Use admin client to create user already confirmed — no email verification needed
@@ -168,6 +171,7 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
         privacy_accepted: true,
         marketing_opt_in: marketingOptIn,
         consent_version: LEGAL_VERSION,
+        locale,
       },
     });
 
@@ -177,13 +181,13 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
           error.message.toLowerCase().includes("user already") ||
           error.message.toLowerCase().includes("email address is already") ||
           error.message.toLowerCase().includes("email already exists")) {
-        return { error: "Este correo electrónico ya está registrado. Por favor, accede con tu cuenta existente." };
+        return { error: t(locale, "Este correo electrónico ya está registrado. Por favor, accede con tu cuenta existente.") };
       }
       return { error: error.message };
     }
 
     if (!data.user) {
-      return { error: "No se pudo crear la cuenta. Inténtalo de nuevo." };
+      return { error: t(locale, "No se pudo crear la cuenta. Inténtalo de nuevo.") };
     }
 
     // Ensure user_profiles and faculty_profiles records exist
@@ -240,9 +244,9 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
       const origin =
         process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
         "https://www.facultymatch.app";
-      const activationLink = `${origin}/auth/activar?token=${token}`;
+      const activationLink = `${origin}${localizedHref("/auth/activar", locale)}?token=${token}`;
 
-      sendActivationEmail(email, fullName, activationLink).catch(e =>
+      sendActivationEmail(email, fullName, activationLink, locale).catch(e =>
         console.error("[SignUp] Activation email failed:", e)
       );
     } else if (role === "institution") {
@@ -261,7 +265,7 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     if (signInError) {
       console.error("[SignUp] Auto-login failed:", signInError.message);
-      return redirect("/login?message=¡Cuenta creada! Accede con tu correo y contraseña.");
+      return redirect(`${localizedHref("/login", locale)}?message=${t(locale, "¡Cuenta creada! Accede con tu correo y contraseña.")}`);
     }
 
     // Email de bienvenida — solo instituciones (se activan al momento, sin
@@ -271,7 +275,7 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
     // previo a estado_perfil. La bienvenida real de faculty es la propia
     // pantalla de onboarding tras activar.
     if (role === "institution") {
-      sendWelcomeEmail(email, fullName, role, institutionName || fullName).catch(e =>
+      sendWelcomeEmail(email, fullName, role, institutionName || fullName, locale).catch(e =>
         console.error("[SignUp] Welcome email failed:", e)
       );
     }
@@ -291,14 +295,15 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
   // auto-login, Next's router cache can otherwise serve a copy of the page
   // fetched before the session existed, showing blank content until a
   // manual reload.
+  const checkEmail = localizedHref("/auth/verificar-email", locale);
   if (role === "faculty") {
-    revalidatePath("/auth/verificar-email");
-    redirect("/auth/verificar-email?email=" + encodeURIComponent(email) + "&fm_signup=faculty");
+    revalidatePath(checkEmail);
+    redirect(checkEmail + "?email=" + encodeURIComponent(email) + "&fm_signup=faculty");
   } else if (role === "institution") {
     revalidatePath("/app/institution");
     redirect("/app/institution?fm_signup=institution");
   }
-  redirect("/auth/verificar-email?email=" + encodeURIComponent(email) + "&fm_signup=faculty");
+  redirect(checkEmail + "?email=" + encodeURIComponent(email) + "&fm_signup=faculty");
 }
 
 export async function updateEmail(formData: FormData) {
@@ -332,7 +337,7 @@ export const signOut = async () => {
 export async function signInWithSSO(
   provider: 'google' | 'azure',
   next?: string,
-  extra?: { ref?: string; intent?: string }
+  extra?: { ref?: string; intent?: string; lang?: string }
 ) {
   const supabase = await createClient();
 
@@ -350,6 +355,7 @@ export async function signInWithSSO(
   // y se los pase a /auth/completar-registro.
   if (extra?.ref) redirectTo.searchParams.set("ref", extra.ref);
   if (extra?.intent) redirectTo.searchParams.set("intent", extra.intent);
+  if (extra?.lang) redirectTo.searchParams.set("lang", extra.lang);
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
@@ -521,11 +527,12 @@ export async function contactFaculty(formData: FormData) {
     const { data: facultyAuth } = await supabaseAdmin.auth.admin.getUserById(facultyProfile.user_id);
     if (facultyAuth?.user?.email) {
       try {
+        const en = userLocale(facultyAuth.user) === "en";
         await resend.emails.send({
           from: FROM,
           to: [facultyAuth.user.email],
-          subject: `📬 ${institutionData?.name || 'Una institución'} quiere contactarte en FacultyMatch`,
-          html: `
+          subject: en ? mailEn.contactSubject(institutionData?.name) : `📬 ${institutionData?.name || 'Una institución'} quiere contactarte en FacultyMatch`,
+          html: en ? mailEn.contactEmail({ name: facultyUser.full_name || "there", institution: institutionData?.name, reason, contractType, modality, dates, message }) : `
             <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#f8fafc;padding:40px 16px;">
               <div style="background:#0D2240;border-radius:12px 12px 0 0;padding:24px 40px;text-align:center;">
                 <img src="https://www.facultymatch.app/icon-192.png" width="26" height="26" alt="" style="vertical-align:middle;border-radius:6px;margin-right:8px;"><span style="color:#fff;font-size:20px;font-weight:900;vertical-align:middle;">facultymatch</span>
@@ -637,19 +644,17 @@ export async function replyToContact(contactId: string, replyMessage: string) {
 
   // Get institution email
   const inst = contact.institution as any;
-  let institutionEmail: string | null = inst?.contact_email || null;
-  if (!institutionEmail && inst?.user_id) {
-    const { data: authUser } = await admin.auth.admin.getUserById(inst.user_id);
-    institutionEmail = authUser?.user?.email || null;
-  }
+  const { data: instAuth } = inst?.user_id ? await admin.auth.admin.getUserById(inst.user_id) : { data: null };
+  const institutionEmail: string | null = inst?.contact_email || instAuth?.user?.email || null;
+  const en = userLocale(instAuth?.user) === "en";
 
   if (institutionEmail) {
     try {
       await resend.emails.send({
         from: FROM,
         to: [institutionEmail],
-        subject: `💬 ${facultyName} ha respondido a tu solicitud en FacultyMatch`,
-        html: `
+        subject: en ? mailEn.replySubject(facultyUser?.full_name || "A faculty member") : `💬 ${facultyName} ha respondido a tu solicitud en FacultyMatch`,
+        html: en ? mailEn.replyEmail(facultyUser?.full_name || "A faculty member", replyMessage) : `
           <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#f8fafc;padding:40px 16px;">
             <div style="background:#0D2240;border-radius:12px 12px 0 0;padding:24px 40px;text-align:center;">
               <img src="https://www.facultymatch.app/icon-192.png" width="26" height="26" alt="" style="vertical-align:middle;border-radius:6px;margin-right:8px;"><span style="color:#fff;font-size:20px;font-weight:900;vertical-align:middle;">facultymatch</span>

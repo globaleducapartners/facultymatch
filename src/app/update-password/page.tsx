@@ -6,6 +6,8 @@ import { createBrowserClient } from "@supabase/ssr";
 import { Loader2, Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 
 const SANS = `var(--font-sans, system-ui, -apple-system, sans-serif)`;
 const D = {
@@ -28,6 +30,7 @@ const inputStyle: React.CSSProperties = {
 };
 
 export default function UpdatePasswordPage() {
+  const { t, href } = useI18n();
   const [password,     setPassword]     = useState("");
   const [confirm,      setConfirm]      = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -39,11 +42,11 @@ export default function UpdatePasswordPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirm) {
-      setError("Las contraseñas no coinciden.");
+      setError(t("Las contraseñas no coinciden."));
       return;
     }
     if (password.length < 8) {
-      setError("La contraseña debe tener al menos 8 caracteres.");
+      setError(t("La contraseña debe tener al menos 8 caracteres."));
       return;
     }
     setLoading(true);
@@ -57,11 +60,11 @@ export default function UpdatePasswordPage() {
     const { error } = await supabase.auth.updateUser({ password });
 
     if (error) {
-      setError("No se pudo actualizar la contraseña. El enlace puede haber expirado.");
+      setError(t("No se pudo actualizar la contraseña. El enlace puede haber expirado."));
       setLoading(false);
     } else {
       setDone(true);
-      setTimeout(() => router.push("/login?message=Contraseña actualizada correctamente"), 3000);
+      setTimeout(() => router.push(`${href("/login")}?message=${t("Contraseña actualizada correctamente")}`), 3000);
     }
   };
 
@@ -71,11 +74,14 @@ export default function UpdatePasswordPage() {
       alignItems: "center", justifyContent: "center",
       background: D.surf, padding: "48px 24px", fontFamily: SANS,
     }}>
+      <div style={{ position: "absolute", top: 18, right: 20 }}>
+        <LanguageSwitch />
+      </div>
       <div style={{ width: "100%", maxWidth: 420 }}>
 
         {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <Logo />
+          <Logo href={href("/")} />
         </div>
 
         {done ? (
@@ -91,10 +97,10 @@ export default function UpdatePasswordPage() {
               <CheckCircle2 size={28} color="#16A34A" />
             </div>
             <h1 style={{ fontFamily: SANS, fontSize: 22, fontWeight: 900, color: D.ink, letterSpacing: "-0.04em", margin: 0 }}>
-              ¡Contraseña actualizada!
+              {t("¡Contraseña actualizada!")}
             </h1>
             <p style={{ fontFamily: SANS, fontSize: 14, color: D.muted, margin: 0 }}>
-              Redirigiendo al acceso...
+              {t("Redirigiendo al acceso...")}
             </p>
           </div>
         ) : (
@@ -104,10 +110,10 @@ export default function UpdatePasswordPage() {
           }}>
             <div>
               <h1 style={{ fontFamily: SANS, fontSize: 24, fontWeight: 900, color: D.ink, letterSpacing: "-0.04em", margin: "0 0 8px" }}>
-                Nueva contraseña
+                {t("Nueva contraseña")}
               </h1>
               <p style={{ fontFamily: SANS, fontSize: 14, color: D.muted, margin: 0 }}>
-                Elige una contraseña segura para tu cuenta.
+                {t("Elige una contraseña segura para tu cuenta.")}
               </p>
             </div>
 
@@ -115,8 +121,8 @@ export default function UpdatePasswordPage() {
               <div style={{ background: "#FEF2F2", border: "1px solid #FCA5A5", borderRadius: 8, padding: "12px 14px" }}>
                 <p style={{ fontFamily: SANS, fontSize: 13, color: D.error, margin: 0 }}>
                   {error}
-                  {error.includes("expirado") && (
-                    <span>{" "}<Link href="/reset-password" style={{ color: D.error, fontWeight: 600 }}>Solicitar nuevo enlace</Link></span>
+                  {(error.includes("expirado") || error.includes("expired")) && (
+                    <span>{" "}<Link href={href("/reset-password")} style={{ color: D.error, fontWeight: 600 }}>{t("Solicitar nuevo enlace")}</Link></span>
                   )}
                 </p>
               </div>
@@ -125,14 +131,14 @@ export default function UpdatePasswordPage() {
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
                 <label style={{ fontFamily: SANS, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" as const, color: D.muted, display: "block", marginBottom: 8 }}>
-                  Nueva contraseña
+                  {t("Nueva contraseña")}
                 </label>
                 <div style={{ position: "relative" }}>
                   <input
                     type={showPassword ? "text" : "password"}
                     required value={password}
                     onChange={e => setPassword(e.target.value)}
-                    placeholder="Mínimo 8 caracteres"
+                    placeholder={t("Mínimo 8 caracteres")}
                     style={{ ...inputStyle, paddingRight: 48 }}
                   />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} style={{
@@ -147,13 +153,13 @@ export default function UpdatePasswordPage() {
 
               <div>
                 <label style={{ fontFamily: SANS, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" as const, color: D.muted, display: "block", marginBottom: 8 }}>
-                  Confirmar contraseña
+                  {t("Confirmar contraseña")}
                 </label>
                 <input
                   type={showPassword ? "text" : "password"}
                   required value={confirm}
                   onChange={e => setConfirm(e.target.value)}
-                  placeholder="Repite la contraseña"
+                  placeholder={t("Repite la contraseña")}
                   style={inputStyle}
                 />
               </div>
@@ -171,7 +177,7 @@ export default function UpdatePasswordPage() {
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 }}
               >
-                {loading ? <><Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> Guardando...</> : "Guardar nueva contraseña"}
+                {loading ? <><Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> {t("Guardando...")}</> : t("Guardar nueva contraseña")}
               </button>
             </form>
           </div>

@@ -1,6 +1,8 @@
 import { createClient, createAdminClient } from "@/lib/supabase-server";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import * as mailEn from "@/lib/emails/en";
+import { userLocale } from "@/lib/i18n";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || "FacultyMatch <noreply@facultymatch.app>";
@@ -42,14 +44,16 @@ export async function POST(request: Request) {
   const { data: authUser } = inst?.user_id ? await admin.auth.admin.getUserById(inst.user_id) : { data: null };
   const email = inst?.contact_email || authUser?.user?.email;
   const name = inst?.name || "vuestra institución";
+  const en = userLocale(authUser?.user) === "en";
+  const nameEn = inst?.name || "your institution";
 
   if (action === "approve") {
     if (email) {
       resend.emails.send({
         from: FROM,
         to: [email],
-        subject: `✅ ${name} ha sido aprobada en FacultyMatch`,
-        html: buildApprovalEmail(name),
+        subject: en ? mailEn.institutionApprovedSubject(nameEn) : `✅ ${name} ha sido aprobada en FacultyMatch`,
+        html: en ? mailEn.institutionApprovedEmail(nameEn) : buildApprovalEmail(name),
       }).catch(() => {});
     }
     resend.emails.send({
@@ -63,8 +67,8 @@ export async function POST(request: Request) {
       resend.emails.send({
         from: FROM,
         to: [email],
-        subject: `Sobre tu solicitud de alta en FacultyMatch`,
-        html: buildRejectionEmail(name, trimmedReason),
+        subject: en ? mailEn.institutionRejectedSubject : `Sobre tu solicitud de alta en FacultyMatch`,
+        html: en ? mailEn.institutionRejectedEmail(nameEn, trimmedReason) : buildRejectionEmail(name, trimmedReason),
       }).catch(() => {});
     }
     resend.emails.send({

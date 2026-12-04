@@ -1,8 +1,11 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Mail, RefreshCw, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
 import { SignupConversionPixel } from "@/components/SignupConversionPixel";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {
@@ -17,7 +20,7 @@ const D = {
   greenBg: "#F0FDF4",
 };
 
-const ERROR_MESSAGES: Record<string, { title: string; description: string }> = {
+const ERROR_MESSAGES = {
   missing_token: {
     title: "Enlace inválido",
     description: "El enlace no contiene un token de activación. Revisa que el enlace esté completo.",
@@ -38,29 +41,27 @@ const ERROR_MESSAGES: Record<string, { title: string; description: string }> = {
     title: "Error del servidor",
     description: "Ocurrió un error al procesar tu solicitud. Intenta de nuevo o contacta con soporte.",
   },
-};
+} as const;
 
-interface Props {
-  searchParams: Promise<{ email?: string; error?: string; fm_signup?: string }>;
-}
-
-export default function VerificarEmailPage({ searchParams }: Props) {
+function VerificarEmail() {
+  const { t, locale, href } = useI18n();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<keyof typeof ERROR_MESSAGES | "">("");
   const [sending, setSending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [resendMessage, setResendMessage] = useState("");
   const [signupRole, setSignupRole] = useState<string | null>(null);
 
-  // Read searchParams
+  // Datos de la dirección. Se leen en el navegador: la página se sirve ya
+  // generada y la propiedad `searchParams` llegaba vacía en producción.
   useEffect(() => {
-    searchParams.then((params) => {
-      if (params.email) setEmail(params.email);
-      if (params.error && ERROR_MESSAGES[params.error]) {
-        setError(params.error);
-      }
-      if (params.fm_signup) setSignupRole(params.fm_signup);
-    });
+    const email = searchParams.get("email");
+    const error = searchParams.get("error");
+    const signup = searchParams.get("fm_signup");
+    if (email) setEmail(email);
+    if (error && error in ERROR_MESSAGES) setError(error as keyof typeof ERROR_MESSAGES);
+    if (signup) setSignupRole(signup);
   }, [searchParams]);
 
   // Cooldown countdown
@@ -80,7 +81,7 @@ export default function VerificarEmailPage({ searchParams }: Props) {
       const res = await fetch("/auth/re-enviar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), locale }),
       });
 
       const data = await res.json();
@@ -89,7 +90,7 @@ export default function VerificarEmailPage({ searchParams }: Props) {
       // response regardless of whether the email exists
       setResendMessage(
         data.message ||
-          "Si existe una cuenta con ese correo, hemos enviado un nuevo enlace de activación."
+          t("Si existe una cuenta con ese correo, hemos enviado un nuevo enlace de activación.")
       );
       setError("");
 
@@ -97,7 +98,7 @@ export default function VerificarEmailPage({ searchParams }: Props) {
       setCooldown(60);
     } catch {
       setResendMessage(
-        "Si existe una cuenta con ese correo, hemos enviado un nuevo enlace de activación."
+        t("Si existe una cuenta con ese correo, hemos enviado un nuevo enlace de activación.")
       );
       setCooldown(60);
     } finally {
@@ -108,6 +109,9 @@ export default function VerificarEmailPage({ searchParams }: Props) {
   return (
     <div style={{ fontFamily: SANS, minHeight: "100vh", background: "#F2F6FC", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <SignupConversionPixel role={signupRole} />
+      <div style={{ position: "absolute", top: 18, right: 20 }}>
+        <LanguageSwitch query={new URLSearchParams({ ...(email ? { email } : {}), ...(error ? { error } : {}) }).toString()} />
+      </div>
       <div style={{ maxWidth: 480, width: "100%" }}>
         {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: 32 }}>
@@ -133,10 +137,10 @@ export default function VerificarEmailPage({ searchParams }: Props) {
               )}
               <div>
                 <p style={{ fontSize: 13, fontWeight: 800, color: error === "already_used" ? D.green : "#DC2626", margin: 0 }}>
-                  {ERROR_MESSAGES[error].title}
+                  {t(ERROR_MESSAGES[error].title)}
                 </p>
                 <p style={{ fontSize: 12, color: error === "already_used" ? D.green : "#991B1B", margin: "4px 0 0", lineHeight: 1.5 }}>
-                  {ERROR_MESSAGES[error].description}
+                  {t(ERROR_MESSAGES[error].description)}
                 </p>
               </div>
             </div>
@@ -152,20 +156,20 @@ export default function VerificarEmailPage({ searchParams }: Props) {
               <Mail size={30} style={{ color: D.blue }} />
             </div>
             <h1 style={{ fontSize: 22, fontWeight: 900, color: D.ink, margin: "0 0 8px", letterSpacing: "-0.03em" }}>
-              Revisa tu correo
+              {t("Revisa tu correo")}
             </h1>
             <p style={{ fontSize: 14, color: D.muted, lineHeight: 1.6, margin: 0 }}>
-              Te hemos enviado un enlace de activación a <strong style={{ color: D.ink }}>{email || "tu correo"}</strong>.
+              {t("Te hemos enviado un enlace de activación a")} <strong style={{ color: D.ink }}>{email || t("tu correo")}</strong>.
             </p>
           </div>
 
           {/* Steps */}
           <div style={{ marginBottom: 28 }}>
-            {[
+            {([
               { num: "1", text: "Abre el correo que te hemos enviado" },
               { num: "2", text: "Haz clic en el botón «Activar mi cuenta»" },
               { num: "3", text: "Completa tu perfil docente en unos minutos" },
-            ].map((step) => (
+            ] as const).map((step) => (
               <div key={step.num} style={{
                 display: "flex", alignItems: "center", gap: 12,
                 padding: "10px 14px", marginBottom: 8,
@@ -179,7 +183,7 @@ export default function VerificarEmailPage({ searchParams }: Props) {
                 }}>
                   {step.num}
                 </div>
-                <span style={{ fontSize: 13, fontWeight: 600, color: D.ink }}>{step.text}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: D.ink }}>{t(step.text)}</span>
               </div>
             ))}
           </div>
@@ -187,14 +191,14 @@ export default function VerificarEmailPage({ searchParams }: Props) {
           {/* Email input + resend */}
           <div style={{ marginBottom: 20 }}>
             <label style={{ fontSize: 12, fontWeight: 700, color: D.muted, display: "block", marginBottom: 6 }}>
-              Correo electrónico
+              {t("Correo electrónico")}
             </label>
             <div style={{ display: "flex", gap: 8 }}>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="tu@correo.com"
+                placeholder={t("tu@correo.com")}
                 style={{
                   flex: 1, fontFamily: SANS, fontSize: 14, padding: "10px 14px",
                   border: `1px solid ${D.border}`, borderRadius: 10,
@@ -214,7 +218,7 @@ export default function VerificarEmailPage({ searchParams }: Props) {
                 }}
               >
                 <RefreshCw size={14} style={{ animation: sending ? "spin 1s linear infinite" : "none" }} />
-                {cooldown > 0 ? `${cooldown}s` : sending ? "Enviando..." : "Reenviar"}
+                {cooldown > 0 ? `${cooldown}s` : sending ? t("Enviando...") : t("Reenviar")}
               </button>
             </div>
           </div>
@@ -234,10 +238,10 @@ export default function VerificarEmailPage({ searchParams }: Props) {
 
           <div style={{ borderTop: `1px solid ${D.border}`, paddingTop: 20, textAlign: "center" }}>
             <p style={{ fontSize: 12, color: D.muted, lineHeight: 1.6, margin: 0 }}>
-              ¿No recibes el correo? Revisa la carpeta de spam o{" "}
-              <a href={`mailto:support@facultymatch.app?subject=Problema%20con%20activación%20de%20cuenta`}
+              {t("¿No recibes el correo? Revisa la carpeta de spam o")}{" "}
+              <a href={`mailto:support@facultymatch.app?subject=${encodeURIComponent(t("Problema con activación de cuenta"))}`}
                  style={{ color: D.blue, fontWeight: 700, textDecoration: "underline" }}>
-                contacta con soporte
+                {t("contacta con soporte")}
               </a>.
             </p>
           </div>
@@ -245,14 +249,23 @@ export default function VerificarEmailPage({ searchParams }: Props) {
 
         {/* Back to login */}
         <div style={{ textAlign: "center", marginTop: 24 }}>
-          <a href="/login" style={{
+          <a href={href("/login")} style={{
             fontFamily: SANS, fontSize: 13, color: D.muted, fontWeight: 600,
             textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6,
           }}>
-            <ArrowLeft size={14} /> Volver al inicio de sesión
+            <ArrowLeft size={14} /> {t("Volver al inicio de sesión")}
           </a>
         </div>
       </div>
     </div>
+  );
+}
+
+// useSearchParams necesita un límite de Suspense en una página pregenerada.
+export default function VerificarEmailPage() {
+  return (
+    <Suspense fallback={<div style={{ minHeight: "100vh", background: "#F2F6FC" }} />}>
+      <VerificarEmail />
+    </Suspense>
   );
 }

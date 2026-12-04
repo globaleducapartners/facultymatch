@@ -1,4 +1,5 @@
 import { createClient, createAdminClient, getCurrentUser } from "@/lib/supabase-server";
+import { localizedHref, userLocale } from "@/lib/i18n";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { switchActiveMode } from "@/app/auth/actions";
@@ -78,7 +79,7 @@ export default async function FacultyLayout({
     // User must confirm email first — redirect to verification page
     // (this catches both: new users and users who haven't completed activation)
     if (estadoPerfil === "pendiente_verificacion") {
-      redirect("/auth/verificar-email");
+      redirect(localizedHref("/auth/verificar-email", userLocale(user)));
     }
 
     // If email is confirmed but onboarding is incomplete, send to wizard

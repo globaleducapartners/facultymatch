@@ -31,6 +31,10 @@ export default function robots(): MetadataRoute.Robots {
     "/reset-password",
     "/update-password",
     "/auth/",
+    "/en/login",
+    "/en/reset-password",
+    "/en/update-password",
+    "/en/auth/",
     "/onboarding/",
     "/apply/",
     "/dashboard/",
@@ -70,6 +74,10 @@ export default function robots(): MetadataRoute.Robots {
           "/reset-password",
           "/update-password",
           "/auth/",
+          "/en/login",
+          "/en/reset-password",
+          "/en/update-password",
+          "/en/auth/",
 
           // Old / legacy onboarding routes
           "/onboarding/",

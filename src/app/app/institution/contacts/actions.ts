@@ -3,6 +3,8 @@
 import { createClient, createAdminClient } from "@/lib/supabase-server";
 import { Resend } from "resend";
 import { revalidatePath } from "next/cache";
+import * as mailEn from "@/lib/emails/en";
+import { userLocale } from "@/lib/i18n";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || "FacultyMatch <noreply@facultymatch.app>";
@@ -73,8 +75,8 @@ export async function sendFollowUp(contactId: string, message: string) {
         from: FROM,
         to: [facultyEmail],
         reply_to: inst?.contact_email || user.email || undefined,
-        subject: `💬 ${inst?.name || "Una institución"} te ha enviado un seguimiento en FacultyMatch`,
-        html: `<!DOCTYPE html>
+        subject: userLocale(facultyAuth?.user) === "en" ? mailEn.followUpSubject(inst?.name) : `💬 ${inst?.name || "Una institución"} te ha enviado un seguimiento en FacultyMatch`,
+        html: userLocale(facultyAuth?.user) === "en" ? mailEn.followUpEmail(fp?.full_name || "there", inst?.name, message) : `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"></head>
 <body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:40px 16px;">

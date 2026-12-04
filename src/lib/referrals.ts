@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase-server";
 import { sendReferralRewardEmail } from "@/lib/emails/service";
+import { userLocale } from "@/lib/i18n";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -129,9 +130,10 @@ async function grantReferralReward(admin: AdminClient, referrerId: string) {
     .maybeSingle();
 
   const email = referrerUserProfile?.email || referrerAuth?.user?.email;
-  const name = referrerUserProfile?.full_name?.split(" ")[0] || "Docente";
+  const locale = userLocale(referrerAuth?.user);
+  const name = referrerUserProfile?.full_name?.split(" ")[0] || (locale === "en" ? "there" : "Docente");
   if (email) {
-    await sendReferralRewardEmail(email, name).catch(e =>
+    await sendReferralRewardEmail(email, name, locale).catch(e =>
       console.warn("[grantReferralReward] reward email failed:", e)
     );
   }

@@ -3,6 +3,7 @@ import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { notifyAdminNewRegistration } from '@/lib/admin-alerts';
 import { attributeReferral } from '@/lib/referrals';
+import { asLocale, localizedHref } from '@/lib/i18n';
 
 // Admin client — bypasses RLS for the profile-recovery/upsert writes below
 const supabaseAdmin = createAdminClient(
@@ -20,6 +21,9 @@ export async function GET(request: Request) {
   const tokenHash = searchParams.get('token_hash');
   const type = searchParams.get('type') as 'signup' | 'recovery' | 'email' | 'magiclink' | null;
   const next = searchParams.get('next') ?? '/dashboard';
+  // Idioma de la pantalla desde la que se salió (Google o recuperar contraseña).
+  const lang = asLocale(searchParams.get('lang') ?? (next.startsWith('/en/') ? 'en' : 'es'));
+  const loginError = `${localizedHref('/login', lang)}?error=Could not authenticate user`;
 
   const supabase = await createClient();
 
@@ -30,28 +34,28 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (error) {
       console.error('[callback] verifyOtp error:', error.message);
-      return NextResponse.redirect(new URL('/login?error=Could not authenticate user', origin).toString());
+      return NextResponse.redirect(new URL(loginError, origin).toString());
     }
   } else if (code) {
     // PKCE authorization code flow
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       console.error('[callback] exchangeCodeForSession error:', error.message);
-      return NextResponse.redirect(new URL('/login?error=Could not authenticate user', origin).toString());
+      return NextResponse.redirect(new URL(loginError, origin).toString());
     }
   } else {
-    return NextResponse.redirect(new URL('/login?error=Could not authenticate user', origin).toString());
+    return NextResponse.redirect(new URL(loginError, origin).toString());
   }
 
   // Step 2: Session is established — handle recovery redirect before anything else
-  if (next && next.startsWith('/update-password')) {
-    return NextResponse.redirect(new URL('/update-password', origin).toString());
+  if (next && (next.startsWith('/update-password') || next.startsWith('/en/update-password'))) {
+    return NextResponse.redirect(new URL(localizedHref('/update-password', lang), origin).toString());
   }
 
   // Step 3: Get authenticated user
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.redirect(new URL('/login?error=Could not authenticate user', origin).toString());
+    return NextResponse.redirect(new URL(loginError, origin).toString());
   }
 
   // Step 3b: Google/Azure sign-in that hasn't picked a role yet — Google no
@@ -61,7 +65,7 @@ export async function GET(request: Request) {
   // afecta (provider === 'email' la salta directamente).
   const provider = user.app_metadata?.provider;
   if (provider && provider !== 'email' && !user.user_metadata?.sso_role_confirmed) {
-    const completeUrl = new URL('/auth/completar-registro', origin);
+    const completeUrl = new URL(localizedHref('/auth/completar-registro', lang), origin);
     const ref = searchParams.get('ref');
     const intent = searchParams.get('intent');
     if (ref) completeUrl.searchParams.set('ref', ref);

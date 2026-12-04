@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-server';
 import { Resend } from 'resend';
 import { calcFacultyCompleteness, completenessInputFromRows } from '@/lib/faculty-completeness';
+import * as mailEn from "@/lib/emails/en";
+import { getUserLocale } from '@/lib/i18n/user-locale';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || 'FacultyMatch <noreply@facultymatch.app>';
@@ -72,12 +74,13 @@ export async function GET(req: NextRequest) {
       if (completeness >= 80) continue; // ya está suficientemente completo
 
       const firstName = up.full_name?.split(' ')[0] || up.email.split('@')[0];
+      const en = (await getUserLocale(admin, fp.user_id)) === 'en';
 
       await resend.emails.send({
         from: FROM,
         to: [up.email],
-        subject: `${firstName}, hay instituciones revisando perfiles ahora mismo`,
-        html: buildReminderEmail(firstName, completeness),
+        subject: en ? mailEn.profileReminderSubject(firstName) : `${firstName}, hay instituciones revisando perfiles ahora mismo`,
+        html: en ? mailEn.profileReminderEmail(firstName, completeness) : buildReminderEmail(firstName, completeness),
       });
 
       sent++;

@@ -19,6 +19,7 @@ import { SecuritySettingsSection } from "@/components/settings/SecuritySettingsS
 import { DeleteAccountButton } from "@/components/settings/DeleteAccountButton";
 import { InstitutionSaveButton } from "@/components/dashboard/InstitutionSaveButton";
 import { SignupConversionPixel } from "@/components/SignupConversionPixel";
+import { userLocale } from "@/lib/i18n";
 
 export default async function InstitutionDashboardPage({
   searchParams,
@@ -151,7 +152,7 @@ export default async function InstitutionDashboardPage({
 
     // Email notification
     if (user.email) {
-      sendInstitutionProfileUpdatedEmail(user.email, name);
+      sendInstitutionProfileUpdatedEmail(user.email, name, userLocale(user));
     }
 
     revalidatePath("/app/institution");

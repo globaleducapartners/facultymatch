@@ -7,6 +7,8 @@ import { Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { GoogleButton } from "@/components/auth/GoogleButton";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 // MicrosoftButton: retirado temporalmente hasta activar el proveedor Azure
 // en Supabase — ver src/components/auth/MicrosoftButton.tsx, listo para
 // volver a importarlo cuando esté activo.
@@ -45,6 +47,7 @@ function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
   const searchParams = useSearchParams();
+  const { t, href } = useI18n();
   const message  = searchParams.get("message");
   const next     = searchParams.get("next");
   const urlError = searchParams.get("error");
@@ -76,7 +79,7 @@ function LoginContent() {
         <span aria-hidden style={{ position: "absolute", right: 30, top: 170, width: 90, height: 90, borderRadius: "50%", background: "#FF6A1A" }} />
 
         {/* Wordmark */}
-        <Logo variant="light" />
+        <Logo variant="light" href={href("/")} />
 
         {/* Cuerpo */}
         <div>
@@ -84,20 +87,20 @@ function LoginContent() {
             fontFamily: SANS, fontSize: 32, fontWeight: 900, color: "#fff",
             lineHeight: 1.15, margin: "0 0 28px", letterSpacing: "-0.04em",
           }}>
-            Bienvenido de nuevo.
+            {t("Bienvenido de nuevo.")}
           </h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {[
+            {([
               "Retoma tu perfil donde lo dejaste",
               "Las instituciones pueden seguir encontrándote",
               "Gestiona tu disponibilidad y privacidad",
               "Revisa las solicitudes que hayas recibido",
-            ].map((t, i) => (
+            ] as const).map((item, i) => (
               <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9DB8FF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ flexShrink: 0, marginTop: 3 }}>
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                <span style={{ fontFamily: SANS, fontSize: 14, color: "rgba(255,255,255,0.65)", lineHeight: 1.55 }}>{t}</span>
+                <span style={{ fontFamily: SANS, fontSize: 14, color: "rgba(255,255,255,0.65)", lineHeight: 1.55 }}>{t(item)}</span>
               </div>
             ))}
           </div>
@@ -111,21 +114,24 @@ function LoginContent() {
       </div>
 
       {/* ── Panel derecho — blanco ── */}
-      <div id="fm-login-right" style={{ background: D.surf, padding: "48px 56px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+      <div id="fm-login-right" style={{ position: "relative", background: D.surf, padding: "48px 56px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <div style={{ position: "absolute", top: 18, right: 20 }}>
+          <LanguageSwitch query={next ? `next=${encodeURIComponent(next)}` : ""} />
+        </div>
         <div style={{ maxWidth: 400, margin: "0 auto", width: "100%" }}>
 
           {/* Logo visible only on mobile */}
           <div id="fm-login-mobile-logo" style={{ display: "none", marginBottom: 28 }}>
-            <Logo />
+            <Logo href={href("/")} />
           </div>
 
           {/* Cabecera */}
           <div style={{ marginBottom: 32 }}>
             <h1 style={{ fontFamily: SANS, fontSize: 26, fontWeight: 900, color: D.ink, margin: "0 0 6px", letterSpacing: "-0.04em" }}>
-              Accede a tu cuenta
+              {t("Accede a tu cuenta")}
             </h1>
             <p style={{ fontFamily: SANS, fontSize: 14, color: D.muted, margin: 0 }}>
-              Introduce tu email y contraseña para continuar.
+              {t("Introduce tu email y contraseña para continuar.")}
             </p>
           </div>
 
@@ -141,8 +147,8 @@ function LoginContent() {
             <div style={{ background: D.errBg, border: "1px solid #FCA5A5", borderRadius: 8, padding: "12px 14px", marginBottom: 20 }}>
               <p style={{ fontFamily: SANS, fontSize: 13, color: D.error, margin: 0 }}>
                 {error?.toLowerCase().includes("email not confirmed")
-                  ? "Debes confirmar tu email antes de acceder. Revisa tu bandeja de entrada."
-                  : error || "Error de autenticación. Inténtalo de nuevo."}
+                  ? t("Debes confirmar tu email antes de acceder. Revisa tu bandeja de entrada.")
+                  : error || t("Error de autenticación. Inténtalo de nuevo.")}
               </p>
             </div>
           )}
@@ -152,20 +158,20 @@ function LoginContent() {
             <input type="hidden" name="next" value={next || ""} />
 
             <div>
-              <label style={lbl}>Correo electrónico</label>
+              <label style={lbl}>{t("Correo electrónico")}</label>
               <input
                 name="email" type="email" required
                 autoComplete="email"
-                placeholder="nombre@universidad.edu"
+                placeholder={t("nombre@universidad.edu")}
                 style={inp}
               />
             </div>
 
             <div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <label style={{ ...lbl, marginBottom: 0 }}>Contraseña</label>
-                <Link href="/reset-password" style={{ fontFamily: SANS, fontSize: 12, color: D.blue, textDecoration: "none" }}>
-                  ¿Olvidaste tu contraseña?
+                <label style={{ ...lbl, marginBottom: 0 }}>{t("Contraseña")}</label>
+                <Link href={href("/reset-password")} style={{ fontFamily: SANS, fontSize: 12, color: D.blue, textDecoration: "none" }}>
+                  {t("¿Olvidaste tu contraseña?")}
                 </Link>
               </div>
               <input
@@ -191,15 +197,15 @@ function LoginContent() {
               }}
             >
               {loading
-                ? <><Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> Entrando...</>
-                : "Acceder →"
+                ? <><Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> {t("Entrando...")}</>
+                : t("Acceder →")
               }
             </button>
           </form>
 
           <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "22px 0" }}>
             <div style={{ flex: 1, borderTop: `1px solid ${D.border}` }} />
-            <span style={{ fontFamily: SANS, fontSize: 12, color: D.faint }}>o</span>
+            <span style={{ fontFamily: SANS, fontSize: 12, color: D.faint }}>{t("o")}</span>
             <div style={{ flex: 1, borderTop: `1px solid ${D.border}` }} />
           </div>
 
@@ -210,9 +216,9 @@ function LoginContent() {
           <div style={{ margin: "24px 0", borderTop: `1px solid ${D.border}` }} />
 
           <p style={{ fontFamily: SANS, fontSize: 13, color: D.faint, textAlign: "center" }}>
-            ¿No tienes cuenta?{" "}
-            <Link href="/signup" style={{ color: D.blue, fontWeight: 600, textDecoration: "none" }}>
-              Crear perfil gratis
+            {t("¿No tienes cuenta?")}{" "}
+            <Link href={href("/signup")} style={{ color: D.blue, fontWeight: 600, textDecoration: "none" }}>
+              {t("Crear perfil gratis")}
             </Link>
           </p>
         </div>
@@ -233,11 +239,12 @@ function LoginContent() {
 
 // ─── Export con Suspense ──────────────────────────────────────────────────────
 export default function LoginPage() {
+  const { t } = useI18n();
   return (
     <Suspense fallback={
       <div style={{ minHeight: "100vh", background: D.dark, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ fontFamily: SANS, fontSize: 18, color: "rgba(255,255,255,0.4)" }}>
-          Cargando...
+          {t("Cargando...")}
         </div>
       </div>
     }>

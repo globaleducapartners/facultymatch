@@ -2,7 +2,10 @@
 // componente y sus direcciones no cambian. El inglés vive bajo /en y se busca
 // en el diccionario por la frase en español, así que t() no deja compilar una
 // frase que no tenga traducción.
-import { EN } from "./en";
+import { EN as EN_PUBLIC } from "./en";
+import { EN_AUTH } from "./en-auth";
+
+const EN = { ...EN_PUBLIC, ...EN_AUTH };
 
 export type Locale = "es" | "en";
 export type Phrase = keyof typeof EN;
@@ -12,7 +15,21 @@ export function t(locale: Locale, es: Phrase): string {
 }
 
 // Páginas que ya existen en inglés. Las demás se enlazan en español.
-const TRANSLATED_PATHS = ["/", "/faculty", "/institutions", "/help"];
+const TRANSLATED_PATHS = [
+  "/", "/faculty", "/institutions", "/help",
+  "/signup", "/login", "/reset-password", "/update-password",
+  "/auth/verificar-email", "/auth/activar", "/auth/completar-registro",
+];
+
+/** Normaliza un idioma recibido de un formulario, una URL o la cuenta. */
+export function asLocale(value: unknown): Locale {
+  return value === "en" ? "en" : "es";
+}
+
+/** Idioma guardado en la cuenta (se fija al registrarse). Sin dato: español. */
+export function userLocale(user: { user_metadata?: Record<string, unknown> | null } | null | undefined): Locale {
+  return asLocale(user?.user_metadata?.locale);
+}
 
 export function localeFromPath(pathname: string | null | undefined): Locale {
   return pathname === "/en" || pathname?.startsWith("/en/") ? "en" : "es";

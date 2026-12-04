@@ -10,7 +10,9 @@ const OPTIONS: { locale: Locale; short: string; name: string }[] = [
 ];
 
 // Selector ES/EN. No hay redirección automática por país: cambia solo quien lo pulsa.
-export function LanguageSwitch({ dark, className = "" }: { dark?: boolean; className?: string }) {
+// `query` conserva los datos de la dirección en las pantallas de acceso (invitación,
+// tipo de cuenta, token) al cambiar de idioma.
+export function LanguageSwitch({ dark, className = "", query }: { dark?: boolean; className?: string; query?: string }) {
   const pathname = usePathname();
   const current = localeFromPath(pathname);
   const on = dark ? "bg-white/15 text-white" : "bg-[#EEF1F8] text-fm-ink";
@@ -21,7 +23,7 @@ export function LanguageSwitch({ dark, className = "" }: { dark?: boolean; class
       {OPTIONS.map((o) => (
         <Link
           key={o.locale}
-          href={switchHref(pathname, o.locale)}
+          href={switchHref(pathname, o.locale) + (query ? `?${query}` : "")}
           hrefLang={o.locale}
           lang={o.locale}
           aria-label={o.name}

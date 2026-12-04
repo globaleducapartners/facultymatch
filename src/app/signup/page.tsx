@@ -7,6 +7,8 @@ import { signUp } from "@/app/auth/actions";
 import { submitAcquisitionData } from "@/lib/acquisition";
 import { Logo } from "@/components/ui/Logo";
 import { GoogleButton } from "@/components/auth/GoogleButton";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 // MicrosoftButton: retirado temporalmente hasta activar el proveedor Azure
 // en Supabase — ver src/components/auth/MicrosoftButton.tsx.
 
@@ -48,6 +50,7 @@ const errStyle: React.CSSProperties = {
 function SignupForm() {
   const router       = useRouter();
   const searchParams = useSearchParams();
+  const { t, locale, href } = useI18n();
 
   const [loading,     setLoading]     = useState(false);
   const [serverError, setServerError] = useState("");
@@ -65,11 +68,11 @@ function SignupForm() {
   // ── Validación ──────────────────────────────────────────────────────────────
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!firstName.trim()) e.firstName = "Indica tu nombre.";
-    if (!lastName.trim())  e.lastName  = "Indica tus apellidos.";
-    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) e.email = "Email no válido.";
-    if (password.length < 8) e.password = "Mínimo 8 caracteres.";
-    if (!terms) e.terms = "Debes aceptar los términos para continuar.";
+    if (!firstName.trim()) e.firstName = t("Indica tu nombre.");
+    if (!lastName.trim())  e.lastName  = t("Indica tus apellidos.");
+    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) e.email = t("Email no válido.");
+    if (password.length < 8) e.password = t("Mínimo 8 caracteres.");
+    if (!terms) e.terms = t("Debes aceptar los términos para continuar.");
     setErrors(e); return !Object.keys(e).length;
   };
 
@@ -94,6 +97,7 @@ function SignupForm() {
 
       const formData = new FormData();
       formData.append("website", website);
+      formData.append("locale", locale);
       formData.append("email", email.trim().toLowerCase());
       formData.append("password", password);
       formData.append("fullName", fullName);
@@ -133,7 +137,7 @@ function SignupForm() {
       window.location.href = role === "institution" ? "/app/institution" : "/app/faculty/onboarding";
     } catch (err) {
       console.error("[Signup] Unexpected error:", err);
-      setServerError("Error de red. Inténtalo de nuevo.");
+      setServerError(t("Error de red. Inténtalo de nuevo."));
       setLoading(false);
     }
   };
@@ -151,24 +155,24 @@ function SignupForm() {
       }}>
         <span aria-hidden style={{ position: "absolute", right: -60, top: 90, width: 170, height: 170, borderRadius: "50%", border: "3px solid rgba(255,255,255,0.3)" }} />
         <span aria-hidden style={{ position: "absolute", right: 30, top: 170, width: 90, height: 90, borderRadius: "50%", background: "#FF6A1A" }} />
-        <Logo variant="light" />
+        <Logo variant="light" href={href("/")} />
 
         <div>
           <h2 style={{ fontFamily: SANS, fontSize: 30, fontWeight: 900, color: "#fff", lineHeight: 1.18, margin: "0 0 24px", letterSpacing: "-0.04em" }}>
-            Las instituciones te encuentran por tu experiencia.
+            {t("Las instituciones te encuentran por tu experiencia.")}
           </h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {[
+            {([
               "Universidades y escuelas de negocio te buscan por tu conocimiento",
               "Publica tu perfil y que tu experiencia hable por ti",
               "Tú decides qué instituciones pueden contactarte",
               "Perfil gratuito, sin comisiones",
-            ].map((t, i) => (
+            ] as const).map((item, i) => (
               <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9DB8FF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ flexShrink: 0, marginTop: 3 }}>
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                <span style={{ fontFamily: SANS, fontSize: 14, color: "rgba(255,255,255,0.65)", lineHeight: 1.55 }}>{t}</span>
+                <span style={{ fontFamily: SANS, fontSize: 14, color: "rgba(255,255,255,0.65)", lineHeight: 1.55 }}>{t(item)}</span>
               </div>
             ))}
           </div>
@@ -192,19 +196,25 @@ function SignupForm() {
             padding: "20px 24px 22px",
             background: "#0D2240",
           }}>
-            <Logo variant="light" />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+              <Logo variant="light" href={href("/")} />
+              <LanguageSwitch dark query={searchParams.toString()} />
+            </div>
             <p style={{ fontFamily: SANS, fontSize: 15, fontWeight: 700, color: "#fff", margin: "14px 0 0", letterSpacing: "-0.01em" }}>
-              Las instituciones te encuentran por tu experiencia.
+              {t("Las instituciones te encuentran por tu experiencia.")}
             </p>
           </div>
 
           {/* Header */}
           <div style={{ marginBottom: 28 }}>
-            <h1 style={{ fontFamily: SANS, fontSize: 26, fontWeight: 900, color: D.ink, margin: 0, letterSpacing: "-0.04em" }}>
-              Crea tu cuenta
-            </h1>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+              <h1 style={{ fontFamily: SANS, fontSize: 26, fontWeight: 900, color: D.ink, margin: 0, letterSpacing: "-0.04em" }}>
+                {t("Crea tu cuenta")}
+              </h1>
+              <span id="fm-signup-lang"><LanguageSwitch query={searchParams.toString()} /></span>
+            </div>
             <p style={{ fontFamily: SANS, fontSize: 14, color: D.muted, margin: "6px 0 0" }}>
-              Solo lo esencial para empezar. Completarás tu perfil después.
+              {t("Solo lo esencial para empezar. Completarás tu perfil después.")}
             </p>
           </div>
 
@@ -214,8 +224,8 @@ function SignupForm() {
             fontFamily: SANS, fontSize: 11, color: D.faint, margin: "0 0 22px",
             display: "flex", flexWrap: "wrap", gap: "4px 8px",
           }}>
-            <span>Revisión manual de cada perfil</span><span>·</span>
-            <span>{isInstitution ? "Sin permanencia" : "Gratis para docentes"}</span>
+            <span>{t("Revisión manual de cada perfil")}</span><span>·</span>
+            <span>{isInstitution ? t("Sin permanencia") : t("Gratis para docentes")}</span>
           </p>
 
           {/* SSO */}
@@ -227,7 +237,7 @@ function SignupForm() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "20px 0" }}>
             <div style={{ flex: 1, borderTop: `1px solid ${D.border}` }} />
-            <span style={{ fontFamily: SANS, fontSize: 12, color: D.faint }}>o con tu email</span>
+            <span style={{ fontFamily: SANS, fontSize: 12, color: D.faint }}>{t("o con tu email")}</span>
             <div style={{ flex: 1, borderTop: `1px solid ${D.border}` }} />
           </div>
 
@@ -236,7 +246,7 @@ function SignupForm() {
             <div style={{ background: D.errBg, border: "1px solid #FCA5A5", borderRadius: 8, padding: "12px 14px", marginBottom: 20 }}>
               <p style={{ fontFamily: SANS, fontSize: 13, color: D.error, margin: 0 }}>
                 {serverError === "duplicate" || serverError.toLowerCase().includes("already registered")
-                  ? <>Este email ya está registrado. <Link href="/login" style={{ fontWeight: 600, color: D.error }}>Acceder →</Link></>
+                  ? <>{t("Este email ya está registrado.")} <Link href={href("/login")} style={{ fontWeight: 600, color: D.error }}>{t("Acceder →")}</Link></>
                   : serverError
                 }
               </p>
@@ -260,36 +270,36 @@ function SignupForm() {
             />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
               <div>
-                <label htmlFor="su-first" style={lbl}>Nombre <span style={{ color: D.error }}>*</span></label>
+                <label htmlFor="su-first" style={lbl}>{t("Nombre")} <span style={{ color: D.error }}>*</span></label>
                 <input id="su-first" autoComplete="given-name" style={inp(!!errors.firstName)} value={firstName}
-                  onChange={e => setFirstName(e.target.value)} placeholder="María" />
+                  onChange={e => setFirstName(e.target.value)} placeholder={t("María")} />
                 {errors.firstName && <p style={errStyle}>{errors.firstName}</p>}
               </div>
               <div>
-                <label htmlFor="su-last" style={lbl}>Apellidos <span style={{ color: D.error }}>*</span></label>
+                <label htmlFor="su-last" style={lbl}>{t("Apellidos")} <span style={{ color: D.error }}>*</span></label>
                 <input id="su-last" autoComplete="family-name" style={inp(!!errors.lastName)} value={lastName}
-                  onChange={e => setLastName(e.target.value)} placeholder="García" />
+                  onChange={e => setLastName(e.target.value)} placeholder={t("García")} />
                 {errors.lastName && <p style={errStyle}>{errors.lastName}</p>}
               </div>
             </div>
             <div>
-              <label htmlFor="su-email" style={lbl}>Email <span style={{ color: D.error }}>*</span></label>
+              <label htmlFor="su-email" style={lbl}>{t("Email")} <span style={{ color: D.error }}>*</span></label>
               <input id="su-email" type="email" autoComplete="email" style={inp(!!errors.email)} value={email}
-                onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" />
+                onChange={e => setEmail(e.target.value)} placeholder={t("tu@email.com")} />
               {errors.email && <p style={errStyle}>{errors.email}</p>}
             </div>
             <div>
-              <label htmlFor="su-pwd" style={lbl}>Contraseña <span style={{ color: D.error }}>*</span></label>
+              <label htmlFor="su-pwd" style={lbl}>{t("Contraseña")} <span style={{ color: D.error }}>*</span></label>
               <div style={{ position: "relative" }}>
                 <input id="su-pwd" autoComplete="new-password" type={showPwd ? "text" : "password"}
                   style={{ ...inp(!!errors.password), paddingRight: 48 }}
                   value={password} onChange={e => setPassword(e.target.value)}
-                  placeholder="Mínimo 8 caracteres" />
-                <button type="button" aria-label={showPwd ? "Ocultar contraseña" : "Mostrar contraseña"} onClick={() => setShowPwd(!showPwd)} style={{
+                  placeholder={t("Mínimo 8 caracteres")} />
+                <button type="button" aria-label={showPwd ? t("Ocultar contraseña") : t("Mostrar contraseña")} onClick={() => setShowPwd(!showPwd)} style={{
                   position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)",
                   background: "none", border: "none", cursor: "pointer",
                   fontFamily: SANS, fontSize: 12, color: D.faint,
-                }}>{showPwd ? "Ocultar" : "Ver"}</button>
+                }}>{showPwd ? t("Ocultar") : t("Ver")}</button>
               </div>
               {errors.password && <p style={errStyle}>{errors.password}</p>}
             </div>
@@ -299,10 +309,11 @@ function SignupForm() {
                 <input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)}
                   style={{ width: 16, height: 16, accentColor: D.blue, marginTop: 2, flexShrink: 0 }} />
                 <span style={{ fontFamily: SANS, fontSize: 13, color: D.muted, lineHeight: 1.6 }}>
-                  He leído y acepto los{" "}
-                  <Link href="/terms" target="_blank" style={{ color: D.blue }}>Términos y condiciones</Link>
-                  {" "}y la{" "}
-                  <Link href="/privacy" target="_blank" style={{ color: D.blue }}>Política de privacidad</Link>
+                  {t("He leído y acepto los")}{" "}
+                  <Link href="/terms" target="_blank" style={{ color: D.blue }}>{t("Términos y condiciones")}</Link>
+                  {" "}{t("y la")}{" "}
+                  <Link href="/privacy" target="_blank" style={{ color: D.blue }}>{t("Política de privacidad")}</Link>
+                  {locale === "en" && ` ${t("(en español)")}`}
                 </span>
               </label>
               {errors.terms && <p style={errStyle}>{errors.terms}</p>}
@@ -318,28 +329,28 @@ function SignupForm() {
               borderRadius: 8, fontSize: 14, fontWeight: 700,
               cursor: loading ? "default" : "pointer", letterSpacing: "-0.01em",
             }}>
-              {loading ? "Creando perfil..." : "Crear mi perfil"}
+              {loading ? t("Creando perfil...") : t("Crear mi perfil")}
             </button>
           </div>
 
           <p style={{ fontFamily: SANS, fontSize: 13, color: D.faint, textAlign: "center", marginTop: 18 }}>
-            ¿Ya tienes cuenta?{" "}
-            <Link href="/login" style={{ color: D.blue, fontWeight: 500 }}>Acceder</Link>
+            {t("¿Ya tienes cuenta?")}{" "}
+            <Link href={href("/login")} style={{ color: D.blue, fontWeight: 500 }}>{t("Acceder")}</Link>
           </p>
 
           <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, textAlign: "center", marginTop: 12 }}>
             {isInstitution ? (
               <>
-                ¿Eres docente?{" "}
-                <Link href="/signup" style={{ color: D.blue, fontWeight: 500 }}>
-                  Crea tu perfil docente aquí
+                {t("¿Eres docente?")}{" "}
+                <Link href={href("/signup")} style={{ color: D.blue, fontWeight: 500 }}>
+                  {t("Crea tu perfil docente aquí")}
                 </Link>
               </>
             ) : (
               <>
-                ¿Eres una institución?{" "}
-                <Link href="/signup?intent=institution" style={{ color: D.blue, fontWeight: 500 }}>
-                  Registra tu institución aquí
+                {t("¿Eres una institución?")}{" "}
+                <Link href={href("/signup?intent=institution")} style={{ color: D.blue, fontWeight: 500 }}>
+                  {t("Registra tu institución aquí")}
                 </Link>
               </>
             )}
@@ -353,6 +364,7 @@ function SignupForm() {
           #fm-signup-left   { display: none !important; }
           #fm-signup-right  { padding: 36px 24px !important; }
           #fm-signup-mobile-hero { display: block !important; }
+          #fm-signup-lang { display: none; }
         }
       `}</style>
     </div>
@@ -361,11 +373,12 @@ function SignupForm() {
 
 // ─── Export ───────────────────────────────────────────────────────────────────
 export default function SignupPage() {
+  const { t } = useI18n();
   return (
     <Suspense fallback={
       <div style={{ minHeight: "100vh", background: D.dark, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ fontFamily: SANS, fontSize: 18, color: "rgba(255,255,255,0.4)" }}>
-          Cargando...
+          {t("Cargando...")}
         </div>
       </div>
     }>

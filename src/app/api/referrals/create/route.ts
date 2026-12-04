@@ -2,6 +2,8 @@ import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase-server';
 import { Resend } from 'resend';
+import * as mailEn from "@/lib/emails/en";
+import { localizedHref, userLocale } from '@/lib/i18n';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || 'FacultyMatch <noreply@facultymatch.app>';
@@ -118,15 +120,17 @@ export async function POST(req: NextRequest) {
     .eq('user_id', user.id);
 
   // Send invitation email
-  const inviterFullName = profile.full_name || user.email?.split('@')[0] || 'Un docente';
+  // El invitado aún no tiene cuenta: la invitación va en el idioma de quien invita.
+  const en = userLocale(user) === 'en';
+  const inviterFullName = profile.full_name || user.email?.split('@')[0] || (en ? 'A colleague' : 'Un docente');
   const inviterFirstName = inviterFullName.split(' ')[0];
-  const registrationLink = `${SITE}/signup?ref=${code}`;
+  const registrationLink = `${SITE}${localizedHref('/signup', en ? 'en' : 'es')}?ref=${code}`;
 
   await resend.emails.send({
     from: FROM,
     to: [inviteeEmail],
-    subject: `${inviterFullName} te invita a unirte a FacultyMatch`,
-    html: buildInvitationEmail(inviterFirstName, inviterFullName, code, registrationLink),
+    subject: en ? mailEn.invitationSubject(inviterFullName) : `${inviterFullName} te invita a unirte a FacultyMatch`,
+    html: en ? mailEn.invitationEmail(inviterFirstName, inviterFullName, code, registrationLink) : buildInvitationEmail(inviterFirstName, inviterFullName, code, registrationLink),
   }).catch(e => console.warn('[referrals/create] email failed:', e));
 
   return NextResponse.json({ success: true, code });

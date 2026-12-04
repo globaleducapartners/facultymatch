@@ -2,6 +2,8 @@ import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-server';
 import { Resend } from 'resend';
+import * as mailEn from "@/lib/emails/en";
+import { userLocale } from "@/lib/i18n";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || 'FacultyMatch <noreply@facultymatch.app>';
@@ -111,13 +113,14 @@ export async function GET(req: NextRequest) {
       const email = authData?.user?.email || candidate.email;
       if (!email) continue;
 
-      const firstName = candidate.full_name?.split(' ')[0] || 'Docente';
+      const en = userLocale(authData?.user) === 'en';
+      const firstName = candidate.full_name?.split(' ')[0] || (en ? 'there' : 'Docente');
 
       await resend.emails.send({
         from: FROM,
         to: [email],
-        subject: 'Tu mes de acceso profesional vence en 3 días — FacultyMatch',
-        html: buildExpiryReminderEmail(firstName),
+        subject: en ? mailEn.referralExpirySubject : 'Tu mes de acceso profesional vence en 3 días — FacultyMatch',
+        html: en ? mailEn.referralExpiryEmail(firstName) : buildExpiryReminderEmail(firstName),
       }).catch(e => console.warn('[expiry-reminder] email failed for', email, e));
 
       emailsSent++;

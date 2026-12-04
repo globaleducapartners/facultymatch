@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-server';
 import { Resend } from 'resend';
 import { notifyAdminBillingIssue } from '@/lib/admin-alerts';
+import * as mailEn from "@/lib/emails/en";
+import { getUserLocale } from '@/lib/i18n/user-locale';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || 'FacultyMatch <noreply@facultymatch.app>';
@@ -152,13 +154,14 @@ export async function POST(req: NextRequest) {
 
       // Send activation email
       const { data: up } = await supabase.from('user_profiles').select('full_name').eq('id', user.id).single();
-      const firstName = up?.full_name?.split(' ')[0] || customerEmail?.split('@')[0] || 'Docente';
+      const en = (await getUserLocale(supabase, user.id)) === 'en';
+      const firstName = up?.full_name?.split(' ')[0] || customerEmail?.split('@')[0] || (en ? 'there' : 'Docente');
       if (customerEmail) {
         resend.emails.send({
           from: FROM,
           to: [customerEmail],
-          subject: '🎉 Plan Professional activado — FacultyMatch',
-          html: buildActivationEmail(firstName, plan, periodEnd),
+          subject: en ? mailEn.planActivatedSubject : '🎉 Plan Professional activado — FacultyMatch',
+          html: en ? mailEn.planActivatedEmail(firstName, plan, periodEnd) : buildActivationEmail(firstName, plan, periodEnd),
         }).catch(() => {});
       }
 
@@ -219,7 +222,7 @@ export async function POST(req: NextRequest) {
           subscription_current_period_end: null,
         })
         .eq('stripe_customer_id', customerId)
-        .select('full_name')
+        .select('id, full_name')
         .maybeSingle();
       if (deleteError) {
         // Worst spot in the whole file to fail silently: if this write
@@ -238,12 +241,13 @@ export async function POST(req: NextRequest) {
       try {
         const customer = await stripe.customers.retrieve(customerId) as Stripe.Customer;
         if (customer.email) {
-          const firstName = cancelingUser?.full_name?.split(' ')[0] || customer.email.split('@')[0] || 'Hola';
+          const en = (await getUserLocale(supabase, cancelingUser?.id)) === 'en';
+          const firstName = cancelingUser?.full_name?.split(' ')[0] || customer.email.split('@')[0] || (en ? 'there' : 'Hola');
           resend.emails.send({
             from: FROM,
             to: [customer.email],
-            subject: 'Tu suscripción se ha cancelado — FacultyMatch',
-            html: buildCancellationEmail(firstName),
+            subject: en ? mailEn.cancellationSubject : 'Tu suscripción se ha cancelado — FacultyMatch',
+            html: en ? mailEn.cancellationEmail(firstName) : buildCancellationEmail(firstName),
           }).catch(() => {});
         }
       } catch (e) {
@@ -263,16 +267,17 @@ export async function POST(req: NextRequest) {
         if (customer.email) {
           const { data: up } = await supabase
             .from('user_profiles')
-            .select('full_name, plan')
+            .select('id, full_name, plan')
             .eq('stripe_customer_id', customerId)
             .maybeSingle();
-          const firstName = up?.full_name?.split(' ')[0] || customer.email.split('@')[0] || 'Hola';
+          const en = (await getUserLocale(supabase, up?.id)) === 'en';
+          const firstName = up?.full_name?.split(' ')[0] || customer.email.split('@')[0] || (en ? 'there' : 'Hola');
           const settingsPath = up?.plan?.startsWith('institution') ? '/app/institution/billing' : '/app/faculty/settings';
           resend.emails.send({
             from: FROM,
             to: [customer.email],
-            subject: '⚠️ No hemos podido cobrar tu suscripción — FacultyMatch',
-            html: buildPaymentFailedEmail(firstName, settingsPath),
+            subject: en ? mailEn.paymentFailedSubject : '⚠️ No hemos podido cobrar tu suscripción — FacultyMatch',
+            html: en ? mailEn.paymentFailedEmail(firstName, settingsPath) : buildPaymentFailedEmail(firstName, settingsPath),
           }).catch(() => {});
         }
       } catch (e) {
@@ -296,7 +301,7 @@ export async function POST(req: NextRequest) {
 
       const { data: up } = await supabase
         .from('user_profiles')
-        .select('full_name, plan, subscription_current_period_end')
+        .select('id, full_name, plan, subscription_current_period_end')
         .eq('stripe_customer_id', customerId)
         .single();
 
@@ -311,17 +316,20 @@ export async function POST(req: NextRequest) {
 
       if (!customerEmail) break;
 
-      const firstName = up.full_name?.split(' ')[0] || 'Docente';
+      const en = (await getUserLocale(supabase, up.id)) === 'en';
+      const firstName = up.full_name?.split(' ')[0] || (en ? 'there' : 'Docente');
       const renewalDate = up.subscription_current_period_end
-        ? new Date(up.subscription_current_period_end).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' })
+        ? en
+          ? mailEn.usDate(up.subscription_current_period_end)
+          : new Date(up.subscription_current_period_end).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' })
         : '';
-      const amount = up.plan === 'faculty-pro' ? '29€' : '99€';
+      const amount = en ? (up.plan === 'faculty-pro' ? '€29' : '€99') : up.plan === 'faculty-pro' ? '29€' : '99€';
 
       resend.emails.send({
         from: FROM,
         to: [customerEmail],
-        subject: `⏰ Tu Plan Professional se renueva en ${daysUntilDue} días — FacultyMatch`,
-        html: buildRenewalEmail(firstName, daysUntilDue, renewalDate, amount),
+        subject: en ? mailEn.renewalSubject(daysUntilDue) : `⏰ Tu Plan Professional se renueva en ${daysUntilDue} días — FacultyMatch`,
+        html: en ? mailEn.renewalEmail(firstName, daysUntilDue, renewalDate, amount) : buildRenewalEmail(firstName, daysUntilDue, renewalDate, amount),
       }).catch(() => {});
 
       console.log(`[stripe webhook] renewal reminder sent to ${customerEmail} (${daysUntilDue} days)`);

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { signInWithSSO } from "@/app/auth/actions";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 const SANS = `var(--font-sans, system-ui, -apple-system, sans-serif)`;
 
@@ -27,6 +28,7 @@ export function GoogleButton({
   intent?: string;
   referralCode?: string;
 }) {
+  const { t, locale } = useI18n();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,6 +39,7 @@ export function GoogleButton({
       const result = await signInWithSSO("google", next, {
         ...(intent ? { intent } : {}),
         ...(referralCode ? { ref: referralCode } : {}),
+        ...(locale === "en" ? { lang: locale } : {}),
       });
       if (result?.error) {
         setError(result.error);
@@ -47,10 +50,10 @@ export function GoogleButton({
         window.location.href = result.url;
         return;
       }
-      setError("No se pudo iniciar el acceso con Google. Inténtalo de nuevo.");
+      setError(t("No se pudo iniciar el acceso con Google. Inténtalo de nuevo."));
       setLoading(false);
     } catch {
-      setError("Error de red. Inténtalo de nuevo.");
+      setError(t("Error de red. Inténtalo de nuevo."));
       setLoading(false);
     }
   };
@@ -72,7 +75,7 @@ export function GoogleButton({
         }}
       >
         <GoogleIcon />
-        {loading ? "Conectando con Google…" : "Continuar con Google"}
+        {loading ? t("Conectando con Google…") : t("Continuar con Google")}
       </button>
       {error && (
         <p style={{ fontFamily: SANS, fontSize: 12, color: "#DC2626", marginTop: 8, textAlign: "center" }}>

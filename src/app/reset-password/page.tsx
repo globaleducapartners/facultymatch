@@ -5,6 +5,8 @@ import Link from "next/link";
 import { createBrowserClient } from "@supabase/ssr";
 import { Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 
 const SANS = `var(--font-sans, system-ui, -apple-system, sans-serif)`;
 const D = {
@@ -20,6 +22,7 @@ const D = {
 };
 
 export default function ResetPasswordPage() {
+  const { t, href } = useI18n();
   const [email,   setEmail]   = useState("");
   const [loading, setLoading] = useState(false);
   const [sent,    setSent]    = useState(false);
@@ -37,11 +40,11 @@ export default function ResetPasswordPage() {
     );
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.facultymatch.app"}/auth/callback?next=/update-password`,
+      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.facultymatch.app"}/auth/callback?next=${href("/update-password")}`,
     });
 
     if (error) {
-      setError("No hemos podido procesar tu solicitud. Verifica el email e inténtalo de nuevo.");
+      setError(t("No hemos podido procesar tu solicitud. Verifica el email e inténtalo de nuevo."));
       setLoading(false);
     } else {
       setSent(true);
@@ -55,11 +58,14 @@ export default function ResetPasswordPage() {
       alignItems: "center", justifyContent: "center",
       background: D.surf, padding: "48px 24px", fontFamily: SANS,
     }}>
+      <div style={{ position: "absolute", top: 18, right: 20 }}>
+        <LanguageSwitch />
+      </div>
       <div style={{ width: "100%", maxWidth: 420 }}>
 
         {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <Logo />
+          <Logo href={href("/")} />
         </div>
 
         {sent ? (
@@ -75,20 +81,20 @@ export default function ResetPasswordPage() {
               <CheckCircle2 size={28} color="#16A34A" />
             </div>
             <h1 style={{ fontFamily: SANS, fontSize: 22, fontWeight: 900, color: D.ink, letterSpacing: "-0.04em", margin: 0 }}>
-              ¡Email enviado!
+              {t("¡Email enviado!")}
             </h1>
             <p style={{ fontFamily: SANS, fontSize: 14, color: D.muted, lineHeight: 1.6, margin: 0 }}>
-              Revisa tu bandeja en <strong style={{ color: D.ink }}>{email}</strong>.
-              Te hemos enviado un enlace para restablecer tu contraseña.
+              {t("Revisa tu bandeja en")} <strong style={{ color: D.ink }}>{email}</strong>.
+              {" "}{t("Te hemos enviado un enlace para restablecer tu contraseña.")}
             </p>
             <p style={{ fontFamily: SANS, fontSize: 12, color: "#9CA3AF", margin: 0 }}>
-              ¿No lo encuentras? Revisa la carpeta de spam.
+              {t("¿No lo encuentras? Revisa la carpeta de spam.")}
             </p>
-            <Link href="/login" style={{
+            <Link href={href("/login")} style={{
               display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8,
               fontFamily: SANS, fontSize: 14, fontWeight: 600, color: D.blue, textDecoration: "none",
             }}>
-              <ArrowLeft size={15} /> Volver al acceso
+              <ArrowLeft size={15} /> {t("Volver al acceso")}
             </Link>
           </div>
         ) : (
@@ -98,10 +104,10 @@ export default function ResetPasswordPage() {
           }}>
             <div>
               <h1 style={{ fontFamily: SANS, fontSize: 24, fontWeight: 900, color: D.ink, letterSpacing: "-0.04em", margin: "0 0 8px" }}>
-                Recuperar contraseña
+                {t("Recuperar contraseña")}
               </h1>
               <p style={{ fontFamily: SANS, fontSize: 14, color: D.muted, margin: 0 }}>
-                Introduce tu email y te enviamos un enlace para crear una nueva contraseña.
+                {t("Introduce tu email y te enviamos un enlace para crear una nueva contraseña.")}
               </p>
             </div>
 
@@ -114,13 +120,13 @@ export default function ResetPasswordPage() {
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
                 <label style={{ fontFamily: SANS, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" as const, color: D.muted, display: "block", marginBottom: 8 }}>
-                  Email profesional
+                  {t("Email profesional")}
                 </label>
                 <input
                   type="email" required
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  placeholder="nombre@universidad.edu"
+                  placeholder={t("nombre@universidad.edu")}
                   style={{
                     fontFamily: SANS, width: "100%", fontSize: 14, color: D.ink,
                     background: D.white, border: `1px solid ${D.border}`,
@@ -143,13 +149,13 @@ export default function ResetPasswordPage() {
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 }}
               >
-                {loading ? <><Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> Enviando...</> : "Enviar enlace de recuperación"}
+                {loading ? <><Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> {t("Enviando...")}</> : t("Enviar enlace de recuperación")}
               </button>
             </form>
 
             <p style={{ fontFamily: SANS, fontSize: 13, color: D.muted, textAlign: "center", margin: 0 }}>
-              <Link href="/login" style={{ color: D.blue, fontWeight: 600, textDecoration: "none" }}>
-                ← Volver al acceso
+              <Link href={href("/login")} style={{ color: D.blue, fontWeight: 600, textDecoration: "none" }}>
+                {t("← Volver al acceso")}
               </Link>
             </p>
           </div>

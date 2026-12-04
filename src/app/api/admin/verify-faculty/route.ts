@@ -3,6 +3,8 @@ import { ensureProfileSlug, revalidatePublicProfile } from "@/lib/profile-slug";
 import { processReferralSuccess } from "@/lib/referrals";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import * as mailEn from "@/lib/emails/en";
+import { userLocale } from "@/lib/i18n";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || "FacultyMatch <noreply@facultymatch.app>";
@@ -43,11 +45,12 @@ export async function POST(request: Request) {
 
   const { data: authUser } = await admin.auth.admin.getUserById(facultyId);
   const facultyEmail = facultyProfile?.email || authUser?.user?.email;
+  const en = userLocale(authUser?.user) === "en";
   const facultyName =
     facultyProfile?.full_name?.split(" ")[0] ||
     authUser?.user?.user_metadata?.full_name?.split(" ")[0] ||
     authUser?.user?.email?.split("@")[0] ||
-    "Docente";
+    (en ? "there" : "Docente");
 
   if (action === "approve") {
     // A verified profile is the platform's most valuable asset — make sure
@@ -77,8 +80,8 @@ export async function POST(request: Request) {
       await resend.emails.send({
         from: FROM,
         to: [facultyEmail],
-        subject: "✅ Tu perfil en FacultyMatch ha sido verificado",
-        html: buildApprovalEmail(facultyName),
+        subject: en ? mailEn.profileApprovedSubject : "✅ Tu perfil en FacultyMatch ha sido verificado",
+        html: en ? mailEn.profileApprovedEmail(facultyName) : buildApprovalEmail(facultyName),
       }).catch(e => console.warn("[verify-faculty] approval email failed:", e));
     }
 
@@ -101,8 +104,8 @@ export async function POST(request: Request) {
       await resend.emails.send({
         from: FROM,
         to: [facultyEmail],
-        subject: "Sobre tu solicitud en FacultyMatch",
-        html: buildRejectionEmail(facultyName, reason),
+        subject: en ? mailEn.profileRejectedSubject : "Sobre tu solicitud en FacultyMatch",
+        html: en ? mailEn.profileRejectedEmail(facultyName, rejectionReason || "Incomplete profile or information that can't be verified.") : buildRejectionEmail(facultyName, reason),
       }).catch(e => console.warn("[verify-faculty] rejection email failed:", e));
     }
 
@@ -132,8 +135,8 @@ export async function POST(request: Request) {
       await resend.emails.send({
         from: FROM,
         to: [facultyEmail],
-        subject: "Necesitamos un poco más de información — FacultyMatch",
-        html: buildRequiresInfoEmail(facultyName, message),
+        subject: en ? mailEn.profileInfoSubject : "Necesitamos un poco más de información — FacultyMatch",
+        html: en ? mailEn.profileInfoEmail(facultyName, infoMessage || "We need additional information to verify your profile.") : buildRequiresInfoEmail(facultyName, message),
       }).catch(e => console.warn("[verify-faculty] info email failed:", e));
     }
 

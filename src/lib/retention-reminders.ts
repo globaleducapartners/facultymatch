@@ -1,5 +1,8 @@
 import { createAdminClient } from "@/lib/supabase-server";
 import { Resend } from "resend";
+import * as mailEn from "@/lib/emails/en";
+import { userLocale } from "@/lib/i18n";
+import { getUserLocale } from "@/lib/i18n/user-locale";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || "FacultyMatch <noreply@facultymatch.app>";
@@ -64,12 +67,13 @@ export async function runInstitutionInactivityReminder(admin: Admin) {
         email = authUser?.user?.email || null;
       }
       if (!email) continue;
+      const en = (await getUserLocale(admin, inst.user_id)) === "en";
 
       await resend.emails.send({
         from: FROM,
         to: [email],
-        subject: `${inst.name || "Hola"}, tu directorio de docentes te está esperando`,
-        html: emailWrapper(`
+        subject: en ? mailEn.institutionIdleSubject(inst.name) : `${inst.name || "Hola"}, tu directorio de docentes te está esperando`,
+        html: en ? mailEn.institutionIdleEmail(inst.name) : emailWrapper(`
           <h1 style="margin:0 0 16px;color:#0D2240;font-size:24px;font-weight:900;">
             ${inst.name || "Hola"}, todavía no habéis hecho vuestra primera búsqueda
           </h1>
@@ -127,12 +131,13 @@ export async function runReverificationReminder(admin: Admin) {
       if (!up?.email) continue;
 
       const firstName = up.full_name?.split(" ")[0] || up.email.split("@")[0];
+      const en = (await getUserLocale(admin, fp.user_id)) === "en";
 
       await resend.emails.send({
         from: FROM,
         to: [up.email],
-        subject: `${firstName}, ¿sigue tu perfil al día?`,
-        html: emailWrapper(`
+        subject: en ? mailEn.reverificationSubject(firstName) : `${firstName}, ¿sigue tu perfil al día?`,
+        html: en ? mailEn.reverificationEmail(firstName) : emailWrapper(`
           <h1 style="margin:0 0 16px;color:#0D2240;font-size:24px;font-weight:900;">
             ${firstName}, hace un año que verificamos tu perfil
           </h1>
@@ -222,12 +227,13 @@ export async function runActivationReminder(admin: Admin) {
 
       const firstName =
         authUser?.user?.user_metadata?.full_name?.split(" ")[0] || email.split("@")[0];
+      const en = userLocale(authUser?.user) === "en";
 
       await resend.emails.send({
         from: FROM,
         to: [email],
-        subject: `${firstName}, tu enlace de activación ha caducado`,
-        html: emailWrapper(`
+        subject: en ? mailEn.activationExpiredSubject(firstName) : `${firstName}, tu enlace de activación ha caducado`,
+        html: en ? mailEn.activationExpiredEmail(firstName, email) : emailWrapper(`
           <h1 style="margin:0 0 16px;color:#0D2240;font-size:24px;font-weight:900;">
             ${firstName}, tu cuenta sigue esperando a activarse
           </h1>
@@ -303,6 +309,7 @@ export async function runWeeklyDigest(admin: Admin) {
       if (!up?.email) { skipped++; continue; }
 
       const firstName = up.full_name?.split(" ")[0] || up.email.split("@")[0];
+      const en = (await getUserLocale(admin, fp.user_id)) === "en";
       const stat = (n: number, label: string, plural: string) =>
         `<div style="flex:1;min-width:110px;text-align:center;padding:16px 8px;background:#f8fafc;border-radius:12px;">
           <div style="font-size:28px;font-weight:900;color:#0D2240;">${n}</div>
@@ -312,8 +319,8 @@ export async function runWeeklyDigest(admin: Admin) {
       await resend.emails.send({
         from: FROM,
         to: [up.email],
-        subject: `${firstName}, tu semana en FacultyMatch`,
-        html: emailWrapper(`
+        subject: en ? mailEn.digestSubject(firstName) : `${firstName}, tu semana en FacultyMatch`,
+        html: en ? mailEn.digestEmail(firstName, v, c, f) : emailWrapper(`
           <h1 style="margin:0 0 16px;color:#0D2240;font-size:24px;font-weight:900;">
             Tu resumen semanal, ${firstName}
           </h1>
@@ -387,13 +394,14 @@ export async function runUnansweredContactReminder(admin: Admin) {
         .maybeSingle();
 
       const firstName = up.full_name?.split(" ")[0] || up.email.split("@")[0];
-      const institutionName = inst?.name || "Una institución";
+      const en = (await getUserLocale(admin, fp.user_id)) === "en";
+      const institutionName = inst?.name || (en ? "an institution" : "Una institución");
 
       await resend.emails.send({
         from: FROM,
         to: [up.email],
-        subject: `${firstName}, tienes una propuesta sin responder`,
-        html: emailWrapper(`
+        subject: en ? mailEn.unansweredSubject(firstName) : `${firstName}, tienes una propuesta sin responder`,
+        html: en ? mailEn.unansweredEmail(firstName, institutionName) : emailWrapper(`
           <h1 style="margin:0 0 16px;color:#0D2240;font-size:24px;font-weight:900;">
             ${firstName}, ${institutionName} sigue esperando tu respuesta
           </h1>

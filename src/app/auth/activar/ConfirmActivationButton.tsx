@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { confirmActivation } from "./actions";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {
@@ -12,6 +13,7 @@ const D = {
 };
 
 export function ConfirmActivationButton({ token }: { token: string }) {
+  const { t, locale } = useI18n();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -24,12 +26,12 @@ export function ConfirmActivationButton({ token }: { token: string }) {
       // NEXT_REDIRECT digest, which its own client runtime intercepts to
       // perform the navigation. Only a genuinely unexpected failure (e.g.
       // a dropped connection) reaches the catch below.
-      await confirmActivation(token);
+      await confirmActivation(token, locale);
     } catch (e: any) {
       if (typeof e?.digest === "string" && e.digest.startsWith("NEXT_REDIRECT")) {
         throw e; // let Next.js's own handling perform the navigation
       }
-      setError("Error de red. Inténtalo de nuevo.");
+      setError(t("Error de red. Inténtalo de nuevo."));
       setLoading(false);
     }
   }
@@ -49,9 +51,9 @@ export function ConfirmActivationButton({ token }: { token: string }) {
         }}
       >
         {loading ? (
-          <><Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> Activando...</>
+          <><Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> {t("Activando...")}</>
         ) : (
-          <><CheckCircle2 size={16} /> Activar mi cuenta</>
+          <><CheckCircle2 size={16} /> {t("Activar mi cuenta")}</>
         )}
       </button>
       {error && (

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { hasAnalyticsConsent, CONSENT_CHANGED_EVENT } from "@/lib/consent";
+import { basePath } from "@/lib/i18n";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const GTM_ID = "GTM-P64FLPTT";
@@ -19,7 +20,8 @@ const PRIVATE_PREFIXES = [
 
 export function isPrivateAnalyticsPath(pathname: string | null): boolean {
   if (!pathname) return false;
-  return PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const path = basePath(pathname); // las versiones /en cuentan igual
+  return PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }
 
 // Direcciones públicas cuya URL arrastra una ruta privada o un token: por ejemplo

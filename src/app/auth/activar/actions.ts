@@ -5,11 +5,14 @@ import { revalidatePath } from "next/cache";
 import { createClient, createAdminClient } from "@/lib/supabase-server";
 import { hashToken, isTokenExpired } from "@/lib/activation-token";
 import { sendWelcomeEmail } from "@/lib/emails/service";
+import { asLocale, localizedHref, t, userLocale } from "@/lib/i18n";
 
 // The actual state-changing step — only reachable via an explicit button
 // press on /auth/activar (a POST through this server action), never a bare
 // GET, so an email client's link-scanner can't consume the token by itself.
-export async function confirmActivation(token: string) {
+export async function confirmActivation(token: string, pageLocale?: string) {
+  const locale = asLocale(pageLocale);
+  const checkEmail = localizedHref("/auth/verificar-email", locale);
   const admin = createAdminClient();
   const tokenHash = hashToken(token);
 
@@ -20,13 +23,13 @@ export async function confirmActivation(token: string) {
     .maybeSingle();
 
   if (!row) {
-    redirect("/auth/verificar-email?error=invalid_token");
+    redirect(`${checkEmail}?error=invalid_token`);
   }
   if (row.used) {
-    redirect("/auth/verificar-email?error=already_used");
+    redirect(`${checkEmail}?error=already_used`);
   }
   if (isTokenExpired(row.expires_at)) {
-    redirect("/auth/verificar-email?error=expired");
+    redirect(`${checkEmail}?error=expired`);
   }
 
   const { error: updateError } = await admin
@@ -35,7 +38,7 @@ export async function confirmActivation(token: string) {
     .eq("id", row.id);
   if (updateError) {
     console.error("[confirmActivation] Failed to mark token as used:", updateError);
-    redirect("/auth/verificar-email?error=server_error");
+    redirect(`${checkEmail}?error=server_error`);
   }
 
   const { error: activateError } = await admin
@@ -54,14 +57,12 @@ export async function confirmActivation(token: string) {
       .select("full_name, email")
       .eq("id", row.user_id)
       .maybeSingle();
-    let to = up?.email as string | null | undefined;
-    if (!to) {
-      const { data: au } = await admin.auth.admin.getUserById(row.user_id);
-      to = au?.user?.email;
-    }
+    const { data: au } = await admin.auth.admin.getUserById(row.user_id);
+    const to = (up?.email as string | null | undefined) || au?.user?.email;
+    const emailLocale = userLocale(au?.user);
     if (to) {
-      const first = (up?.full_name || "").trim().split(/\s+/)[0] || "docente";
-      await sendWelcomeEmail(to, first, "faculty").catch((e) =>
+      const first = (up?.full_name || "").trim().split(/\s+/)[0] || (emailLocale === "en" ? "there" : "docente");
+      await sendWelcomeEmail(to, first, "faculty", undefined, emailLocale).catch((e) =>
         console.warn("[confirmActivation] welcome email failed:", e)
       );
     }
@@ -82,5 +83,5 @@ export async function confirmActivation(token: string) {
     redirect("/app/faculty/onboarding");
   }
 
-  redirect("/login?message=Cuenta activada. Ahora inicia sesión para completar tu perfil.");
+  redirect(`${localizedHref("/login", locale)}?message=${t(locale, "Cuenta activada. Ahora inicia sesión para completar tu perfil.")}`);
 }
