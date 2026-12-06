@@ -2,7 +2,8 @@
 // los metadatos (título, descripción, imagen) y los datos estructurados.
 // Las fechas de publicación y revisión son las reales del contenido.
 import type { Metadata } from "next";
-import { IMAGES, type ImageKey } from "@/lib/images";
+import { IMAGES, imageText, type ImageKey } from "@/lib/images";
+import { languageAlternates, type Locale } from "@/lib/i18n";
 
 export const SITE_URL = "https://www.facultymatch.app";
 
@@ -94,30 +95,84 @@ export const ARTICLES: Article[] = [
   },
 ];
 
-export function getArticle(slug: string): Article {
+// Texto de cada artículo en inglés (adaptado a lectores de EE. UU. y Reino Unido, no literal).
+// Fechas, imagen y duración de lectura son los mismos que los del original en español.
+const ARTICLES_EN: Record<string, Pick<Article, "title" | "headline" | "description" | "lead" | "category">> = {
+  "claustro-docente": {
+    title: "How to Build a High-Impact Faculty | FacultyMatch",
+    headline: "How to build a high-impact faculty",
+    description: "A practical guide for institutions on selecting, diversifying and retaining global academic talent.",
+    lead: "A practical guide for institutions on selecting, diversifying and retaining global academic talent.",
+    category: "Institutions",
+  },
+  "estandares-verificacion": {
+    title: "FacultyMatch Verification Standards | How we verify profiles",
+    headline: "FacultyMatch verification standards",
+    description: "The criteria and review process we use to validate academic credentials, in detail.",
+    lead: "The criteria and review process we use to validate academic credentials, doctoral degrees and verified professional experience, in detail.",
+    category: "Quality",
+  },
+  "docencia-online-microcredenciales": {
+    title: "The Future of Online Teaching and Microcredentials | FacultyMatch",
+    headline: "The future of online teaching and microcredentials",
+    description: "Pedagogical trends in virtual environments, and how instructors can position themselves in the microcredential market.",
+    lead: "An analysis of pedagogical trends in virtual environments and how expert instructors can position themselves in the international microcredential market.",
+    category: "Trends",
+  },
+  "optimiza-perfil-docente": {
+    title: "Guide: Optimize Your Faculty Profile on FacultyMatch | FacultyMatch",
+    headline: "Guide: Optimize your faculty profile on FacultyMatch",
+    description: "Best practices for showcasing your academic background and building trust with universities.",
+    lead: "Best practices for showcasing your academic background: how to structure your areas of expertise and build trust with universities.",
+    category: "Faculty",
+  },
+  "taxonomia-academica": {
+    title: "Global Academic Taxonomy | FacultyMatch",
+    headline: "Global academic taxonomy: how we classify knowledge",
+    description: "How we classify disciplines and subfields following international standards, for precise matching.",
+    lead: "How we classify disciplines and subfields following international standards: a key tool for precise matching between academic supply and demand.",
+    category: "Structure",
+  },
+  "reclutamiento-90-dias": {
+    title: "Faculty Recruitment Strategies in 90 Days | FacultyMatch",
+    headline: "Faculty recruitment strategies in 90 days",
+    description: "An action plan for academic program directors: from identifying needs to signing the teaching agreement.",
+    lead: "An action plan for academic program directors: from identifying needs to signing the teaching agreement, using our connected infrastructure.",
+    category: "Management",
+  },
+};
+
+export function getArticle(slug: string, locale: Locale = "es"): Article {
   const a = ARTICLES.find((x) => x.slug === slug);
   if (!a) throw new Error(`Artículo desconocido: ${slug}`);
-  return a;
+  const en = locale === "en" ? ARTICLES_EN[slug] : undefined;
+  return en ? { ...a, ...en } : a;
 }
 
-export function articleMetadata(slug: string): Metadata {
-  const a = getArticle(slug);
+/** Dirección pública de un artículo en cada idioma. */
+export function articlePath(slug: string, locale: Locale = "es") {
+  return locale === "en" ? `/en/resources/${slug}` : `/resources/${slug}`;
+}
+
+export function articleMetadata(slug: string, locale: Locale = "es"): Metadata {
+  const a = getArticle(slug, locale);
   const img = IMAGES[a.image];
-  const url = `${SITE_URL}/resources/${a.slug}`;
+  const text = imageText(img, locale);
+  const url = `${SITE_URL}${articlePath(slug, locale)}`;
   return {
     title: a.title,
     description: a.description,
-    alternates: { canonical: url },
+    alternates: languageAlternates(`/resources/${slug}`, locale),
     openGraph: {
       type: "article",
       url,
       title: a.title,
       description: a.description,
-      locale: "es_ES",
+      locale: locale === "en" ? "en_US" : "es_ES",
       publishedTime: a.published,
       modifiedTime: a.modified,
-      authors: ["Equipo FacultyMatch"],
-      images: [{ url: `${SITE_URL}${img.src}`, width: img.width, height: img.height, alt: img.alt }],
+      authors: [locale === "en" ? "FacultyMatch Team" : "Equipo FacultyMatch"],
+      images: [{ url: `${SITE_URL}${img.src}`, width: img.width, height: img.height, alt: text.alt }],
     },
     twitter: {
       card: "summary_large_image",

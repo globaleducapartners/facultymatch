@@ -22,7 +22,7 @@ const pixabay = (id: number) => `https://pixabay.com/photos/id-${id}/`;
 
 export const IMAGES = {
   docenteTableta: {
-    en: { alt: "Faculty expert with a tablet in a meeting room, a profile from a directory of verified faculty", title: "Verified faculty and experts for higher education" },
+    en: { alt: "Faculty expert with a tablet in a meeting room, a profile from a network of verified faculty", title: "Verified faculty and experts for higher education" },
     src: "/images/docente-experta-con-tableta.jpg", width: 1100, height: 1647,
     alt: "Docente experta con una tableta en una sala de reuniones, perfil de un directorio de docentes verificados",
     title: "Docentes y expertos verificados para educación superior",
@@ -92,48 +92,56 @@ export const IMAGES = {
     author: "Vitaly Gariev", source: "Unsplash", license: "Licencia Unsplash", url: unsplash("QwIzKsQNUTk"),
   },
   universidad: {
+    en: { alt: "Modern university building with a glass facade, home of a higher education institution", title: "How to build a high-impact faculty" },
     src: "/images/universidad-edificio-claustro.jpg", width: 1100, height: 733,
     alt: "Edificio universitario moderno con fachada de cristal, sede de una institución de educación superior",
     title: "Cómo construir un claustro docente de alto impacto",
     author: "Werbeguru", source: "Pixabay", license: "Licencia de contenido de Pixabay", url: pixabay(4825366),
   },
   laboratorio: {
+    en: { alt: "Gloved hands placing a sample in a laboratory, a symbol of the rigor of verifying faculty credentials", title: "FacultyMatch verification standards" },
     src: "/images/laboratorio-verificacion-credenciales.jpg", width: 1100, height: 733,
     alt: "Manos con guantes colocando una muestra en un laboratorio, símbolo del rigor al verificar credenciales docentes",
     title: "Estándares de verificación FacultyMatch",
     author: "Darko Stojanovic", source: "Pixabay", license: "Licencia de contenido de Pixabay", url: pixabay(563423),
   },
   online: {
+    en: { alt: "Person wearing virtual reality goggles, an example of online teaching and micro-credentials", title: "The future of online teaching and micro-credentials" },
     src: "/images/docencia-online-realidad-virtual.jpg", width: 1100, height: 619,
     alt: "Persona con gafas de realidad virtual, ejemplo de docencia online y microcredenciales",
     title: "El futuro de la docencia online y las microcredenciales",
     author: "Silverkblack", source: "Pexels", license: "Licencia Pexels", url: pexels(36812630),
   },
   notas: {
+    en: { alt: "Professional writing in a notebook while preparing their faculty profile", title: "How to optimize your faculty profile" },
     src: "/images/perfil-docente-tomando-notas.jpg", width: 1000, height: 1000,
     alt: "Profesional escribiendo en una libreta mientras prepara su perfil docente",
     title: "Cómo optimizar tu perfil docente",
     author: "Peter Jones", source: "Unsplash", license: "Licencia Unsplash", url: unsplash("Zyvs2R55HMI"),
   },
   taxonomia: {
+    en: { alt: "Whiteboard with an orderly grid, an image of academic knowledge classified by field", title: "Global academic taxonomy" },
     src: "/images/taxonomia-planificacion-pizarra.jpg", width: 1100, height: 769,
     alt: "Pizarra con una cuadrícula ordenada, imagen de la clasificación del conocimiento académico por áreas",
     title: "Taxonomía académica global",
     author: "Walls.io", source: "Unsplash", license: "Licencia Unsplash", url: unsplash("YeoKgwFl-Xo"),
   },
   reclutamiento: {
+    en: { alt: "Professional planning on a whiteboard next to a large window, a faculty recruitment strategy", title: "Faculty recruitment strategies in 90 days" },
     src: "/images/profesional-pizarra-ventanal-ciudad.jpg", width: 1500, height: 1000,
     alt: "Profesional planificando en una pizarra junto a un ventanal, estrategia de reclutamiento de profesorado",
     title: "Estrategias de reclutamiento de profesorado en 90 días",
     author: "Mikhail Nilov", source: "Pexels", license: "Licencia Pexels", url: pexels(8297424),
   },
   recursos: {
+    en: { alt: "Instructor reading a planning guide in an office, resources for faculty and institutions", title: "Resources for faculty and institutions" },
     src: "/images/guia-docente-planificacion-oficina.jpg", width: 1600, height: 1067,
     alt: "Docente consultando una guía de planificación en una oficina, recursos para docentes e instituciones",
     title: "Recursos para docentes e instituciones",
     author: "Julio Lopez", source: "Unsplash", license: "Licencia Unsplash", url: unsplash("MXFE74HZjnQ"),
   },
   jornada: {
+    en: { alt: "Professionals and program directors attending a training day", title: "Faculty quality determines institutional quality" },
     src: "/images/jornada-formacion-profesionales.jpg", width: 1600, height: 1057,
     alt: "Profesionales y directores de programa atendiendo en una jornada de formación",
     title: "La calidad del claustro determina la calidad de la institución",

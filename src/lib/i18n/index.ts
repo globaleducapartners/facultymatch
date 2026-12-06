@@ -34,6 +34,9 @@ export function tv(locale: Locale, value: string | null | undefined): string {
 // Páginas que ya existen en inglés. Las demás se enlazan en español.
 const TRANSLATED_PATHS = [
   "/", "/faculty", "/institutions", "/help",
+  "/resources", "/resources/claustro-docente", "/resources/estandares-verificacion",
+  "/resources/docencia-online-microcredenciales", "/resources/optimiza-perfil-docente",
+  "/resources/taxonomia-academica", "/resources/reclutamiento-90-dias",
   "/signup", "/login", "/reset-password", "/update-password",
   "/auth/verificar-email", "/auth/activar", "/auth/completar-registro",
 ];
