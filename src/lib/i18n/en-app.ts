@@ -173,4 +173,7 @@ export const EN_APP = {
   "No se pudo abrir el portal. Escríbenos a support@facultymatch.app": "We couldn't open the portal. Write to us at support@facultymatch.app",
   "Abriendo portal...": "Opening portal...",
   "Gestionar o cancelar suscripción": "Manage or cancel subscription",
+  "Termina de crear tu perfil": "Finish creating your profile",
+  "Te guiamos paso a paso, o sube tu CV y lo rellenamos con IA. Hasta que lo publiques no eres visible para las instituciones.": "We'll guide you step by step, or upload your CV and we'll fill it in with AI. Until you publish it, institutions can't see you.",
+  "Continuar mi perfil": "Continue my profile",
 } as const;

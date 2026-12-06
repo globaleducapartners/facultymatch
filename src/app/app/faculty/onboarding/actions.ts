@@ -162,6 +162,11 @@ export async function saveWizardStep(data: WizardData) {
     await refreshFacultyGeo(admin, user.id);
   }
 
+  // Mantiene al día el porcentaje guardado en cada paso. Antes solo se
+  // recalculaba al publicar, así que quien dejaba el asistente a medias se
+  // quedaba con 0 % en las listas y en los avisos segmentados del panel.
+  await refreshFacultyCompleteness(admin, user.id);
+
   revalidatePath("/app/faculty/onboarding");
 }
 

@@ -154,47 +154,54 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
     setShowCvIntro(false);
   }, [updateData]);
 
+  // Campos que se guardan en cada paso. Lo usan "Siguiente" y "Guardar y salir"
+  // para que salir a mitad de un paso no pierda lo que la persona ya escribió.
+  const buildStepPayload = useCallback((targetStep: number, nextStep: number) => {
+    const payload: Record<string, any> = { onboarding_step: nextStep };
+
+    if (data.careerType) payload.career_type = data.careerType;
+    if (data.degrees && data.degrees.length > 0) payload.degrees = data.degrees;
+
+    if (targetStep === 0) {
+      // Nunca se deja el nombre en blanco: si se sale sin escribirlo, se conserva el que había.
+      if (data.fullName.trim()) payload.full_name = data.fullName;
+      payload.headline = data.headline;
+      payload.country = data.country;
+      payload.city = data.city;
+      payload.bio = data.bio;
+    } else if (targetStep === 1) {
+      payload.current_position = data.currentPosition;
+      payload.current_company = data.currentCompany;
+      payload.industry_sector = data.industrySector;
+      payload.career_description = data.careerDescription;
+      payload.years_experience = data.yearsExperience;
+    } else if (targetStep === 2) {
+      payload.unesco_area = data.unescoArea;
+      payload.unesco_subarea = data.unescoSubarea;
+      payload.unesco_topics = data.unescoTopics;
+      payload.selected_accreditations = data.selectedAccreditations;
+      payload.other_accreditation = data.otherAccreditation;
+      payload.is_phd = data.isPhd;
+      payload.research_publications = data.researchPublications;
+      payload.google_scholar_id = data.googleScholarId;
+      payload.orcid_id = data.orcidId;
+    } else if (targetStep === 3) {
+      payload.languages = data.languages;
+      payload.availability = data.availability;
+      payload.academic_level = data.academicLevel;
+      payload.institutions_taught = data.institutionsTaught;
+      payload.current_institution = data.currentInstitution;
+      payload.modalities = data.modalities;
+    }
+
+    return payload;
+  }, [data]);
+
   const handleSaveAndContinue = useCallback(async () => {
     setSaving(true);
     setSaveError("");
     try {
-      const payload: Record<string, any> = { onboarding_step: step + 1 };
-
-      if (data.careerType) payload.career_type = data.careerType;
-      if (data.degrees && data.degrees.length > 0) payload.degrees = data.degrees;
-
-      if (step === 0) {
-        payload.full_name = data.fullName;
-        payload.headline = data.headline;
-        payload.country = data.country;
-        payload.city = data.city;
-        payload.bio = data.bio;
-      } else if (step === 1) {
-        payload.current_position = data.currentPosition;
-        payload.current_company = data.currentCompany;
-        payload.industry_sector = data.industrySector;
-        payload.career_description = data.careerDescription;
-        payload.years_experience = data.yearsExperience;
-      } else if (step === 2) {
-        payload.unesco_area = data.unescoArea;
-        payload.unesco_subarea = data.unescoSubarea;
-        payload.unesco_topics = data.unescoTopics;
-        payload.selected_accreditations = data.selectedAccreditations;
-        payload.other_accreditation = data.otherAccreditation;
-        payload.is_phd = data.isPhd;
-        payload.research_publications = data.researchPublications;
-        payload.google_scholar_id = data.googleScholarId;
-        payload.orcid_id = data.orcidId;
-      } else if (step === 3) {
-        payload.languages = data.languages;
-        payload.availability = data.availability;
-        payload.academic_level = data.academicLevel;
-        payload.institutions_taught = data.institutionsTaught;
-        payload.current_institution = data.currentInstitution;
-        payload.modalities = data.modalities;
-      }
-
-      await saveWizardStep(payload as any);
+      await saveWizardStep(buildStepPayload(step, step + 1) as any);
       setStep(prev => prev + 1);
     } catch (e) {
       console.error("Error saving step:", e);
@@ -203,21 +210,21 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
     } finally {
       setSaving(false);
     }
-  }, [step, data]);
+  }, [step, buildStepPayload]);
 
   const handleSaveAndExit = useCallback(async () => {
     setSaving(true);
     setSaveError("");
     try {
-      // Save current step state
-      await saveWizardStep({ onboarding_step: step, career_type: data.careerType } as any);
+      // Guarda el paso actual con lo que haya escrito (el paso no avanza)
+      await saveWizardStep(buildStepPayload(Math.min(step, 3), step) as any);
       window.location.href = "/app/faculty";
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Error al guardar. Inténtalo de nuevo.";
       setSaveError(msg);
       setSaving(false);
     }
-  }, [step, data.careerType]);
+  }, [step, buildStepPayload]);
 
   const handlePublish = useCallback(async () => {
     setPublishing(true);
@@ -460,6 +467,15 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
           </button>
         )}
       </div>
+
+      {/* Por qué "Siguiente" está desactivado */}
+      {step < 4 && !canProceed() && (
+        <p style={{ margin: "12px 0 0", fontFamily: SANS, fontSize: 13, color: D.muted, textAlign: "right" }}>
+          {step === 0
+            ? "Para continuar, indica tu nombre, país y ciudad."
+            : "Para continuar, elige el tipo de trayectoria que mejor te describe."}
+        </p>
+      )}
 
       {/* Save error message */}
       {saveError && (

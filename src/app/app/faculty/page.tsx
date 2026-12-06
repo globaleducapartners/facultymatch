@@ -168,6 +168,21 @@ export default async function EducatorDashboard() {
         </Button>
       </div>
 
+      {/* ── Onboarding sin terminar ── */}
+      {facultyProfile?.onboarding_status !== "completed" && verificationStatus !== "verificado" && (
+        <div className={`${cardCls} flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center`}>
+          <div>
+            <p className="text-[15px] font-bold text-fm-ink">{t(locale, "Termina de crear tu perfil")}</p>
+            <p className="mt-0.5 max-w-[60ch] text-sm text-[#5B6B85]">
+              {t(locale, "Te guiamos paso a paso, o sube tu CV y lo rellenamos con IA. Hasta que lo publiques no eres visible para las instituciones.")}
+            </p>
+          </div>
+          <Button asChild className="h-11 shrink-0 rounded-[10px] bg-fm-blue px-6 font-bold text-white hover:opacity-90">
+            <Link href="/app/faculty/onboarding">{t(locale, "Continuar mi perfil")}</Link>
+          </Button>
+        </div>
+      )}
+
       {/* ── Estado y progreso ── */}
       <div className={`${cardCls} p-6`}>
         {verificationStatus === "verificado" && (

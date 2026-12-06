@@ -23,6 +23,16 @@ export async function middleware(request: NextRequest) {
 
   let response = NextResponse.next({ request: { headers: requestHeaders } });
 
+  // Al refrescar la sesión hay que rehacer la respuesta con las cookies nuevas,
+  // sin perder las cabeceras x-url: si se pierden, los layouts del servidor
+  // dejan de saber en qué ruta están justo en ese refresco.
+  const headersWithUrl = () => {
+    const h = new Headers(request.headers);
+    h.set('x-url', request.nextUrl.pathname);
+    h.set('x-url-search', request.nextUrl.search || '');
+    return h;
+  };
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -33,12 +43,12 @@ export async function middleware(request: NextRequest) {
         },
         set(name: string, value: string, options: CookieOptions) {
           request.cookies.set({ name, value, ...options });
-          response = NextResponse.next({ request: { headers: request.headers } });
+          response = NextResponse.next({ request: { headers: headersWithUrl() } });
           response.cookies.set({ name, value, ...options });
         },
         remove(name: string, options: CookieOptions) {
           request.cookies.set({ name, value: "", ...options });
-          response = NextResponse.next({ request: { headers: request.headers } });
+          response = NextResponse.next({ request: { headers: headersWithUrl() } });
           response.cookies.set({ name, value: "", ...options });
         },
       },

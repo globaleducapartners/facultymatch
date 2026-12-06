@@ -70,7 +70,7 @@ export default async function FacultyLayout({
     const admin = createAdminClient();
     const { data: facultyProfile } = await admin
       .from("faculty_profiles")
-      .select("onboarding_status, estado_perfil")
+      .select("estado_perfil")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -82,11 +82,12 @@ export default async function FacultyLayout({
       redirect(localizedHref("/auth/verificar-email", userLocale(user)));
     }
 
-    // If email is confirmed but onboarding is incomplete, send to wizard
-    const onboardingStatus = facultyProfile?.onboarding_status || "not_started";
-    if (onboardingStatus !== "completed") {
-      redirect("/app/faculty/onboarding");
-    }
+    // Onboarding incompleto: ya no se fuerza el asistente en cada página.
+    // Antes, "Saltar por ahora" y "Guardar y salir" rebotaban de vuelta al
+    // asistente y la persona no podía llegar al panel, a los ajustes ni
+    // borrar su cuenta hasta terminarlo. El panel (/app/faculty) muestra una
+    // tarjeta para continuar; el alta y la activación siguen entrando
+    // directamente al asistente.
   }
 
   const locale = userLocale(user);

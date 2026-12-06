@@ -32,26 +32,34 @@ export async function confirmActivation(token: string, pageLocale?: string) {
     redirect(`${checkEmail}?error=expired`);
   }
 
-  const { error: updateError } = await admin
-    .from("activation_tokens")
-    .update({ used: true })
-    .eq("id", row.id);
-  if (updateError) {
-    console.error("[confirmActivation] Failed to mark token as used:", updateError);
-    redirect(`${checkEmail}?error=server_error`);
-  }
-
+  // Primero se activa el perfil y SOLO después se gasta el enlace. Antes era
+  // al revés: si fallaba la actualización del perfil, la persona se quedaba en
+  // 'pendiente_verificacion' con un enlace ya usado y no podía reintentarlo.
   const { error: activateError } = await admin
     .from("faculty_profiles")
     .update({ estado_perfil: "incompleto" })
-    .eq("id", row.user_id);
+    .eq("id", row.user_id)
+    .eq("estado_perfil", "pendiente_verificacion");
   if (activateError) {
     console.error("[confirmActivation] Failed to update estado_perfil:", activateError);
+    redirect(`${checkEmail}?error=server_error`);
   }
 
-  // Bienvenida a la comunidad: una sola vez, porque el token ya se ha marcado
-  // como usado arriba. Si falla el envío no bloquea la activación.
-  if (!activateError) {
+  // Gastar el enlace de forma condicional: si dos pulsaciones llegan a la vez,
+  // solo una "gana" y manda la bienvenida.
+  const { data: consumed, error: updateError } = await admin
+    .from("activation_tokens")
+    .update({ used: true })
+    .eq("id", row.id)
+    .eq("used", false)
+    .select("id");
+  if (updateError) {
+    console.error("[confirmActivation] Failed to mark token as used:", updateError);
+  }
+
+  // Bienvenida a la comunidad: una sola vez (solo quien gasta el enlace). Si
+  // falla el envío no bloquea la activación.
+  if (!updateError && consumed && consumed.length > 0) {
     const { data: up } = await admin
       .from("user_profiles")
       .select("full_name, email")
