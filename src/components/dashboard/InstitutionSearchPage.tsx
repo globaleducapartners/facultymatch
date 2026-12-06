@@ -30,7 +30,7 @@ import { EducatorCard } from "./EducatorCard";
 import { PendingEducatorCard } from "./PendingEducatorCard";
 import { UNESCO_FIELDS } from "@/lib/unesco-fields";
 import { ContactModal } from "./ContactModal";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import Image from "next/image";
 import Link from "next/link";
 import { toggleFavorite, switchActiveMode } from "@/app/auth/actions";
@@ -723,7 +723,7 @@ export function InstitutionSearchPage({
         <div className="space-y-3 pt-2">
           <p className="flex items-center gap-1.5 text-sm font-bold text-fm-faint">
             <Lock size={13} className="text-gray-300" />
-            {L(`${pendingEducators.filter((p) => p.estado_perfil === "privado").length} perfiles verificados con la privacidad activada: solo las cuentas de institución pueden acceder a ellos`, `${pendingEducators.filter((p) => p.estado_perfil === "privado").length} verified ${pendingEducators.filter((p) => p.estado_perfil === "privado").length === 1 ? "profile has" : "profiles have"} privacy turned on: only institution accounts can access ${pendingEducators.filter((p) => p.estado_perfil === "privado").length === 1 ? "it" : "them"}`)}
+            {L(`${pendingEducators.filter((p) => p.estado_perfil === "privado").length} ${pendingEducators.filter((p) => p.estado_perfil === "privado").length === 1 ? "perfil verificado tiene" : "perfiles verificados tienen"} la privacidad activada: solo las cuentas de institución pueden acceder a ${pendingEducators.filter((p) => p.estado_perfil === "privado").length === 1 ? "él" : "ellos"}`, `${pendingEducators.filter((p) => p.estado_perfil === "privado").length} verified ${pendingEducators.filter((p) => p.estado_perfil === "privado").length === 1 ? "profile has" : "profiles have"} privacy turned on: only institution accounts can access ${pendingEducators.filter((p) => p.estado_perfil === "privado").length === 1 ? "it" : "them"}`)}
           </p>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {pendingEducators.filter((p) => p.estado_perfil === "privado").map((p) => (
@@ -749,7 +749,8 @@ export function InstitutionSearchPage({
 
       {/* ── Detail drawer ── */}
       <Sheet open={!!selectedId} onOpenChange={(open) => { if (!open) closeDrawer(); }}>
-        <SheetContent side="right" className="sm:max-w-[480px] w-full p-0 flex flex-col overflow-hidden">
+        <SheetContent side="right" aria-describedby={undefined} className="sm:max-w-[480px] w-full p-0 flex flex-col overflow-hidden">
+          <SheetTitle className="sr-only">{selectedEducator?.full_name ?? t("Docente")}</SheetTitle>
           {selectedEducator && (
             <>
               {/* Track view when drawer opens */}
