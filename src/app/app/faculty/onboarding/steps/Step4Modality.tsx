@@ -6,6 +6,8 @@ import { InstitutionSelector } from "@/components/profile/InstitutionSelector";
 import { InstitutionsTaughtEditor } from "@/components/profile/InstitutionsTaughtEditor";
 import { ChipGroup } from "@/components/ui/ChipGroup";
 import { Globe, Clock, Monitor } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {
@@ -31,13 +33,13 @@ const inp: React.CSSProperties = {
   boxSizing: "border-box" as const, transition: "border-color 0.2s",
 };
 
-const MODALITY_CHIPS = [
+const MODALITY_CHIPS: { value: string; label: Phrase }[] = [
   { value: "Presencial", label: "Presencial" },
   { value: "Online", label: "Online" },
   { value: "Híbrida", label: "Híbrida" },
 ];
 
-const AVAILABILITY_CHIPS = [
+const AVAILABILITY_CHIPS: { value: string; label: Phrase }[] = [
   { value: "open", label: "Disponible inmediatamente" },
   { value: "next_semester", label: "Próximo semestre" },
   { value: "occasional", label: "Asignaturas puntuales" },
@@ -63,6 +65,7 @@ interface Props {
 }
 
 export function Step4Modality({ data, updateData }: Props) {
+  const { t } = useI18n();
   const [langKey, setLangKey] = useState(0);
 
   const handleLanguageChip = (langName: string) => {
@@ -75,7 +78,7 @@ export function Step4Modality({ data, updateData }: Props) {
     setLangKey((k) => k + 1);
   };
 
-  const LANG_CHIPS = [
+  const LANG_CHIPS: Phrase[] = [
     "Español", "Inglés", "Francés", "Alemán",
     "Portugués", "Italiano", "Catalán", "Euskera",
     "Chino", "Japonés", "Árabe", "Ruso",
@@ -85,10 +88,10 @@ export function Step4Modality({ data, updateData }: Props) {
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
         <h2 style={{ fontFamily: SANS, fontSize: 18, fontWeight: 800, color: D.ink, margin: "0 0 4px" }}>
-          Disponibilidad e idiomas
+          {t("Disponibilidad e idiomas")}
         </h2>
         <p style={{ fontFamily: SANS, fontSize: 13, color: D.muted, margin: 0 }}>
-          Configura tu disponibilidad, modalidad, nivel académico e idiomas.
+          {t("Configura tu disponibilidad, modalidad, nivel académico e idiomas.")}
         </p>
       </div>
 
@@ -96,10 +99,10 @@ export function Step4Modality({ data, updateData }: Props) {
       <div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <Monitor size={16} color={D.blue} />
-          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>Modalidad</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>{t("Modalidad")}</span>
         </div>
         <ChipGroup
-          options={MODALITY_CHIPS}
+          options={MODALITY_CHIPS.map((c) => ({ ...c, label: t(c.label) }))}
           selected={data.modalities || []}
           onChange={(val) => updateData({ modalities: val as string[] })}
           multi
@@ -111,11 +114,11 @@ export function Step4Modality({ data, updateData }: Props) {
       <div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <Clock size={16} color={D.blue} />
-          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>Disponibilidad</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>{t("Disponibilidad")}</span>
         </div>
         <div style={{ marginBottom: 16 }}>
           <ChipGroup
-            options={AVAILABILITY_CHIPS}
+            options={AVAILABILITY_CHIPS.map((c) => ({ ...c, label: t(c.label) }))}
             selected={data.availability}
             onChange={(val) => updateData({ availability: val as string })}
             size="sm"
@@ -127,9 +130,9 @@ export function Step4Modality({ data, updateData }: Props) {
       <div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <Globe size={16} color={D.blue} />
-          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>Idiomas</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>{t("Idiomas")}</span>
         </div>
-        <label style={lbl}>Idiomas comunes (selecciona para añadir con nivel B2)</label>
+        <label style={lbl}>{t("Idiomas comunes (selecciona para añadir con nivel B2)")}</label>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
           {LANG_CHIPS.map((lang) => {
             const isAdded = (data.languages || []).some(
@@ -158,7 +161,7 @@ export function Step4Modality({ data, updateData }: Props) {
                   transition: "all 0.15s ease",
                 }}
               >
-                {lang}
+                {t(lang)}
                 
               </button>
             );
@@ -173,34 +176,34 @@ export function Step4Modality({ data, updateData }: Props) {
 
       {/* Academic Level */}
       <div>
-        <label style={lbl}>Nivel académico máximo</label>
+        <label style={lbl}>{t("Nivel académico máximo")}</label>
         <select
           style={{ ...inp, appearance: "none" as const }}
           value={data.academicLevel}
           onChange={(e) => updateData({ academicLevel: e.target.value })}
         >
-          <option value="">Sin especificar</option>
-          <option value="Grado">Grado / Licenciatura</option>
-          <option value="Master">Máster</option>
-          <option value="Doctorado">Doctorado (PhD)</option>
-          <option value="Postdoctorado">Postdoctorado</option>
-          <option value="Catedratico">Catedrático</option>
+          <option value="">{t("Sin especificar")}</option>
+          <option value="Grado">{t("Grado / Licenciatura")}</option>
+          <option value="Master">{t("Máster")}</option>
+          <option value="Doctorado">{t("Doctorado (PhD)")}</option>
+          <option value="Postdoctorado">{t("Postdoctorado")}</option>
+          <option value="Catedratico">{t("Catedrático")}</option>
         </select>
       </div>
 
       {/* Institution */}
       <div>
-        <label style={lbl}>Institución actual</label>
+        <label style={lbl}>{t("Institución actual")}</label>
         <InstitutionSelector
           name="currentInstitution"
           initialValue={data.currentInstitution}
-          placeholder="Escribe el centro donde impartes formación, si actualmente no tienes, déjalo en blanco, no pasa nada"
+          placeholder={t("Escribe el centro donde impartes formación, si actualmente no tienes, déjalo en blanco, no pasa nada")}
           onChange={(value) => updateData({ currentInstitution: value })}
         />
       </div>
 
       <div>
-        <label style={lbl}>Instituciones donde has impartido docencia</label>
+        <label style={lbl}>{t("Instituciones donde has impartido docencia")}</label>
         <InstitutionsTaughtEditor
           initialInstitutions={data.institutionsTaught}
           onChange={(institutions) => updateData({ institutionsTaught: institutions })}

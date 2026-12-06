@@ -4,6 +4,9 @@ import { useState } from "react";
 import { UNESCO_FIELDS } from "@/lib/unesco-fields";
 import { Award, BookOpen } from "lucide-react";
 import { ChipGroup, SearchableChipGroup } from "@/components/ui/ChipGroup";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { unescoLabel } from "@/lib/unesco-en";
+import type { Phrase } from "@/lib/i18n";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {
@@ -30,7 +33,7 @@ const lbl: React.CSSProperties = {
   color: D.ink, display: "block", marginBottom: 6,
 };
 
-const ACCREDITATION_CHIPS = [
+const ACCREDITATION_CHIPS: { value: string; label: Phrase | string }[] = [
   { value: "aneca_titular", label: "ANECA · Titular de Universidad" },
   { value: "aneca_catedratico", label: "ANECA · Catedrático" },
   { value: "aneca_ayudante", label: "ANECA · Ayudante Doctor" },
@@ -60,12 +63,13 @@ interface Props {
 }
 
 export function Step3Specialty({ data, updateData }: Props) {
+  const { t, tv, locale } = useI18n();
   // Build flat list of all subareas for searchable chips
   const allSubareaChips = UNESCO_FIELDS.flatMap((f) =>
     f.subareas.map((s) => ({
       value: s,
-      label: s,
-      group: `${f.code}. ${f.label}`,
+      label: unescoLabel(locale, s),
+      group: `${f.code}. ${unescoLabel(locale, f.label)}`,
     }))
   );
 
@@ -91,10 +95,10 @@ export function Step3Specialty({ data, updateData }: Props) {
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
         <h2 style={{ fontFamily: SANS, fontSize: 18, fontWeight: 800, color: D.ink, margin: "0 0 4px" }}>
-          Especialidad y acreditación
+          {t("Especialidad y acreditación")}
         </h2>
         <p style={{ fontFamily: SANS, fontSize: 13, color: D.muted, margin: 0 }}>
-          Define tu área de especialización y acreditaciones académicas.
+          {t("Define tu área de especialización y acreditaciones académicas.")}
         </p>
       </div>
 
@@ -102,30 +106,30 @@ export function Step3Specialty({ data, updateData }: Props) {
       <div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <Award size={16} color={D.blue} />
-          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>Área UNESCO</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>{t("Área UNESCO")}</span>
         </div>
 
         <div style={{ marginBottom: 16 }}>
-          <label style={lbl}>Subárea de especialidad</label>
+          <label style={lbl}>{t("Subárea de especialidad")}</label>
           <SearchableChipGroup
             items={allSubareaChips}
             selected={data.unescoSubarea}
             onChange={handleSubareaChange}
-            placeholder="Busca tu área de especialidad…"
+            placeholder={t("Busca tu área de especialidad…")}
           />
         </div>
 
         {data.unescoSubarea && (
           <div style={{ fontSize: 13, color: D.muted, marginTop: -8, marginBottom: 12 }}>
-            Categoría: <strong style={{ color: D.ink }}>{data.unescoArea}</strong>
+            {t("Categoría:")} <strong style={{ color: D.ink }}>{unescoLabel(locale, data.unescoArea)}</strong>
           </div>
         )}
 
         <div>
-          <label style={lbl}>Temas / Topics (separados por coma)</label>
+          <label style={lbl}>{t("Temas / Topics (separados por coma)")}</label>
           <input
             style={inp}
-            placeholder="Ej: SEO, Marketing de contenidos, Growth Hacking"
+            placeholder={t("Ej: SEO, Marketing de contenidos, Growth Hacking")}
             value={data.unescoTopics}
             onChange={(e) => updateData({ unescoTopics: e.target.value })}
           />
@@ -136,11 +140,11 @@ export function Step3Specialty({ data, updateData }: Props) {
       <div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <BookOpen size={16} color={D.blue} />
-          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>Acreditaciones</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>{t("Acreditaciones")}</span>
         </div>
         <div style={{ marginBottom: 12 }}>
           <ChipGroup
-            options={ACCREDITATION_CHIPS}
+            options={ACCREDITATION_CHIPS.map((c) => ({ ...c, label: tv(c.label) }))}
             selected={getAccreditationSelected()}
             onChange={handleAccreditationChange}
             multi
@@ -149,10 +153,10 @@ export function Step3Specialty({ data, updateData }: Props) {
         </div>
         {/* Optional custom accreditation */}
         <div>
-          <label style={lbl}>Otra acreditación (opcional)</label>
+          <label style={lbl}>{t("Otra acreditación (opcional)")}</label>
           <input
             style={inp}
-            placeholder="Ej: CERTIF, Diplomatura en Docencia Universitaria…"
+            placeholder={t("Ej: CERTIF, Diplomatura en Docencia Universitaria…")}
             value={data.otherAccreditation}
             onChange={(e) => updateData({ otherAccreditation: e.target.value })}
           />
@@ -161,10 +165,10 @@ export function Step3Specialty({ data, updateData }: Props) {
 
       {/* PhD chip */}
       <div>
-        <label style={{ ...lbl, marginBottom: 10 }}>Doctorado</label>
+        <label style={{ ...lbl, marginBottom: 10 }}>{t("Doctorado")}</label>
         <ChipGroup
           options={[
-            { value: "phd", label: "Soy Doctor/a (PhD)" },
+            { value: "phd", label: t("Soy Doctor/a (PhD)") },
           ]}
           selected={data.isPhd ? "phd" : ""}
           onChange={(val) => updateData({ isPhd: val === "phd" })}
@@ -172,17 +176,17 @@ export function Step3Specialty({ data, updateData }: Props) {
         />
         {data.isPhd && (
           <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, marginTop: 6 }}>
-            Aparecerá el badge PhD en tu perfil y en el directorio
+            {t("Aparecerá el badge PhD en tu perfil y en el directorio")}
           </p>
         )}
       </div>
 
       {/* Research publications */}
       <div>
-        <label style={lbl}>Publicaciones relevantes</label>
+        <label style={lbl}>{t("Publicaciones relevantes")}</label>
         <textarea
           style={{ ...inp, resize: "vertical" as const, minHeight: 80 }}
-          placeholder="Lista tus publicaciones principales…"
+          placeholder={t("Lista tus publicaciones principales…")}
           value={data.researchPublications}
           onChange={(e) => updateData({ researchPublications: e.target.value })}
           rows={4}

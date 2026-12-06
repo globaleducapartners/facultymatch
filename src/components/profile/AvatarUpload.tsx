@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { createClient } from "@/lib/supabase-client";
 import { Camera, Loader2, AlertCircle, ZoomIn, ZoomOut, Check, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 const CROP_SIZE = 256; // px — the square canvas size
 
@@ -14,6 +15,7 @@ interface AvatarUploadProps {
 }
 
 export function AvatarUpload({ userId, currentAvatarUrl, name }: AvatarUploadProps) {
+  const { t } = useI18n();
   const [preview, setPreview] = useState<string | null>(currentAvatarUrl || null);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -85,11 +87,11 @@ export function AvatarUpload({ userId, currentAvatarUrl, name }: AvatarUploadPro
     const file = e.target.files?.[0];
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setError("Solo se permiten imágenes JPG, PNG o WebP.");
+      setError(t("Solo se permiten imágenes JPG, PNG o WebP."));
       return;
     }
     if (file.size > 8 * 1024 * 1024) {
-      setError("La imagen es demasiado grande (máximo 8 MB).");
+      setError(t("La imagen es demasiado grande (máximo 8 MB)."));
       return;
     }
     setError(null);
@@ -178,7 +180,7 @@ export function AvatarUpload({ userId, currentAvatarUrl, name }: AvatarUploadPro
       setCropSrc(null);
       router.refresh();
     } catch (err: any) {
-      setError(err.message || "Error al subir la imagen.");
+      setError(err.message || t("Error al subir la imagen."));
     } finally {
       setUploading(false);
     }
@@ -189,7 +191,7 @@ export function AvatarUpload({ userId, currentAvatarUrl, name }: AvatarUploadPro
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
         <p style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, textAlign: "center", margin: 0 }}>
-          Arrastra para centrar · usa el deslizador para hacer zoom
+          {t("Arrastra para centrar · usa el deslizador para hacer zoom")}
         </p>
 
         <canvas
@@ -241,8 +243,8 @@ export function AvatarUpload({ userId, currentAvatarUrl, name }: AvatarUploadPro
             }}
           >
             {uploading
-              ? <><Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> Subiendo…</>
-              : <><Check size={14} /> Guardar foto</>
+              ? <><Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> {t("Subiendo…")}</>
+              : <><Check size={14} /> {t("Guardar foto")}</>
             }
           </button>
           <button
@@ -255,7 +257,7 @@ export function AvatarUpload({ userId, currentAvatarUrl, name }: AvatarUploadPro
               padding: "9px 16px", borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: "pointer",
             }}
           >
-            <X size={14} /> Cancelar
+            <X size={14} /> {t("Cancelar")}
           </button>
         </div>
         <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
@@ -300,7 +302,7 @@ export function AvatarUpload({ userId, currentAvatarUrl, name }: AvatarUploadPro
         </div>
       </label>
       <p style={{ fontSize: 11, color: "#9CA3AF", fontWeight: 500, textAlign: "center", margin: 0 }}>
-        Clic para cambiar · se puede recortar
+        {t("Clic para cambiar · se puede recortar")}
       </p>
       {error && (
         <div style={{ display: "flex", gap: 7, padding: "8px 12px", background: "#FEF2F2", borderRadius: 10, color: "#DC2626", fontSize: 11, fontWeight: 500 }}>

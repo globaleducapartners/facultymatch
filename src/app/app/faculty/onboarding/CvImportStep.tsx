@@ -12,6 +12,8 @@ import {
   type CvReviewItem, type CvWizardPrefill,
 } from "@/lib/cv-import-mapping";
 import type { CvProfile } from "@/lib/cv-extraction-schema";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {
@@ -25,7 +27,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 type Status = "idle" | "paste" | "uploading" | "extracting" | "review" | "error";
 
-const ERROR_MESSAGES: Record<string, string> = {
+const ERROR_MESSAGES: Record<string, Phrase> = {
   rate_limited: "Has usado tus 3 intentos de hoy con IA. Puedes rellenar el formulario manualmente o volver mañana.",
   file_too_large: "El archivo es demasiado grande (máximo 10MB).",
   empty_document: "No hemos podido leer texto de ese archivo. Prueba con otro archivo o pega el texto directamente.",
@@ -46,6 +48,7 @@ interface Props {
 }
 
 export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLabel, backLabel }: Props) {
+  const { t, tv } = useI18n();
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pastedText, setPastedText] = useState("");
@@ -67,10 +70,10 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
     if (!res.ok) {
       if (json?.error === "not_a_cv") {
         setErrorMessage(
-          `Esto no parece un CV${json.detalle ? ` (parece ${json.detalle})` : ""}. Prueba con otro archivo o completa el formulario manualmente.`
+          `${t("Esto no parece un CV")}${json.detalle ? ` (${t("parece")} ${json.detalle})` : ""}. ${t("Prueba con otro archivo o completa el formulario manualmente.")}`
         );
       } else {
-        setErrorMessage(ERROR_MESSAGES[json?.error] || ERROR_MESSAGES.default);
+        setErrorMessage(t(ERROR_MESSAGES[json?.error] || ERROR_MESSAGES.default));
       }
       setStatus("error");
       return;
@@ -86,12 +89,12 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
     setErrorMessage(null);
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setErrorMessage("Solo se permiten archivos PDF o DOCX.");
+      setErrorMessage(t("Solo se permiten archivos PDF o DOCX."));
       setStatus("error");
       return;
     }
     if (file.size > MAX_BYTES) {
-      setErrorMessage("El archivo es demasiado grande (máximo 10MB).");
+      setErrorMessage(t("El archivo es demasiado grande (máximo 10MB)."));
       setStatus("error");
       return;
     }
@@ -107,7 +110,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
       .upload(storagePath, file);
 
     if (uploadError) {
-      setErrorMessage(ERROR_MESSAGES.default);
+      setErrorMessage(t(ERROR_MESSAGES.default));
       setStatus("error");
       return;
     }
@@ -142,10 +145,10 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
           </div>
           <div>
             <h2 style={{ fontFamily: SANS, fontSize: 16, fontWeight: 800, color: D.ink, margin: 0 }}>
-              Esto es lo que hemos leído de tu CV
+              {t("Esto es lo que hemos leído de tu CV")}
             </h2>
             <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, margin: "2px 0 0" }}>
-              {reviewNote || "Revísalo. Podrás editar cada campo en el formulario. Nada se guarda todavía."}
+              {reviewNote || t("Revísalo. Podrás editar cada campo en el formulario. Nada se guarda todavía.")}
             </p>
           </div>
         </div>
@@ -161,7 +164,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
             >
               <div style={{ minWidth: 0, flex: 1 }}>
                 <p style={{ fontFamily: SANS, fontSize: 11, fontWeight: 700, color: D.faint, margin: "0 0 2px" }}>
-                  {item.label}
+                  {tv(item.label)}
                 </p>
                 <p style={{ fontFamily: SANS, fontSize: 13, color: D.ink, margin: 0, whiteSpace: "pre-line" }}>
                   {item.value}
@@ -178,7 +181,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
                             : "bg-amber-50 text-amber-700 border-amber-200 cursor-help"
                         }
                       >
-                        {item.confidence}
+                        {tv(item.confidence)}
                       </Badge>
                     </TooltipTrigger>
                     <TooltipContent side="left" className="max-w-[240px]">
@@ -193,7 +196,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
                         : "bg-amber-50 text-amber-700 border-amber-200"
                     }
                   >
-                    {item.confidence}
+                    {tv(item.confidence)}
                   </Badge>
                 )
               )}
@@ -210,7 +213,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
               padding: "11px 18px", cursor: "pointer",
             }}
           >
-            Probar con otro CV
+            {t("Probar con otro CV")}
           </button>
           <button
             onClick={handleConfirm}
@@ -221,7 +224,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
               display: "flex", alignItems: "center", gap: 6, marginLeft: "auto",
             }}
           >
-            {confirmLabel || "Usar estos datos"} <ArrowRight size={15} />
+            {confirmLabel || t("Usar estos datos")} <ArrowRight size={15} />
           </button>
         </div>
       </div>
@@ -234,10 +237,10 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
       <div style={{ padding: "48px 24px", textAlign: "center" }}>
         <Loader2 size={28} className="animate-spin" color={D.blue} style={{ margin: "0 auto 16px" }} />
         <p style={{ fontFamily: SANS, fontSize: 14, fontWeight: 700, color: D.ink, margin: 0 }}>
-          {status === "uploading" ? "Subiendo tu CV…" : "Leyendo tu CV…"}
+          {status === "uploading" ? t("Subiendo tu CV…") : t("Leyendo tu CV…")}
         </p>
         <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, margin: "4px 0 0" }}>
-          Esto tarda unos segundos.
+          {t("Esto tarda unos segundos.")}
         </p>
       </div>
     );
@@ -250,7 +253,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
         <textarea
           value={pastedText}
           onChange={(e) => setPastedText(e.target.value)}
-          placeholder="Pega aquí el texto de tu CV o tu perfil de LinkedIn…"
+          placeholder={t("Pega aquí el texto de tu CV o tu perfil de LinkedIn…")}
           rows={10}
           style={{
             fontFamily: SANS, width: "100%", fontSize: 13, color: D.ink,
@@ -268,7 +271,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
               padding: "11px 18px", cursor: "pointer",
             }}
           >
-            Volver
+            {t("Volver")}
           </button>
           <button
             onClick={handlePasteSubmit}
@@ -281,7 +284,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
               marginLeft: "auto",
             }}
           >
-            Extraer con IA
+            {t("Extraer con IA")}
           </button>
         </div>
       </div>
@@ -299,7 +302,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
           display: "flex", alignItems: "center", gap: 5, alignSelf: "flex-start",
         }}
       >
-        <ArrowLeft size={13} /> {backLabel || "Elegir otra opción"}
+        <ArrowLeft size={13} /> {backLabel || t("Elegir otra opción")}
       </button>
 
       <label style={{ position: "relative", display: "block", cursor: "pointer" }}>
@@ -325,10 +328,10 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
             <Upload size={22} color={D.blue} />
           </div>
           <p style={{ fontFamily: SANS, fontSize: 14, fontWeight: 700, color: D.ink, margin: "0 0 4px" }}>
-            ¿Tienes un CV a mano? Súbelo y te ahorramos el formulario
+            {t("¿Tienes un CV a mano? Súbelo y te ahorramos el formulario")}
           </p>
           <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, margin: 0 }}>
-            PDF o DOCX, máximo 10MB. También vale el export de LinkedIn en PDF
+            {t("PDF o DOCX, máximo 10MB. También vale el export de LinkedIn en PDF")}
           </p>
         </div>
       </label>
@@ -342,7 +345,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
             display: "flex", alignItems: "center", gap: 5,
           }}
         >
-          <ClipboardPaste size={13} /> O pega el texto directamente
+          <ClipboardPaste size={13} /> {t("O pega el texto directamente")}
         </button>
       </div>
 
@@ -358,7 +361,7 @@ export function CvImportStep({ userId, onConfirm, onBack, reviewNote, confirmLab
       )}
 
       <p style={{ fontFamily: SANS, fontSize: 11, color: D.faint, textAlign: "center", margin: 0 }}>
-        Tu CV solo se usa para rellenar tu perfil y se borra en cuanto termina la lectura.
+        {t("Tu CV solo se usa para rellenar tu perfil y se borra en cuanto termina la lectura.")}
       </p>
     </div>
   );

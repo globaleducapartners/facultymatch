@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 
@@ -48,12 +49,15 @@ export function ChipGroup({
   onChange,
   multi = false,
   allowOther = false,
-  otherPlaceholder = "Especificar…",
-  otherLabel = "Otro",
+  otherPlaceholder,
+  otherLabel,
   otherValue = "__other__",
   columns = 0,
   size = "md",
 }: ChipGroupProps) {
+  const { t } = useI18n();
+  otherPlaceholder ??= t("Especificar…");
+  otherLabel ??= t("Otro");
   const [otherText, setOtherText] = useState("");
 
   const isSelected = (val: string) => {
@@ -177,8 +181,10 @@ export function SearchableChipGroup({
   items,
   selected,
   onChange,
-  placeholder = "Buscar área…",
+  placeholder,
 }: SearchableChipGroupProps) {
+  const { t } = useI18n();
+  placeholder ??= t("Buscar área…");
   const [query, setQuery] = useState("");
 
   const filtered = query
@@ -193,7 +199,7 @@ export function SearchableChipGroup({
   // Group by category
   const grouped: Record<string, typeof items> = {};
   for (const item of filtered) {
-    const group = item.group || "Otras áreas";
+    const group = item.group || t("Otras áreas");
     if (!grouped[group]) grouped[group] = [];
     grouped[group].push(item);
   }
@@ -226,17 +232,17 @@ export function SearchableChipGroup({
           background: "#F0FDF4", border: "1px solid #BBF7D0",
           borderRadius: 10, padding: "10px 14px", marginBottom: 12,
         }}>
-          Seleccionado: <strong>{selected}</strong>
+          {t("Seleccionado:")} <strong>{items.find((i) => i.value === selected)?.label ?? selected}</strong>
         </div>
       )}
       {!query && !selected && (
         <div style={{ fontFamily: SANS, fontSize: 13, color: "#9CA3AF", padding: "8px 0" }}>
-          Empieza a escribir para buscar tu área de especialidad…
+          {t("Empieza a escribir para buscar tu área de especialidad…")}
         </div>
       )}
       {query && filtered.length === 0 && (
         <div style={{ fontFamily: SANS, fontSize: 13, color: "#9CA3AF", padding: "8px 0" }}>
-          Sin resultados para &ldquo;{query}&rdquo;
+          {t("Sin resultados para")} &ldquo;{query}&rdquo;
         </div>
       )}
       {query && (

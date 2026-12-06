@@ -5,14 +5,30 @@
 import { EN as EN_PUBLIC } from "./en";
 import { EN_AUTH } from "./en-auth";
 import { EN_APP } from "./en-app";
+import { EN_FACULTY } from "./en-faculty";
 
-const EN = { ...EN_PUBLIC, ...EN_AUTH, ...EN_APP };
+const EN = { ...EN_PUBLIC, ...EN_AUTH, ...EN_APP, ...EN_FACULTY };
 
 export type Locale = "es" | "en";
 export type Phrase = keyof typeof EN;
 
+// Una misma frase en español puede necesitar dos traducciones distintas según
+// dónde aparezca (p. ej. "Publicar perfil" es un botón de la portada y otro del
+// asistente). La segunda se escribe con un sufijo "|app": en español se ve igual.
+const stripContext = (s: string) => s.replace(/\|[a-z]+$/, "");
+
 export function t(locale: Locale, es: Phrase): string {
-  return locale === "en" ? (EN[es] ?? es) : es;
+  return locale === "en" ? (EN[es] ?? stripContext(es)) : stripContext(es);
+}
+
+/**
+ * Traduce un valor que viene guardado en la base de datos (modalidad, idioma,
+ * nivel académico…). Sin traducción devuelve el texto tal cual, así que es
+ * seguro con texto libre del usuario.
+ */
+export function tv(locale: Locale, value: string | null | undefined): string {
+  if (!value) return "";
+  return locale === "en" ? ((EN as Record<string, string>)[value] ?? value) : value;
 }
 
 // Páginas que ya existen en inglés. Las demás se enlazan en español.

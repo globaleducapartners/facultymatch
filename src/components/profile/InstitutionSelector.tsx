@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { Search, Plus, Building2, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Institution {
   id: string;
@@ -17,7 +18,9 @@ interface Props {
   onChange?: (value: string) => void;
 }
 
-export function InstitutionSelector({ name, initialValue = "", placeholder = "Buscar institución...", onChange }: Props) {
+export function InstitutionSelector({ name, initialValue = "", placeholder, onChange }: Props) {
+  const { t } = useI18n();
+  placeholder ??= t("Buscar institución...");
   const [query, setQuery] = useState(initialValue);
   const [results, setResults] = useState<Institution[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -109,7 +112,7 @@ export function InstitutionSelector({ name, initialValue = "", placeholder = "Bu
       {showDropdown && (
         <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
           {loading && (
-            <div className="px-4 py-3 text-sm text-gray-400 font-medium">Buscando…</div>
+            <div className="px-4 py-3 text-sm text-gray-400 font-medium">{t("Buscando…")}</div>
           )}
 
           {!loading && results.map((inst) => (
@@ -141,15 +144,15 @@ export function InstitutionSelector({ name, initialValue = "", placeholder = "Bu
                 <Plus size={14} className="text-fm-blue" />
               </div>
               <div>
-                <p className="text-sm font-bold text-fm-navy">Usar &ldquo;{query}&rdquo;</p>
-                <p className="text-xs text-gray-400 font-medium">No encontrada — se guardará tal cual</p>
+                <p className="text-sm font-bold text-fm-navy">{t("Usar")} &ldquo;{query}&rdquo;</p>
+                <p className="text-xs text-gray-400 font-medium">{t("No encontrada — se guardará tal cual")}</p>
               </div>
             </button>
           )}
 
           {!loading && results.length === 0 && !showAddNew && (
             <div className="px-4 py-3 text-sm text-gray-400 font-medium">
-              Escribe al menos 2 caracteres para buscar
+              {t("Escribe al menos 2 caracteres para buscar")}
             </div>
           )}
         </div>

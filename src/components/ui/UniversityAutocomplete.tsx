@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { UNIVERSITIES } from "@/data/universities";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Props {
   value: string[];
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function UniversityAutocomplete({ value, onChange, placeholder }: Props) {
+  const { t } = useI18n();
   const [inputValue, setInputValue] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -90,7 +92,7 @@ export function UniversityAutocomplete({ value, onChange, placeholder }: Props) 
               }
               if (e.key === "Escape") setShowSuggestions(false);
             }}
-            placeholder={placeholder || "Escribe el nombre de la universidad..."}
+            placeholder={placeholder || t("Escribe el nombre de la universidad...")}
             className="flex-1 px-4 py-3 rounded-xl border border-gray-200 bg-white
                        focus:ring-2 focus:ring-talentia-blue focus:border-transparent
                        outline-none text-sm font-medium text-navy"
@@ -101,7 +103,7 @@ export function UniversityAutocomplete({ value, onChange, placeholder }: Props) 
             className="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-navy font-bold
                        text-sm rounded-xl transition-colors whitespace-nowrap"
           >
-            Añadir
+            {t("Añadir")}
           </button>
         </div>
 
@@ -131,14 +133,14 @@ export function UniversityAutocomplete({ value, onChange, placeholder }: Props) 
                   className="w-full text-left px-4 py-3 text-sm font-medium text-talentia-blue
                              hover:bg-blue-50 transition-colors"
                 >
-                  + Añadir &quot;{inputValue}&quot; (no está en la lista)
+                  {t("+ Añadir")} &quot;{inputValue}&quot; {t("(no está en la lista)")}
                 </button>
               )}
           </div>
         )}
       </div>
       <p className="text-xs text-gray-400">
-        Escribe al menos 2 letras para ver sugerencias. Puedes añadir centros que no aparezcan.
+        {t("Escribe al menos 2 letras para ver sugerencias. Puedes añadir centros que no aparezcan.")}
       </p>
     </div>
   );

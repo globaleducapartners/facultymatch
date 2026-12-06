@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, Plus } from "lucide-react";
 import { UNIVERSITIES } from "@/data/universities";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Degree {
   type: string;
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export function DegreeEditor({ initialDegrees }: Props) {
+  const { t: tr, tv } = useI18n();
   const [degrees, setDegrees] = useState<Degree[]>(initialDegrees ?? []);
   const [newDegree, setNewDegree] = useState<Degree>({ ...emptyDegree });
 
@@ -53,7 +55,7 @@ export function DegreeEditor({ initialDegrees }: Props) {
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold bg-white border border-blue-200 text-fm-blue px-2 py-0.5 rounded-md">
-                    {d.type}
+                    {tv(d.type)}
                   </span>
                   {d.year && (
                     <span className="text-xs text-gray-400 font-medium">{d.year}</span>
@@ -75,10 +77,10 @@ export function DegreeEditor({ initialDegrees }: Props) {
       )}
 
       <div className="border border-gray-200 rounded-2xl p-4 space-y-3 bg-gray-50/50">
-        <h5 className="text-xs font-bold text-gray-400">Añadir titulación</h5>
+        <h5 className="text-xs font-bold text-gray-400">{tr("Añadir titulación")}</h5>
         <div className="grid md:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-bold text-gray-500">Tipo</label>
+            <label className="text-xs font-bold text-gray-500">{tr("Tipo")}</label>
             <select
               value={newDegree.type}
               onChange={(e) => setNewDegree({ ...newDegree, type: e.target.value })}
@@ -86,18 +88,18 @@ export function DegreeEditor({ initialDegrees }: Props) {
             >
               {DEGREE_TYPES.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {tv(t)}
                 </option>
               ))}
             </select>
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-bold text-gray-500">Año</label>
+            <label className="text-xs font-bold text-gray-500">{tr("Año")}</label>
             <input
               type="number"
               value={newDegree.year}
               onChange={(e) => setNewDegree({ ...newDegree, year: e.target.value })}
-              placeholder="Ej: 2018"
+              placeholder={tr("Ej: 2018")}
               min={1950}
               max={2030}
               className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none text-sm font-medium"
@@ -105,23 +107,23 @@ export function DegreeEditor({ initialDegrees }: Props) {
           </div>
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-500">Área / Especialidad</label>
+          <label className="text-xs font-bold text-gray-500">{tr("Área / Especialidad")}</label>
           <input
             type="text"
             value={newDegree.field}
             onChange={(e) => setNewDegree({ ...newDegree, field: e.target.value })}
-            placeholder="Ej: Finanzas Corporativas, Inteligencia Artificial..."
+            placeholder={tr("Ej: Finanzas Corporativas, Inteligencia Artificial...")}
             className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none text-sm font-medium"
           />
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-500">Universidad / Centro</label>
+          <label className="text-xs font-bold text-gray-500">{tr("Universidad / Centro")}</label>
           <input
             type="text"
             list="degree-university-list"
             value={newDegree.university}
             onChange={(e) => setNewDegree({ ...newDegree, university: e.target.value })}
-            placeholder="Ej: Universidad Complutense de Madrid"
+            placeholder={tr("Ej: Universidad Complutense de Madrid")}
             className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none text-sm font-medium"
           />
           <datalist id="degree-university-list">
@@ -135,7 +137,7 @@ export function DegreeEditor({ initialDegrees }: Props) {
           onClick={add}
           className="flex items-center gap-2 px-4 py-2.5 bg-fm-blue hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors"
         >
-          <Plus size={16} /> Añadir titulación
+          <Plus size={16} /> {tr("Añadir titulación")}
         </button>
       </div>
     </div>

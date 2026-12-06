@@ -1,7 +1,10 @@
 // Marco del onboarding: panel azul marino con los pasos (numerales de la web)
 // y zona de contenido clara. Se pinta a pantalla completa por encima del menú
 // de la app, que no aporta nada hasta terminar el onboarding.
+"use client";
+
 import { Logo } from "@/components/ui/Logo";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 export function OnboardingShell({
   labels,
@@ -13,6 +16,7 @@ export function OnboardingShell({
   current: number;
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <div className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-fm-surface font-sans md:flex-row">
       {/* Panel de pasos (escritorio) */}
@@ -20,8 +24,8 @@ export function OnboardingShell({
         <div className="pb-9">
           <Logo variant="light" />
         </div>
-        <p className="mb-1.5 text-xl font-extrabold leading-tight tracking-[-0.03em]">Crea tu perfil.</p>
-        <p className="mb-8 text-sm text-white/65">Unos minutos. Podrás editarlo después.</p>
+        <p className="mb-1.5 text-xl font-extrabold leading-tight tracking-[-0.03em]">{t("Crea tu perfil.")}</p>
+        <p className="mb-8 text-sm text-white/65">{t("Unos minutos. Podrás editarlo después.")}</p>
 
         <ol>
           {labels.map((label, i) => {
@@ -48,7 +52,7 @@ export function OnboardingShell({
           })}
         </ol>
 
-        <p className="mt-auto text-xs text-white/55">Tu CV solo se usa para rellenar tu perfil.</p>
+        <p className="mt-auto text-xs text-white/55">{t("Tu CV solo se usa para rellenar tu perfil.")}</p>
       </aside>
 
       {/* Cabecera compacta (móvil) */}

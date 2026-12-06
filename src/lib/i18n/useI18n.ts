@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { localeFromPath, localizedHref, t, type Phrase } from "./index";
+import { localeFromPath, localizedHref, t, tv, type Phrase } from "./index";
 import { useLocaleContext } from "./context";
 
 /**
@@ -15,6 +15,8 @@ export function useI18n() {
   return {
     locale,
     t: (es: Phrase) => t(locale, es),
+    /** Valor guardado en la base de datos (modalidad, idioma…) en el idioma de pantalla. */
+    tv: (value: string | null | undefined) => tv(locale, value),
     href: (path: string) => localizedHref(path, locale),
   };
 }

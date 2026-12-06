@@ -10,6 +10,8 @@ import { Step4Modality } from "./steps/Step4Modality";
 import { Step5Review } from "./steps/Step5Review";
 import { saveWizardStep, publishProfile } from "./actions";
 import dynamic from "next/dynamic";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
 
 // La lectura del CV solo hace falta si la persona elige esa vía.
 const CvImportStep = dynamic(() => import("./CvImportStep").then((m) => m.CvImportStep), { ssr: false });
@@ -31,7 +33,7 @@ const D = {
   greenBg: "#F0FDF4",
 };
 
-const STEP_LABELS = [
+const STEP_LABELS: Phrase[] = [
   "Información básica",
   "Trayectoria profesional",
   "Especialidad y acreditación",
@@ -83,6 +85,8 @@ interface Props {
 }
 
 export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }: Props) {
+  const { t } = useI18n();
+  const stepLabels = STEP_LABELS.map((l) => t(l));
   // Safeguard: if onboarding hasn't started yet, force step 0
   // This prevents a stale onboarding_step from jumping ahead
   const initialStep =
@@ -205,12 +209,12 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
       setStep(prev => prev + 1);
     } catch (e) {
       console.error("Error saving step:", e);
-      const msg = e instanceof Error ? e.message : "Error al guardar. Inténtalo de nuevo.";
+      const msg = e instanceof Error ? e.message : t("Error al guardar. Inténtalo de nuevo.");
       setSaveError(msg);
     } finally {
       setSaving(false);
     }
-  }, [step, buildStepPayload]);
+  }, [step, buildStepPayload, t]);
 
   const handleSaveAndExit = useCallback(async () => {
     setSaving(true);
@@ -220,11 +224,11 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
       await saveWizardStep(buildStepPayload(Math.min(step, 3), step) as any);
       window.location.href = "/app/faculty";
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Error al guardar. Inténtalo de nuevo.";
+      const msg = e instanceof Error ? e.message : t("Error al guardar. Inténtalo de nuevo.");
       setSaveError(msg);
       setSaving(false);
     }
-  }, [step, buildStepPayload]);
+  }, [step, buildStepPayload, t]);
 
   const handlePublish = useCallback(async () => {
     setPublishing(true);
@@ -244,12 +248,12 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
       await publishProfile();
       setPublished(true);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Error al publicar. Inténtalo de nuevo.";
+      const msg = e instanceof Error ? e.message : t("Error al publicar. Inténtalo de nuevo.");
       setSaveError(msg);
     } finally {
       setPublishing(false);
     }
-  }, [data]);
+  }, [data, t]);
 
   const canProceed = useCallback(() => {
     if (step === 0) {
@@ -266,13 +270,13 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
 
   if (showCvIntro) {
     return (
-      <OnboardingShell labels={STEP_LABELS} current={-1}>
+      <OnboardingShell labels={stepLabels} current={-1}>
         <div style={{ fontFamily: SANS }}>
           <h1 style={{ fontSize: 28, fontWeight: 800, color: D.ink, letterSpacing: "-0.035em", margin: 0 }}>
-            Crea tu perfil
+            {t("Crea tu perfil")}
           </h1>
           <p style={{ fontSize: 15, color: D.muted, margin: "6px 0 28px" }}>
-            Elige cómo quieres empezar. Puedes cambiar de opción en cualquier momento.
+            {t("Elige cómo quieres empezar. Puedes cambiar de opción en cualquier momento.")}
           </p>
 
           {introMode === "ai" ? (
@@ -288,11 +292,10 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, background: D.white, border: `1.5px solid ${D.blue}`, borderRadius: 12, padding: 24 }}>
                   <h3 style={{ fontSize: 17, fontWeight: 700, color: D.ink, margin: 0, letterSpacing: "-0.02em" }}>
-                    Crea tu perfil con IA en 1 minuto
+                    {t("Crea tu perfil con IA en 1 minuto")}
                   </h3>
                   <p style={{ fontSize: 14, color: D.muted, lineHeight: 1.6, margin: 0 }}>
-                    Sube tu CV (o el PDF de tu LinkedIn) y te preparamos un borrador de perfil
-                    listo para revisar antes de publicarlo.
+                    {t("Sube tu CV (o el PDF de tu LinkedIn) y te preparamos un borrador de perfil listo para revisar antes de publicarlo.")}
                   </p>
                   <button
                     onClick={() => setIntroMode("ai")}
@@ -301,16 +304,16 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
                       color: "#fff", background: D.blue, border: "none", borderRadius: 10, padding: "11px 22px", cursor: "pointer",
                     }}
                   >
-                    Subir mi CV
+                    {t("Subir mi CV")}
                   </button>
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, background: D.white, border: `1px solid ${D.border}`, borderRadius: 12, padding: 24 }}>
                   <h3 style={{ fontSize: 17, fontWeight: 700, color: D.ink, margin: 0, letterSpacing: "-0.02em" }}>
-                    Rellenar el formulario paso a paso
+                    {t("Rellenar el formulario paso a paso")}
                   </h3>
                   <p style={{ fontSize: 14, color: D.muted, lineHeight: 1.6, margin: 0 }}>
-                    Un asistente guiado de 5 pasos. Tú decides y escribes cada campo de tu perfil.
+                    {t("Un asistente guiado de 5 pasos. Tú decides y escribes cada campo de tu perfil.")}
                   </p>
                   <button
                     onClick={() => setShowCvIntro(false)}
@@ -319,19 +322,19 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
                       color: D.navy, background: D.white, border: `1.5px solid ${D.border}`, borderRadius: 10, padding: "10px 22px", cursor: "pointer",
                     }}
                   >
-                    Empezar formulario
+                    {t("Empezar formulario")}
                   </button>
                 </div>
               </div>
 
               <p style={{ fontSize: 13, color: D.faint, margin: "20px 0 0" }}>
-                Tu CV solo se usa para rellenar tu perfil y se borra en cuanto termina la lectura.
+                {t("Tu CV solo se usa para rellenar tu perfil y se borra en cuanto termina la lectura.")}
               </p>
               <a
                 href="/app/faculty"
                 style={{ display: "inline-block", marginTop: 14, fontFamily: SANS, fontSize: 13, fontWeight: 600, color: D.muted, textDecoration: "none" }}
               >
-                Saltar por ahora
+                {t("Saltar por ahora")}
               </a>
             </>
           )}
@@ -342,7 +345,7 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
 
   if (published) {
     return (
-      <OnboardingShell labels={STEP_LABELS} current={STEP_LABELS.length}>
+      <OnboardingShell labels={stepLabels} current={STEP_LABELS.length}>
       <div style={{ fontFamily: SANS, maxWidth: 520, margin: "40px 0" }}>
         <div style={{
           width: 56, height: 56, borderRadius: 12, background: D.greenBg,
@@ -352,10 +355,10 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
           <CheckCircle2 size={28} color={D.green} />
         </div>
         <h1 style={{ fontSize: 24, fontWeight: 900, color: D.ink, margin: "0 0 8px" }}>
-          ¡Perfil publicado!
+          {t("¡Perfil publicado!")}
         </h1>
         <p style={{ fontSize: 15, color: D.muted, lineHeight: 1.6, margin: "0 0 32px" }}>
-          Tu perfil ya está visible para las instituciones. Puedes seguir editándolo en cualquier momento.
+          {t("Tu perfil ya está visible para las instituciones. Puedes seguir editándolo en cualquier momento.")}
         </p>
         <a
           href="/app/faculty/profile"
@@ -365,7 +368,7 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
             textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8,
           }}
         >
-          Ir a mi perfil
+          {t("Ir a mi perfil")}
         </a>
       </div>
       </OnboardingShell>
@@ -373,13 +376,13 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
   }
 
   return (
-    <OnboardingShell labels={STEP_LABELS} current={Math.min(step, 4)}>
+    <OnboardingShell labels={stepLabels} current={Math.min(step, 4)}>
     <div style={{ fontFamily: SANS }}>
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
         <div>
           <p style={{ fontSize: 14, fontWeight: 600, color: D.muted, margin: 0 }}>
-            Paso {Math.min(step + 1, 5)} de 5
+            {t("Paso")} {Math.min(step + 1, 5)} {t("de")} 5
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -391,7 +394,7 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
             padding: "8px 14px", cursor: "pointer",
           }}
         >
-          Rellenar con IA desde mi CV
+          {t("Rellenar con IA desde mi CV")}
         </button>
         <button
           onClick={handleSaveAndExit}
@@ -403,7 +406,7 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
             opacity: saving ? 0.6 : 1,
           }}
         >
-          <Save size={13} /> {saving ? "Guardando…" : "Guardar y salir"}
+          <Save size={13} /> {saving ? t("Guardando…") : t("Guardar y salir")}
         </button>
         </div>
       </div>
@@ -433,7 +436,7 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
             opacity: step === 0 ? 0.4 : 1,
           }}
         >
-          <ArrowLeft size={15} /> Anterior
+          <ArrowLeft size={15} /> {t("Anterior")}
         </button>
 
         {step < 4 ? (
@@ -449,7 +452,7 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
               transition: "all 0.2s",
             }}
           >
-            {saving ? "Guardando…" : "Siguiente"} {!saving && <ArrowRight size={15} />}
+            {saving ? t("Guardando…") : t("Siguiente")} {!saving && <ArrowRight size={15} />}
           </button>
         ) : (
           <button
@@ -463,7 +466,7 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
               opacity: publishing ? 0.6 : 1,
             }}
           >
-            {publishing ? "Publicando…" : "Publicar perfil"}
+            {publishing ? t("Publicando…") : t("Publicar perfil|app")}
           </button>
         )}
       </div>
@@ -472,8 +475,8 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
       {step < 4 && !canProceed() && (
         <p style={{ margin: "12px 0 0", fontFamily: SANS, fontSize: 13, color: D.muted, textAlign: "right" }}>
           {step === 0
-            ? "Para continuar, indica tu nombre, país y ciudad."
-            : "Para continuar, elige el tipo de trayectoria que mejor te describe."}
+            ? t("Para continuar, indica tu nombre, país y ciudad.")
+            : t("Para continuar, elige el tipo de trayectoria que mejor te describe.")}
         </p>
       )}
 

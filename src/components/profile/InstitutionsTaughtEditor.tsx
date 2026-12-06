@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { UniversityAutocomplete } from "@/components/ui/UniversityAutocomplete";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Props {
   initialInstitutions: string[];
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function InstitutionsTaughtEditor({ initialInstitutions, onChange }: Props) {
+  const { t } = useI18n();
   // Normalize: JSONB may return objects instead of plain strings
   const normalize = (arr: string[]) =>
     (arr ?? [])
@@ -25,7 +27,7 @@ export function InstitutionsTaughtEditor({ initialInstitutions, onChange }: Prop
           setInstitutions(val);
           onChange?.(val);
         }}
-        placeholder="Busca universidades donde has impartido clases..."
+        placeholder={t("Busca universidades donde has impartido clases...")}
       />
     </div>
   );

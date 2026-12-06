@@ -7,6 +7,8 @@ const OrcidImportModal = dynamic(() => import("../../profile/OrcidImportModal").
 import { saveOrcidImportFromWizard } from "../actions";
 import { GraduationCap, Briefcase, PlusCircle } from "lucide-react";
 import { ChipGroup } from "@/components/ui/ChipGroup";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {
@@ -41,7 +43,7 @@ const crossLinkStyle: React.CSSProperties = {
   padding: 8,
 };
 
-const SECTOR_CHIPS = [
+const SECTOR_CHIPS: { value: string; label: Phrase }[] = [
   { value: "Tecnología", label: "Tecnología" },
   { value: "Salud", label: "Salud" },
   { value: "Finanzas", label: "Finanzas" },
@@ -56,7 +58,7 @@ const SECTOR_CHIPS = [
   { value: "Construcción", label: "Construcción" },
 ];
 
-const EXP_YEARS_CHIPS = [
+const EXP_YEARS_CHIPS: { value: string; label: Phrase }[] = [
   { value: "1-3", label: "1-3 años" },
   { value: "4-7", label: "4-7 años" },
   { value: "8-15", label: "8-15 años" },
@@ -81,6 +83,7 @@ interface Props {
 }
 
 export function Step2CareerType({ data, updateData, user, facultyProfile }: Props) {
+  const { t } = useI18n();
   const [orcidOpen, setOrcidOpen] = useState(false);
 
   const handleSaveOrcid = async (payload: any) => {
@@ -117,10 +120,10 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
         <h2 style={{ fontFamily: SANS, fontSize: 18, fontWeight: 800, color: D.ink, margin: "0 0 4px" }}>
-          Trayectoria profesional
+          {t("Trayectoria profesional")}
         </h2>
         <p style={{ fontFamily: SANS, fontSize: 13, color: D.muted, margin: 0 }}>
-          Selecciona el tipo de trayectoria que mejor describe tu perfil.
+          {t("Selecciona el tipo de trayectoria que mejor describe tu perfil.")}
         </p>
       </div>
 
@@ -141,10 +144,10 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
                       <GraduationCap size={24} color={isAcademic ? D.blue : D.navy} />
           <div>
             <div style={{ fontSize: 16, fontWeight: 800, color: D.ink, marginBottom: 4 }}>
-              Académica
+              {t("Académica")}
             </div>
             <div style={{ fontSize: 12, color: D.muted, lineHeight: 1.5 }}>
-              Docencia universitaria, investigación, acreditaciones ANECA, publicaciones científicas y perfil investigador.
+              {t("Docencia universitaria, investigación, acreditaciones ANECA, publicaciones científicas y perfil investigador.")}
             </div>
           </div>
         </button>
@@ -164,10 +167,10 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
                       <Briefcase size={24} color={isProfessional ? D.blue : D.navy} />
           <div>
             <div style={{ fontSize: 16, fontWeight: 800, color: D.ink, marginBottom: 4 }}>
-              Profesional
+              {t("Profesional")}
             </div>
             <div style={{ fontSize: 12, color: D.muted, lineHeight: 1.5 }}>
-              Experiencia en empresa, formación profesional, cargos directivos y conocimientos prácticos del sector.
+              {t("Experiencia en empresa, formación profesional, cargos directivos y conocimientos prácticos del sector.")}
             </div>
           </div>
         </button>
@@ -181,10 +184,10 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
           }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
               <GraduationCap size={18} color={D.blue} />
-              <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>Perfil académico</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: D.ink }}>{t("Perfil académico")}</span>
             </div>
             <p style={{ fontSize: 13, color: D.muted, lineHeight: 1.6, margin: "0 0 16px" }}>
-              Importa automáticamente tu trayectoria desde ORCID. Tus datos académicos (afiliaciones, titulaciones, publicaciones) se rellenarán al instante.
+              {t("Importa automáticamente tu trayectoria desde ORCID. Tus datos académicos (afiliaciones, titulaciones, publicaciones) se rellenarán al instante.")}
             </p>
             <button
               type="button"
@@ -201,15 +204,15 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
                 <path d="M2 17l10 5 10-5" />
                 <path d="M2 12l10 5 10-5" />
               </svg>
-              Importar desde ORCID
+              {t("Importar desde ORCID")}
             </button>
           </div>
 
           {/* Aviso para quien no tiene ORCID */}
           {data.careerType === "academica" && (
             <p style={{ fontFamily: SANS, fontSize: 14, color: D.muted, lineHeight: 1.6, margin: 0 }}>
-              <strong style={{ color: D.ink }}>¿No tienes ORCID? No hay problema.</strong>{" "}
-              Puedes continuar y añadir tu especialidad, acreditaciones y publicaciones en los siguientes pasos. Todo de forma manual y sin prisas.
+              <strong style={{ color: D.ink }}>{t("¿No tienes ORCID? No hay problema.")}</strong>{" "}
+              {t("Puedes continuar y añadir tu especialidad, acreditaciones y publicaciones en los siguientes pasos. Todo de forma manual y sin prisas.")}
             </p>
           )}
         </div>
@@ -220,19 +223,19 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={lbl}>Cargo / Rol actual</label>
+              <label style={lbl}>{t("Cargo / Rol actual")}</label>
               <input
                 style={inp}
-                placeholder="Ej: Director de Marketing"
+                placeholder={t("Ej: Director de Marketing")}
                 value={data.currentPosition}
                 onChange={(e) => updateData({ currentPosition: e.target.value })}
               />
             </div>
             <div>
-              <label style={lbl}>Empresa actual</label>
+              <label style={lbl}>{t("Empresa actual")}</label>
               <input
                 style={inp}
-                placeholder="Ej: TechCorp S.L."
+                placeholder={t("Ej: TechCorp S.L.")}
                 value={data.currentCompany}
                 onChange={(e) => updateData({ currentCompany: e.target.value })}
               />
@@ -241,22 +244,23 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
 
           {/* Sector chips */}
           <div>
-            <label style={lbl}>Sector profesional</label>
+            <label style={lbl}>{t("Sector profesional")}</label>
             <ChipGroup
-              options={SECTOR_CHIPS}
+              options={SECTOR_CHIPS.map((c) => ({ ...c, label: t(c.label) }))}
               selected={data.industrySector}
               onChange={handleSectorChange}
               allowOther
-              otherPlaceholder="Especifica tu sector…"
+              otherPlaceholder={t("Especifica tu sector…")}
+              otherLabel={t("Otro")}
               size="sm"
             />
           </div>
 
           {/* Years of experience chips */}
           <div>
-            <label style={lbl}>Años de experiencia</label>
+            <label style={lbl}>{t("Años de experiencia")}</label>
             <ChipGroup
-              options={EXP_YEARS_CHIPS}
+              options={EXP_YEARS_CHIPS.map((c) => ({ ...c, label: t(c.label) }))}
               selected={yearsAsRange()}
               onChange={handleYearsChange}
               size="sm"
@@ -264,10 +268,10 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
           </div>
 
           <div>
-            <label style={lbl}>Descripción de tu trayectoria profesional</label>
+            <label style={lbl}>{t("Descripción de tu trayectoria profesional")}</label>
             <textarea
               style={{ ...inp, resize: "vertical" as const, minHeight: 80 }}
-              placeholder="Describe tu experiencia profesional, logros y áreas de expertise…"
+              placeholder={t("Describe tu experiencia profesional, logros y áreas de expertise…")}
               value={data.careerDescription}
               onChange={(e) => updateData({ careerDescription: e.target.value })}
               rows={4}
@@ -283,7 +287,7 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
           onClick={() => updateData({ careerType: "combinado" })}
           style={crossLinkStyle}
         >
-          <PlusCircle size={14} /> ¿También tienes experiencia profesional? Añádela aquí
+          <PlusCircle size={14} /> {t("¿También tienes experiencia profesional? Añádela aquí")}
         </button>
       )}
       {data.careerType === "profesional" && (
@@ -292,7 +296,7 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
           onClick={() => updateData({ careerType: "combinado" })}
           style={crossLinkStyle}
         >
-          <PlusCircle size={14} /> ¿También tienes perfil académico / ORCID? Añádelo aquí
+          <PlusCircle size={14} /> {t("¿También tienes perfil académico / ORCID? Añádelo aquí")}
         </button>
       )}
 

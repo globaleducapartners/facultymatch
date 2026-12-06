@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X, Plus } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Language {
   lang: string;
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function LanguageEditor({ initialLanguages, onChange }: Props) {
+  const { t, tv } = useI18n();
   const [languages, setLanguages] = useState<Language[]>(initialLanguages ?? []);
   const [newLang, setNewLang] = useState("");
   const [newLevel, setNewLevel] = useState("B2");
@@ -49,9 +51,9 @@ export function LanguageEditor({ initialLanguages, onChange }: Props) {
               className="flex items-center justify-between p-3 bg-white border border-fm-border rounded-xl"
             >
               <div className="flex items-center gap-3">
-                <span className="font-bold text-fm-navy text-sm">{l.lang}</span>
+                <span className="font-bold text-fm-navy text-sm">{tv(l.lang)}</span>
                 <span className="text-xs font-bold bg-white border border-blue-200 text-fm-blue px-2 py-0.5 rounded-md">
-                  {l.level}
+                  {tv(l.level)}
                 </span>
               </div>
               <button
@@ -78,23 +80,23 @@ export function LanguageEditor({ initialLanguages, onChange }: Props) {
               add();
             }
           }}
-          placeholder="Ej: Inglés, Francés, Alemán..."
+          placeholder={t("Ej: Inglés, Francés, Alemán...")}
           className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none text-sm font-medium"
         />
         <datalist id="fm-language-suggestions">
-          <option value="Español" />
-          <option value="Inglés" />
-          <option value="Francés" />
-          <option value="Alemán" />
-          <option value="Portugués" />
-          <option value="Italiano" />
-          <option value="Chino" />
-          <option value="Árabe" />
-          <option value="Japonés" />
-          <option value="Ruso" />
-          <option value="Catalán" />
-          <option value="Euskera" />
-          <option value="Gallego" />
+          <option value={tv("Español")} />
+          <option value={tv("Inglés")} />
+          <option value={tv("Francés")} />
+          <option value={tv("Alemán")} />
+          <option value={tv("Portugués")} />
+          <option value={tv("Italiano")} />
+          <option value={tv("Chino")} />
+          <option value={tv("Árabe")} />
+          <option value={tv("Japonés")} />
+          <option value={tv("Ruso")} />
+          <option value={tv("Catalán")} />
+          <option value={tv("Euskera")} />
+          <option value={tv("Gallego")} />
         </datalist>
         <select
           value={newLevel}
@@ -103,7 +105,7 @@ export function LanguageEditor({ initialLanguages, onChange }: Props) {
         >
           {CEFR_LEVELS.map((l) => (
             <option key={l} value={l}>
-              {l}
+              {l === "Nativo" ? t("Nativo") : l}
             </option>
           ))}
         </select>
@@ -112,11 +114,11 @@ export function LanguageEditor({ initialLanguages, onChange }: Props) {
           onClick={add}
           className="px-4 py-2.5 bg-fm-blue hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors flex items-center gap-1"
         >
-          <Plus size={16} /> Añadir
+          <Plus size={16} /> {t("Añadir")}
         </button>
       </div>
       <p className="text-xs text-gray-400">
-        Añade todos los idiomas en los que puedes impartir docencia.
+        {t("Añade todos los idiomas en los que puedes impartir docencia.")}
       </p>
     </div>
   );

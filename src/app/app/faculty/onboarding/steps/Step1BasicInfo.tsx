@@ -1,6 +1,8 @@
 "use client";
 
 import { AvatarUpload } from "@/components/profile/AvatarUpload";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {
@@ -35,7 +37,7 @@ const lbl: React.CSSProperties = {
   color: D.ink, display: "block", marginBottom: 6,
 };
 
-const COUNTRIES = [
+const COUNTRIES: Phrase[] = [
   "España", "México", "Argentina", "Colombia", "Chile", "Perú",
   "Estados Unidos", "Reino Unido", "Alemania", "Francia",
   "Portugal", "Italia", "Países Bajos", "Otro",
@@ -58,38 +60,39 @@ interface Props {
 }
 
 export function Step1BasicInfo({ data, updateData, user, avatarUrl }: Props) {
+  const { t } = useI18n();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
         <h2 style={{ fontFamily: SANS, fontSize: 18, fontWeight: 800, color: D.ink, margin: "0 0 4px" }}>
-          Información básica
+          {t("Información básica")}
         </h2>
         <p style={{ fontFamily: SANS, fontSize: 13, color: D.muted, margin: 0 }}>
-          Cuéntanos quién eres. Estos datos serán visibles en tu perfil público.
+          {t("Cuéntanos quién eres. Estos datos serán visibles en tu perfil público.")}
         </p>
       </div>
 
       <div>
-        <label style={lbl}>Foto de perfil</label>
+        <label style={lbl}>{t("Foto de perfil")}</label>
         <AvatarUpload userId={user.id} currentAvatarUrl={avatarUrl} name={data.fullName} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label style={lbl}>Nombre completo *</label>
+          <label style={lbl}>{t("Nombre completo *")}</label>
           <input
             style={inp}
-            placeholder="Ej: María García López"
+            placeholder={t("Ej: María García López")}
             value={data.fullName}
             onChange={(e) => updateData({ fullName: e.target.value })}
             required
           />
         </div>
         <div>
-          <label style={lbl}>Titular académico</label>
+          <label style={lbl}>{t("Titular académico")}</label>
           <input
             style={inp}
-            placeholder="Dr. | Economía | MBA"
+            placeholder={t("Dr. | Economía | MBA")}
             value={data.headline}
             onChange={(e) => updateData({ headline: e.target.value })}
           />
@@ -98,19 +101,19 @@ export function Step1BasicInfo({ data, updateData, user, avatarUrl }: Props) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label style={lbl}>País *</label>
+          <label style={lbl}>{t("País *")}</label>
           <select
             style={selectStyle}
             value={data.country}
             onChange={(e) => updateData({ country: e.target.value })}
             required
           >
-            <option value="">Selecciona tu país...</option>
-            {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+            <option value="">{t("Selecciona tu país...")}</option>
+            {COUNTRIES.map(c => <option key={c} value={c}>{t(c)}</option>)}
           </select>
         </div>
         <div>
-          <label style={lbl}>Ciudad *</label>
+          <label style={lbl}>{t("Ciudad *")}</label>
           <input
             style={inp}
             placeholder="Madrid"
@@ -119,16 +122,16 @@ export function Step1BasicInfo({ data, updateData, user, avatarUrl }: Props) {
             required
           />
           <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, margin: "6px 0 0" }}>
-            Las instituciones te encuentran por cercanía. Si das clase en varias ciudades, sepáralas con «y» (hasta 3).
+            {t("Las instituciones te encuentran por cercanía. Si das clase en varias ciudades, sepáralas con «y» (hasta 3).")}
           </p>
         </div>
       </div>
 
       <div>
-        <label style={lbl}>Sobre mí</label>
+        <label style={lbl}>{t("Sobre mí")}</label>
         <textarea
           style={{ ...inp, resize: "vertical" as const, minHeight: 100 }}
-          placeholder="Describe tu trayectoria, especialidad y valor como docente…"
+          placeholder={t("Describe tu trayectoria, especialidad y valor como docente…")}
           value={data.bio}
           onChange={(e) => updateData({ bio: e.target.value })}
           rows={5}
