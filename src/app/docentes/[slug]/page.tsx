@@ -682,14 +682,14 @@ export default async function PublicFacultyProfilePage({
 
               {/* Verification badges */}
               <div className="space-y-4 rounded-[20px] border border-fm-border bg-white p-6">
-                <p className="text-sm font-bold text-fm-ink">Verificaciones</p>
+                <p className="text-sm font-bold text-fm-ink">Datos declarados</p>
                 <div className="space-y-3">
                   {isPhd && (
                     <div className="flex items-center gap-3">
                       <CheckCircle2 size={18} className="shrink-0 text-fm-blue" />
                       <div>
                         <p className="text-sm font-bold text-fm-ink">Doctorado</p>
-                        <p className="text-xs text-[#5B6B85]">Título de doctor verificado</p>
+                        <p className="text-xs text-[#5B6B85]">Título de doctor declarado</p>
                       </div>
                     </div>
                   )}
@@ -698,12 +698,12 @@ export default async function PublicFacultyProfilePage({
                       <Award size={18} className="shrink-0 text-fm-blue" />
                       <div>
                         <p className="text-sm font-bold text-fm-ink">ANECA</p>
-                        <p className="text-xs text-[#5B6B85]">Acreditación verificada</p>
+                        <p className="text-xs text-[#5B6B85]">Acreditación declarada</p>
                       </div>
                     </div>
                   )}
                   {!isPhd && !hasAneca && (
-                    <p className="text-sm text-[#5B6B85]">Sin verificaciones adicionales</p>
+                    <p className="text-sm text-[#5B6B85]">Sin datos adicionales declarados</p>
                   )}
                 </div>
               </div>
