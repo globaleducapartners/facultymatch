@@ -1,5 +1,7 @@
 import { createClient, createAdminClient } from "@/lib/supabase-server";
 import { NextResponse } from "next/server";
+import { listAuthUsers } from "@/lib/i18n/user-locale";
+import { pickAdminMessage } from "@/lib/admin-message-presets";
 
 // Aviso solo en la plataforma (campana + tarjeta del inicio), sin correo.
 // Segmentos: "improvable" (completitud < 100 %), "all_faculty" o "no_city"
@@ -19,7 +21,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const { segment, subject, body, link, type, dryRun } = await request.json();
+  const { segment, subject, body, subjectEn, bodyEn, link, type, dryRun } = await request.json();
   if (!SEGMENTS.includes(segment)) return NextResponse.json({ error: "Segmento no válido" }, { status: 400 });
   if (!subject?.trim() || !body?.trim()) return NextResponse.json({ error: "Faltan asunto o texto" }, { status: 400 });
   const kind = typeof type === "string" && /^[a-z0-9_]{3,40}$/.test(type) ? type : "admin_message";
@@ -59,11 +61,17 @@ export async function POST(request: Request) {
   if (dryRun) return NextResponse.json({ success: true, count: ids.length });
   if (ids.length === 0) return NextResponse.json({ success: true, sent: 0, withLink: false });
 
+  // Cada docente recibe el aviso en el idioma de su cuenta (versión en inglés si se ha rellenado)
+  const authUsers = await listAuthUsers(admin);
+  const es = { subject: subject.trim(), body: body.trim() };
   const rows = (withLink: boolean) =>
-    ids.map((id) => ({
-      faculty_id: id, type: kind, subject: subject.trim(), body: body.trim(), admin_id: user.id,
-      ...(withLink && safeLink ? { link: safeLink } : {}),
-    }));
+    ids.map((id) => {
+      const msg = pickAdminMessage(authUsers.get(id)?.locale ?? "es", es, { subjectEn, bodyEn });
+      return {
+        faculty_id: id, type: kind, subject: msg.subject, body: msg.body, admin_id: user.id,
+        ...(withLink && safeLink ? { link: safeLink } : {}),
+      };
+    });
 
   let withLink = !!safeLink;
   let { error } = await admin.from("admin_notifications").insert(rows(withLink));

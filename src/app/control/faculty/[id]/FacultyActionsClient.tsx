@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { EN_PRESETS } from "@/lib/admin-message-presets";
 import {
   EyeOff, Eye, CheckCircle2, XCircle, Trash2, Send, Loader2, AlertTriangle,
 } from "lucide-react";
@@ -27,6 +28,8 @@ export function FacultyActions({ facultyId, isHidden, isVerified, verificationSt
   const [notifyType, setNotifyType] = useState("admin_message");
   const [notifySubject, setNotifySubject] = useState("");
   const [notifyBody, setNotifyBody] = useState("");
+  const [notifySubjectEn, setNotifySubjectEn] = useState("");
+  const [notifyBodyEn, setNotifyBodyEn] = useState("");
   const [notifySendEmail, setNotifySendEmail] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -68,11 +71,13 @@ export function FacultyActions({ facultyId, isHidden, isVerified, verificationSt
     setLoading("notify");
     setMessage(null);
     try {
-      await sendNotification(facultyId, notifyType, notifySubject, notifyBody || undefined, notifySendEmail);
+      await sendNotification(facultyId, notifyType, notifySubject, notifyBody || undefined, notifySendEmail, notifySubjectEn, notifyBodyEn);
       setMessage({ type: "success", text: "Notificación enviada correctamente" });
       setShowNotifyModal(false);
       setNotifySubject("");
       setNotifyBody("");
+      setNotifySubjectEn("");
+      setNotifyBodyEn("");
       router.refresh();
     } catch (e: any) {
       setMessage({ type: "error", text: e?.message || "Error al enviar notificación" });
@@ -109,6 +114,8 @@ export function FacultyActions({ facultyId, isHidden, isVerified, verificationSt
     if (t && t.subject) {
       setNotifySubject(t.subject);
       setNotifyBody(t.body || "");
+      setNotifySubjectEn(EN_PRESETS[value]?.subject ?? "");
+      setNotifyBodyEn(EN_PRESETS[value]?.body ?? "");
     }
   }
 
@@ -229,6 +236,25 @@ export function FacultyActions({ facultyId, isHidden, isVerified, verificationSt
                 rows={4}
                 className="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-sm text-navy resize-none"
                 placeholder="Cuerpo del mensaje (opcional)"
+              />
+            </div>
+
+            <div className="rounded-xl border border-dashed border-gray-200 p-3 space-y-2">
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Versión en inglés (opcional)</label>
+              <p className="text-[10px] text-gray-400">La recibe el docente si su cuenta está en inglés. Si falta el asunto o el mensaje, recibe el texto en español.</p>
+              <input
+                type="text"
+                value={notifySubjectEn}
+                onChange={(e) => setNotifySubjectEn(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-navy"
+                placeholder="Subject (English)"
+              />
+              <textarea
+                value={notifyBodyEn}
+                onChange={(e) => setNotifyBodyEn(e.target.value)}
+                rows={3}
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm text-navy resize-none"
+                placeholder="Message (English)"
               />
             </div>
 

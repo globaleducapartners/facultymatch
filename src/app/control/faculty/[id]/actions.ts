@@ -3,6 +3,8 @@
 import { ensureProfileSlug, revalidatePublicProfile } from "@/lib/profile-slug";
 import { processReferralSuccess } from "@/lib/referrals";
 import { requireAdmin } from "@/lib/require-admin";
+import { getUserLocale } from "@/lib/i18n/user-locale";
+import { pickAdminMessage } from "@/lib/admin-message-presets";
 import { revalidatePath } from "next/cache";
 
 export async function hideFaculty(facultyId: string) {
@@ -97,10 +99,16 @@ export async function sendNotification(
   type: string,
   subject: string,
   body?: string,
-  sendEmail?: boolean
+  sendEmail?: boolean,
+  subjectEn?: string,
+  bodyEn?: string
 ) {
   const { userId, admin } = await requireAdmin();
 
+  // El docente recibe el texto en el idioma de su cuenta (versión en inglés si se ha rellenado)
+  const locale = await getUserLocale(admin, facultyId);
+  const msg = pickAdminMessage(locale, { subject, body: body || subject }, { subjectEn, bodyEn });
+  const msgLang: "es" | "en" = msg.subject === subject && msg.body === (body || subject) ? "es" : "en";
   let emailLogId: string | null = null;
 
   if (sendEmail) {
@@ -119,15 +127,16 @@ export async function sendNotification(
       const FROM = process.env.RESEND_FROM_EMAIL || "FacultyMatch <noreply@facultymatch.app>";
 
       const html = buildNotificationHtml(
-        facultyUser?.full_name?.split(" ")[0] || "Docente",
-        subject,
-        body || subject
+        facultyUser?.full_name?.split(" ")[0] || (msgLang === "en" ? "there" : "Docente"),
+        msg.subject,
+        msg.body,
+        msgLang
       );
 
       await resend.emails.send({
         from: FROM,
         to: [facultyEmail],
-        subject,
+        subject: msg.subject,
         html,
       });
 
@@ -138,7 +147,7 @@ export async function sendNotification(
           recipient_id: facultyId,
           recipient_email: facultyEmail,
           template: type,
-          subject,
+          subject: msg.subject,
           metadata: { admin_id: userId },
         })
         .select("id")
@@ -152,8 +161,8 @@ export async function sendNotification(
   const { error: notifError } = await admin.from("admin_notifications").insert({
     faculty_id: facultyId,
     type,
-    subject,
-    body: body || subject,
+    subject: msg.subject,
+    body: msg.body,
     admin_id: userId,
     email_log_id: emailLogId,
   });
@@ -162,9 +171,9 @@ export async function sendNotification(
   revalidatePath(`/control/faculty/${facultyId}`);
 }
 
-function buildNotificationHtml(name: string, subject: string, body: string) {
+function buildNotificationHtml(name: string, subject: string, body: string, lang: "es" | "en" = "es") {
   return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"></head>
+<html lang="${lang}"><head><meta charset="utf-8"></head>
 <body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:40px 16px;">
 <tr><td align="center">
@@ -173,7 +182,7 @@ function buildNotificationHtml(name: string, subject: string, body: string) {
     <span style="color:#fff;font-size:22px;font-weight:900;letter-spacing:1px;"><img src="https://www.facultymatch.app/icon-192.png" width="26" height="26" alt="" style="vertical-align:middle;border-radius:6px;margin-right:8px;">facultymatch</span>
   </td></tr>
   <tr><td style="padding:40px;">
-    <h1 style="margin:0 0 12px;color:#0D2240;font-size:24px;font-weight:900;">Hola ${name},</h1>
+    <h1 style="margin:0 0 12px;color:#0D2240;font-size:24px;font-weight:900;">${lang === "en" ? "Hi" : "Hola"} ${name},</h1>
     <h2 style="margin:0 0 16px;color:#1B4FD8;font-size:18px;font-weight:700;">${subject}</h2>
     <p style="color:#475569;font-size:15px;line-height:1.7;margin:0;">${body.replace(/\n/g, "<br/>")}</p>
   </td></tr>

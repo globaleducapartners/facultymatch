@@ -1,6 +1,9 @@
 import { createClient, createAdminClient } from "@/lib/supabase-server";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { listAuthUsers } from "@/lib/i18n/user-locale";
+import { pickAdminMessage } from "@/lib/admin-message-presets";
+import type { Locale } from "@/lib/i18n";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || "FacultyMatch <noreply@facultymatch.app>";
@@ -44,32 +47,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const { template: templateKey, facultyIds, subject: customSubject, body: customBody, segment } = await request.json();
+  const { template: templateKey, facultyIds, subject: customSubject, body: customBody, subjectEn, bodyEn, segment } = await request.json();
 
   let targetIds: string[] = [];
-  let targetEmails: string[] = [];
 
   // Determine recipients
   if (facultyIds && Array.isArray(facultyIds) && facultyIds.length > 0) {
     targetIds = facultyIds;
-    // Fetch their emails
-    const { data: authData } = await admin.auth.admin.listUsers({ perPage: 1000 });
-    const userMap = new Map((authData?.users ?? []).map((u) => [u.id, u.email]));
-    targetEmails = targetIds.map((id) => userMap.get(id)).filter(Boolean) as string[];
-
-    // Also get from user_profiles
-    const { data: profiles } = await admin
-      .from("user_profiles")
-      .select("id, email")
-      .in("id", targetIds);
-    if (profiles) {
-      profiles.forEach((p: any) => {
-        if (p.email) {
-          const idx = targetIds.indexOf(p.id);
-          if (idx >= 0 && !targetEmails[idx]) targetEmails[idx] = p.email;
-        }
-      });
-    }
   } else if (segment) {
     // Build segment query
     let ids: string[] = [];
@@ -91,66 +75,75 @@ export async function POST(request: Request) {
     }
 
     targetIds = ids;
-    const { data: authData } = await admin.auth.admin.listUsers({ perPage: 1000 });
-    const userMap = new Map((authData?.users ?? []).map((u) => [u.id, u.email]));
-    targetEmails = targetIds.map((id) => userMap.get(id)).filter(Boolean) as string[];
-
-    // Also from user_profiles
-    const { data: profiles } = await admin.from("user_profiles").select("id, email").in("id", targetIds);
-    if (profiles) {
-      profiles.forEach((p: any) => {
-        if (p.email) {
-          const idx = targetIds.indexOf(p.id);
-          if (idx >= 0 && !targetEmails[idx]) targetEmails[idx] = p.email;
-        }
-      });
-    }
   }
 
-  targetEmails = [...new Set(targetEmails)].filter(Boolean);
-  if (targetEmails.length === 0) {
+  // Correo e idioma de cada destinatario (auth; si falta el correo, el de user_profiles)
+  const authUsers = await listAuthUsers(admin);
+  const { data: profiles } = targetIds.length > 0
+    ? await admin.from("user_profiles").select("id, email").in("id", targetIds)
+    : { data: [] as { id: string; email: string | null }[] };
+  const profileEmail = new Map((profiles ?? []).map((p: any) => [p.id as string, p.email as string | null]));
+
+  const seen = new Set<string>();
+  const recipients: { id: string; email: string; locale: Locale }[] = [];
+  for (const id of targetIds) {
+    const email = authUsers.get(id)?.email || profileEmail.get(id);
+    if (!email || seen.has(email)) continue;
+    seen.add(email);
+    recipients.push({ id, email, locale: authUsers.get(id)?.locale ?? "es" });
+  }
+  if (recipients.length === 0) {
     return NextResponse.json({ error: "No recipients found" }, { status: 400 });
   }
 
-  // Resolve template content
+  // Resolve template content (español) y, si se ha rellenado, su versión en inglés
   const templateDef = TEMPLATES[templateKey] || TEMPLATES.admin_message;
-  const subject = customSubject || templateDef.subject;
-  const emailBody = customBody || templateDef.body;
+  const esMsg = { subject: customSubject || templateDef.subject, body: customBody || templateDef.body };
+  const enInput = { subjectEn, bodyEn };
 
-  // Send emails in batches (BCC)
+  // Un envío por idioma (cada grupo recibe su texto), en lotes de 50 (BCC)
   const BATCH_SIZE = 50;
   let sent = 0;
   let errors = 0;
 
-  for (let i = 0; i < targetEmails.length; i += BATCH_SIZE) {
-    const batch = targetEmails.slice(i, i + BATCH_SIZE);
-    try {
-      await resend.emails.send({
-        from: FROM,
-        to: ["support@facultymatch.app"],
-        bcc: batch,
-        reply_to: "support@facultymatch.app",
-        subject,
-        html: buildTemplateHtml(subject, emailBody),
-      });
-      sent += batch.length;
-    } catch {
-      errors += batch.length;
+  for (const locale of ["es", "en"] as const) {
+    const group = recipients.filter((r) => r.locale === locale);
+    if (group.length === 0) continue;
+    const msg = pickAdminMessage(locale, esMsg, enInput);
+    const lang = msg === esMsg ? "es" : "en";
+    for (let i = 0; i < group.length; i += BATCH_SIZE) {
+      const batch = group.slice(i, i + BATCH_SIZE).map((r) => r.email);
+      try {
+        await resend.emails.send({
+          from: FROM,
+          to: ["support@facultymatch.app"],
+          bcc: batch,
+          reply_to: "support@facultymatch.app",
+          subject: msg.subject,
+          html: buildTemplateHtml(msg.subject, msg.body, lang),
+        });
+        sent += batch.length;
+      } catch {
+        errors += batch.length;
+      }
     }
   }
 
   // Log to email_logs
-  const logEntries = targetEmails.map((email, idx) => ({
-    recipient_id: targetIds[idx] || null,
-    recipient_email: email,
-    template: templateKey,
-    subject,
-    metadata: {
-      admin_id: user.id,
-      segment: segment || null,
-      template_params: { body: emailBody },
-    },
-  }));
+  const logEntries = recipients.map((r) => {
+    const msg = pickAdminMessage(r.locale, esMsg, enInput);
+    return {
+      recipient_id: r.id || null,
+      recipient_email: r.email,
+      template: templateKey,
+      subject: msg.subject,
+      metadata: {
+        admin_id: user.id,
+        segment: segment || null,
+        template_params: { body: msg.body },
+      },
+    };
+  });
 
   // Insert in batches
   for (let i = 0; i < logEntries.length; i += 100) {
@@ -160,22 +153,19 @@ export async function POST(request: Request) {
 
   // If we have specific target IDs, also create admin_notifications for each
   if (targetIds.length > 0 && targetIds.length <= 50) {
-    const notifEntries = targetIds.map((fid) => ({
-      faculty_id: fid,
-      type: templateKey,
-      subject,
-      body: emailBody,
-      admin_id: user.id,
-    }));
+    const notifEntries = recipients.map((r) => {
+      const msg = pickAdminMessage(r.locale, esMsg, enInput);
+      return { faculty_id: r.id, type: templateKey, subject: msg.subject, body: msg.body, admin_id: user.id };
+    });
     try { await admin.from("admin_notifications").insert(notifEntries); } catch {}
   }
 
-  return NextResponse.json({ success: true, sent, errors, total: targetEmails.length });
+  return NextResponse.json({ success: true, sent, errors, total: recipients.length });
 }
 
-function buildTemplateHtml(subject: string, body: string) {
+function buildTemplateHtml(subject: string, body: string, lang: "es" | "en" = "es") {
   return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:40px 16px;">
 <tr><td align="center">
@@ -187,7 +177,7 @@ function buildTemplateHtml(subject: string, body: string) {
     <h2 style="margin:0 0 16px;color:#0D2240;font-size:20px;font-weight:900;">${subject}</h2>
     <p style="color:#475569;font-size:15px;line-height:1.7;margin:0;">${body.replace(/\n/g, "<br/>")}</p>
     <div style="margin-top:28px;padding-top:20px;border-top:1px solid #f1f5f9;">
-      <a href="https://www.facultymatch.app/app" style="display:inline-block;background:#1B4FD8;color:#fff;padding:12px 28px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;">Ir a mi cuenta →</a>
+      <a href="https://www.facultymatch.app/app" style="display:inline-block;background:#1B4FD8;color:#fff;padding:12px 28px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;">${lang === "en" ? "Go to my account" : "Ir a mi cuenta"} →</a>
     </div>
   </td></tr>
   <tr><td style="background:#f8fafc;padding:20px 40px;text-align:center;border-top:1px solid #e2e8f0;">

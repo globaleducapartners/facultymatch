@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Send, Loader2, Eye, Mail, Users, User, Bell, FileText } from "lucide-react";
 import Link from "next/link";
+import { EN_PRESETS } from "@/lib/admin-message-presets";
 
 const TEMPLATES = [
   { value: "admin_message", label: "Mensaje personalizado", subject: "", body: "" },
@@ -27,6 +28,8 @@ export default function NotificationsPage() {
   const [template, setTemplate] = useState("admin_message");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [subjectEn, setSubjectEn] = useState("");
+  const [bodyEn, setBodyEn] = useState("");
   const [segment, setSegment] = useState("all_faculty");
   const [facultySearch, setFacultySearch] = useState("");
   const [facultyId, setFacultyId] = useState<string | null>(null);
@@ -39,9 +42,13 @@ export default function NotificationsPage() {
     if (t && t.subject) {
       setSubject(t.subject);
       setBody(t.body);
+      setSubjectEn(EN_PRESETS[value]?.subject ?? "");
+      setBodyEn(EN_PRESETS[value]?.body ?? "");
     } else {
       setSubject("");
       setBody("");
+      setSubjectEn("");
+      setBodyEn("");
     }
   }
 
@@ -49,6 +56,8 @@ export default function NotificationsPage() {
   const [inSegment, setInSegment] = useState<"improvable" | "all_faculty" | "no_city" | "legal" | "fields">("improvable");
   const [inSubject, setInSubject] = useState("Mejora tu perfil en un minuto con IA");
   const [inBody, setInBody] = useState("Sube tu CV y te proponemos cómo completar tu perfil: rellenamos lo que te falta y tú decides qué cambiar. No se borra nada de lo que ya has escrito.");
+  const [inSubjectEn, setInSubjectEn] = useState(EN_PRESETS.cv_ai_improve.subject);
+  const [inBodyEn, setInBodyEn] = useState(EN_PRESETS.cv_ai_improve.body);
   const [inLink, setInLink] = useState("/app/faculty/profile?ia=1");
   const [inLoading, setInLoading] = useState(false);
   const [inResult, setInResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -66,7 +75,7 @@ export default function NotificationsPage() {
     setInLoading(true);
     setInResult(null);
     try {
-      const base = { segment: inSegment === "legal" ? "all_faculty" : inSegment === "fields" ? "missing_fields" : inSegment, subject: inSubject, body: inBody, link: inLink, type: IN_PRESETS[inSegment].type };
+      const base = { segment: inSegment === "legal" ? "all_faculty" : inSegment === "fields" ? "missing_fields" : inSegment, subject: inSubject, body: inBody, subjectEn: inSubjectEn.trim(), bodyEn: inBodyEn.trim(), link: inLink, type: IN_PRESETS[inSegment].type };
       const pre = await fetch("/api/admin/send-inapp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, dryRun: true }) }).then((r) => r.json());
       if (!pre.success) { setInResult({ ok: false, message: pre.error || "Error" }); return; }
       if (pre.count === 0) { setInResult({ ok: true, message: "Nadie pendiente: todos los docentes de este segmento ya recibieron este aviso." }); return; }
@@ -94,6 +103,8 @@ export default function NotificationsPage() {
         template,
         subject: subject.trim(),
         body: body.trim(),
+        subjectEn: subjectEn.trim(),
+        bodyEn: bodyEn.trim(),
       };
 
       if (mode === "segment") {
@@ -162,11 +173,17 @@ export default function NotificationsPage() {
         </p>
         <div className="flex flex-wrap gap-2">
           {([["improvable", "Con margen de mejora (perfil por debajo del 100%)"], ["all_faculty", "Todos los docentes"], ["no_city", "Sin ciudad en el perfil"], ["legal", "Cambio de Términos y Privacidad (todos)"], ["fields", "Completar modalidad, área e idiomas (verificados)"]] as const).map(([v, l]) => (
-            <button key={v} type="button" onClick={() => { setInSegment(v); setInSubject(IN_PRESETS[v].subject); setInBody(IN_PRESETS[v].body); setInLink(IN_PRESETS[v].link); }} className={`px-4 py-2 rounded-xl text-xs font-black transition-colors ${inSegment === v ? "bg-navy text-white" : "bg-white text-gray-500 border border-gray-200 hover:bg-gray-50"}`}>{l}</button>
+            <button key={v} type="button" onClick={() => { setInSegment(v); setInSubject(IN_PRESETS[v].subject); setInBody(IN_PRESETS[v].body); setInSubjectEn(EN_PRESETS[IN_PRESETS[v].type]?.subject ?? ""); setInBodyEn(EN_PRESETS[IN_PRESETS[v].type]?.body ?? ""); setInLink(IN_PRESETS[v].link); }} className={`px-4 py-2 rounded-xl text-xs font-black transition-colors ${inSegment === v ? "bg-navy text-white" : "bg-white text-gray-500 border border-gray-200 hover:bg-gray-50"}`}>{l}</button>
           ))}
         </div>
         <input value={inSubject} onChange={(e) => setInSubject(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 text-sm font-medium outline-none focus:ring-2 focus:ring-talentia-blue" placeholder="Título" />
         <textarea value={inBody} onChange={(e) => setInBody(e.target.value)} rows={3} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 text-sm font-medium outline-none focus:ring-2 focus:ring-talentia-blue resize-none" placeholder="Texto" />
+          <div className="rounded-xl border border-dashed border-gray-200 p-3 space-y-2">
+            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Versión en inglés (opcional)</label>
+            <p className="text-[10px] text-gray-400">La reciben los docentes con la cuenta en inglés. Si falta el asunto o el mensaje, reciben el texto en español.</p>
+            <input value={inSubjectEn} onChange={(e) => setInSubjectEn(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 text-sm font-medium outline-none focus:ring-2 focus:ring-talentia-blue" placeholder="Subject (English)" />
+            <textarea value={inBodyEn} onChange={(e) => setInBodyEn(e.target.value)} rows={3} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 text-sm font-medium outline-none focus:ring-2 focus:ring-talentia-blue resize-none" placeholder="Message (English)" />
+          </div>
         <input value={inLink} onChange={(e) => setInLink(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 text-sm font-mono outline-none focus:ring-2 focus:ring-talentia-blue" placeholder="Enlace interno, p. ej. /app/faculty/profile?ia=1" />
         {inResult && (
           <p className={`text-xs font-bold ${inResult.ok ? "text-green-700" : "text-red-600"}`}>{inResult.message}</p>
@@ -273,6 +290,13 @@ export default function NotificationsPage() {
               className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 text-sm text-navy resize-none"
               placeholder="Cuerpo del mensaje..."
             />
+          </div>
+
+          <div className="rounded-xl border border-dashed border-gray-200 p-3 space-y-2">
+            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Versión en inglés (opcional)</label>
+            <p className="text-[10px] text-gray-400">La reciben los docentes con la cuenta en inglés. Si falta el asunto o el mensaje, reciben el texto en español.</p>
+            <input value={subjectEn} onChange={(e) => setSubjectEn(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-navy" placeholder="Subject (English)" />
+            <textarea value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} rows={4} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm text-navy resize-none" placeholder="Message (English)" />
           </div>
 
           {/* Send button */}
