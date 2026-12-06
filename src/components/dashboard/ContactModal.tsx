@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { contactFaculty } from "@/app/auth/actions";
 import { trackEvent } from "@/lib/analytics";
 import { Loader2, Mail, Calendar, BookOpen, MapPin } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ interface ContactModalProps {
 }
 
 export function ContactModal({ isOpen, onClose, facultyId, facultyName, institutionId, onSuccess }: ContactModalProps) {
+  const { t, locale } = useI18n();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export function ContactModal({ isOpen, onClose, facultyId, facultyName, institut
     setError(null);
 
     if (!institutionId || institutionId === '') {
-      setError('Error: No se pudo identificar tu institución. Recarga la página.');
+      setError(t("Error: No se pudo identificar tu institución. Recarga la página."));
       return;
     }
 
@@ -72,15 +74,15 @@ export function ContactModal({ isOpen, onClose, facultyId, facultyName, institut
             <div className="w-20 h-20 rounded-full flex items-center justify-center text-green-500 mb-2">
               <Mail size={40} />
             </div>
-            <h2 className="text-2xl font-extrabold text-fm-navy">¡Solicitud enviada!</h2>
-            <p className="text-gray-500 font-medium">Hemos notificado a {facultyName}. Recibirás un correo cuando responda.</p>
+            <h2 className="text-2xl font-extrabold text-fm-navy">{t("¡Solicitud enviada!")}</h2>
+            <p className="text-gray-500 font-medium">{t("Hemos notificado a")} {facultyName}. {t("Recibirás un correo cuando responda.")}</p>
           </div>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-2xl font-extrabold text-fm-navy">Contactar con {facultyName}</DialogTitle>
+              <DialogTitle className="text-2xl font-extrabold text-fm-navy">{t("Contactar con")} {facultyName}</DialogTitle>
               <DialogDescription className="text-gray-500 font-medium">
-                Expresa tu interés en una colaboración académica.
+                {t("Expresa tu interés en una colaboración académica.")}
               </DialogDescription>
             </DialogHeader>
 
@@ -89,32 +91,32 @@ export function ContactModal({ isOpen, onClose, facultyId, facultyName, institut
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-gray-400 ml-1 flex items-center gap-2">
-                      <BookOpen size={14} /> Tipo de colaboración
+                      <BookOpen size={14} /> {t("Tipo de colaboración")}
                     </label>
                     <select
                       name="reason"
                       required
                       className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all font-medium text-sm appearance-none"
                     >
-                      <option value="">Seleccionar...</option>
-                      <option value="profesor_adjunto">Profesor Adjunto / Invitado</option>
-                      <option value="conferenciante">Conferenciante</option>
-                      <option value="tutor_tfm">Tutor de TFM / Tesis</option>
-                      <option value="diseno_curricular">Diseño Curricular</option>
-                      <option value="otro">Otro</option>
+                      <option value="">{t("Seleccionar...")}</option>
+                      <option value="profesor_adjunto">{t("Profesor Adjunto / Invitado")}</option>
+                      <option value="conferenciante">{t("Conferenciante")}</option>
+                      <option value="tutor_tfm">{t("Tutor de TFM / Tesis")}</option>
+                      <option value="diseno_curricular">{t("Diseño Curricular")}</option>
+                      <option value="otro">{t("Otro")}</option>
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-400 ml-1">Tipo de contrato</label>
+                    <label className="text-xs font-bold text-gray-400 ml-1">{t("Tipo de contrato")}</label>
                     <select
                       name="contract_type"
                       className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all font-medium text-sm appearance-none"
                     >
-                      <option value="">A definir</option>
-                      <option value="docencia_plena">Docencia plena</option>
-                      <option value="docencia_semiplena">Docencia semiplena</option>
-                      <option value="por_creditos">Por créditos</option>
-                      <option value="asignatura_invitada">Asignatura invitada</option>
+                      <option value="">{t("A definir")}</option>
+                      <option value="docencia_plena">{t("Docencia plena")}</option>
+                      <option value="docencia_semiplena">{t("Docencia semiplena")}</option>
+                      <option value="por_creditos">{t("Por créditos")}</option>
+                      <option value="asignatura_invitada">{t("Asignatura invitada")}</option>
                     </select>
                   </div>
                 </div>
@@ -122,40 +124,40 @@ export function ContactModal({ isOpen, onClose, facultyId, facultyName, institut
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-gray-400 ml-1 flex items-center gap-2">
-                      <MapPin size={14} /> Modalidad
+                      <MapPin size={14} /> {t("Modalidad")}
                     </label>
                     <select
                       name="modality"
                       required
                       className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all font-medium text-sm appearance-none"
                     >
-                      <option value="online">Online</option>
-                      <option value="presencial">Presencial</option>
-                      <option value="hibrida">Híbrida</option>
+                      <option value="online">{t("Online")}</option>
+                      <option value="presencial">{t("Presencial")}</option>
+                      <option value="hibrida">{t("Híbrida")}</option>
                     </select>
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-gray-400 ml-1 flex items-center gap-2">
-                      <Calendar size={14} /> Fechas estimadas
+                      <Calendar size={14} /> {t("Fechas estimadas")}
                     </label>
                     <input
                       name="dates"
                       type="text"
                       required
                       className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all font-medium text-sm"
-                      placeholder="Ej: Q3 2026 o Oct-Dic"
+                      placeholder={t("Ej: Q3 2026 o Oct-Dic")}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-400 ml-1">Mensaje de propuesta</label>
+                  <label className="text-xs font-bold text-gray-400 ml-1">{t("Mensaje de propuesta")}</label>
                   <textarea
                     name="message"
                     required
                     rows={4}
                     className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all font-medium text-sm resize-none"
-                    placeholder="Describe brevemente el programa y por qué crees que este docente encaja..."
+                    placeholder={t("Describe brevemente el programa y por qué crees que este docente encaja...")}
                   ></textarea>
                 </div>
               </div>
@@ -173,14 +175,14 @@ export function ContactModal({ isOpen, onClose, facultyId, facultyName, institut
                   onClick={onClose}
                   className="font-bold rounded-xl"
                 >
-                  Cancelar
+                  {t("Cancelar")}
                 </Button>
                 <Button
                   type="submit"
                   disabled={loading}
                   className="flex-1 bg-fm-blue hover:bg-blue-700 text-white font-bold py-6 rounded-xl shadow-sm"
                 >
-                  {loading ? <Loader2 className="animate-spin" size={20} /> : "Enviar propuesta"}
+                  {loading ? <Loader2 className="animate-spin" size={20} /> : t("Enviar propuesta")}
                 </Button>
               </DialogFooter>
             </form>

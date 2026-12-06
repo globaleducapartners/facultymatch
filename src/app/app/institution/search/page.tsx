@@ -4,6 +4,7 @@ import { InstitutionWelcomeBanner } from "@/components/dashboard/InstitutionWelc
 import { redirect } from "next/navigation";
 import { matchesBlockedDomain } from "@/lib/domain";
 import { parseFacultySearchParams, searchFacultyProfiles } from "@/lib/faculty-search";
+import { userLocale } from "@/lib/i18n";
 
 export default async function InstitutionSearchRoute({
   searchParams,
@@ -151,6 +152,7 @@ export default async function InstitutionSearchRoute({
     includeContact: isPro,
     defaultCountry: institution.country,
     logPrefix: "[institution/search]",
+    locale: userLocale(user),
   });
 
   const contactMonthlyLimit = isPro ? null : 5;

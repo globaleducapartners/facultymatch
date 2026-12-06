@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase-server";
 import { escapeOrValue } from "@/lib/postgrest-filter";
 import { calcFacultyCompleteness, completenessInputFromRows } from "@/lib/faculty-completeness";
 import { resolvePlaceByCode, countryCodeFromName } from "@/lib/geo";
+import { t, type Locale, type Phrase } from "@/lib/i18n";
 
 // Lógica de búsqueda/filtrado compartida entre las dos entradas al mismo
 // directorio de docentes: la búsqueda de instituciones
@@ -73,6 +74,8 @@ export interface FacultySearchOptions {
   lite?: boolean;
   /** Prefijo para los console.error, para saber desde qué pantalla vino el fallo. */
   logPrefix?: string;
+  /** Idioma de quien busca: solo afecta a los textos que genera este motor (distancias, «no cumple…»). */
+  locale?: Locale;
 }
 
 // Claves que nunca deben salir del servidor hacia el navegador (referidos,
@@ -129,16 +132,16 @@ function withoutFilter(f: FacultySearchFilters, k: RelaxKey): FacultySearchFilte
   return c;
 }
 
-const RELAX_LABEL: Record<RelaxKey, string> = {
+const RELAX_LABEL: Record<RelaxKey, Phrase> = {
   query: "el texto", area: "el área", country: "el país", language: "el idioma",
   modality: "la modalidad", phd: "el doctorado", aneca: "la ANECA", availability: "la disponibilidad",
 };
-const RELAX_NO_DATA: Record<RelaxKey, string> = {
+const RELAX_NO_DATA: Record<RelaxKey, Phrase | ""> = {
   query: "", area: "Sin área indicada", country: "Sin país indicado", language: "Sin idiomas indicados",
   modality: "Sin modalidad indicada", phd: "", aneca: "Sin acreditación ANECA indicada", availability: "Sin disponibilidad indicada",
 };
 
-function missingInfo(e: any, k: RelaxKey): { _missing_label: string; _missing_nodata: boolean } {
+function missingInfo(e: any, k: RelaxKey, locale: Locale): { _missing_label: string; _missing_nodata: boolean } {
   const hasData: Record<RelaxKey, boolean> = {
     query: true,
     area: Array.isArray(e.expertise) && e.expertise.length > 0,
@@ -150,7 +153,7 @@ function missingInfo(e: any, k: RelaxKey): { _missing_label: string; _missing_no
     availability: !!e.availability,
   };
   const noData = !hasData[k];
-  return { _missing_nodata: noData, _missing_label: noData ? RELAX_NO_DATA[k] : `No cumple ${RELAX_LABEL[k]}` };
+  return { _missing_nodata: noData, _missing_label: noData ? (RELAX_NO_DATA[k] ? t(locale, RELAX_NO_DATA[k] as Phrase) : "") : `${t(locale, "No cumple")} ${t(locale, RELAX_LABEL[k])}` };
 }
 
 // ── Ubicar la ciudad de «Cerca de» ─────────────────────────────────────────
@@ -207,6 +210,7 @@ export async function searchFacultyProfiles(
   const { query, area, subarea, country, language, modality, phd, aneca, availability } = filters;
   const blockedFacultyIds = opts.blockedFacultyIds ?? new Set<string>();
   const logPrefix = opts.logPrefix ?? "[faculty-search]";
+  const locale: Locale = opts.locale ?? "es";
 
   // ── Area / subarea: exact match against the REAL taxonomy ────────────────
   // El desplegable de Área ofrece las mismas 10 áreas (y sus subáreas) que
@@ -526,7 +530,7 @@ export async function searchFacultyProfiles(
       const roundedKm = exactKm === undefined ? null : Math.round(exactKm / 5) * 5;
       const distanceLabel = roundedKm === null || !geoInfo?.originName
         ? null
-        : roundedKm === 0 ? `En ${geoInfo.originName}` : `A ~${roundedKm} km de ${geoInfo.originName}`;
+        : roundedKm === 0 ? `${t(locale, "En")} ${geoInfo.originName}` : `${t(locale, "A ~")}${roundedKm} km ${t(locale, "de|distancia")} ${geoInfo.originName}`;
       // 0 = dentro del radio, 1 = más lejos, 2 = sin ciudad ubicada
       const geoGroup = !geoDist ? 0 : exactKm === undefined ? 2 : geoWithin!.has(ed.id) ? 0 : 1;
 
@@ -536,7 +540,7 @@ export async function searchFacultyProfiles(
         _distance_label: distanceLabel,
         _geo_group: geoGroup,
         _relevance: fullTextRank?.get(ed.id) ?? 0,
-        full_name: userObj?.full_name || ed.full_name || "Docente",
+        full_name: userObj?.full_name || ed.full_name || t(locale, "Docente"),
         avatar_url: userObj?.avatar_url || null,
         country: ed.country || ed.location || null,
         city: ed.city || null,
@@ -583,7 +587,7 @@ export async function searchFacultyProfiles(
         for (const e of r.transformedEducators) {
           if (seen.has(e.id)) continue;
           seen.add(e.id);
-          relatedEducators.push({ ...e, ...missingInfo(e, k) });
+          relatedEducators.push({ ...e, ...missingInfo(e, k, locale) });
         }
       }
       // Primero a quien probablemente sí encaja pero no ha rellenado el dato.

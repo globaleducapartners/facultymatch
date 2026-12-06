@@ -2,6 +2,7 @@ import { createClient, createAdminClient, getCurrentUser } from "@/lib/supabase-
 import { InstitutionSearchPage } from "@/components/dashboard/InstitutionSearchPage";
 import { redirect } from "next/navigation";
 import { parseFacultySearchParams, searchFacultyProfiles } from "@/lib/faculty-search";
+import { userLocale } from "@/lib/i18n";
 
 export default async function FacultyDirectoryPage({
   searchParams,
@@ -32,6 +33,7 @@ export default async function FacultyDirectoryPage({
   // "pendiente de verificación" que ya se ven desde el lado institución.
   const { transformedEducators, transformedPending, geo, relatedEducators } = await searchFacultyProfiles(admin, filters, {
     logPrefix: "[faculty/directory]",
+    locale: userLocale(user),
     // Un perfil en "Solo instituciones" no debe verlo otro docente.
     publicOnly: true,
     lockedPrivateCards: true,

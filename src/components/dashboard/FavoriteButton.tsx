@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Star } from "lucide-react";
 import { toggleFavorite } from "@/app/auth/actions";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface FavoriteButtonProps {
   facultyId: string;
@@ -13,6 +14,7 @@ interface FavoriteButtonProps {
 }
 
 export function FavoriteButton({ facultyId, institutionId, initialIsFavorite }: FavoriteButtonProps) {
+  const { t } = useI18n();
   const [isFavorite, setIsFavorite] = useState(initialIsFavorite);
   const [loading, setLoading] = useState(false);
 
@@ -28,13 +30,13 @@ export function FavoriteButton({ facultyId, institutionId, initialIsFavorite }: 
     if (result.success) {
       if (result.action === 'added') {
         setIsFavorite(true);
-        toast.success("Añadido a favoritos");
+        toast.success(t("Añadido a favoritos"));
       } else {
         setIsFavorite(false);
-        toast.success("Eliminado de favoritos");
+        toast.success(t("Eliminado de favoritos"));
       }
     } else {
-      toast.error("Error al actualizar favoritos");
+      toast.error(t("Error al actualizar favoritos"));
     }
   };
 
@@ -46,7 +48,7 @@ export function FavoriteButton({ facultyId, institutionId, initialIsFavorite }: 
       className={`flex-1 h-12 rounded-xl transition-all border-white/20 font-bold ${isFavorite ? "bg-orange-50/20 text-fm-blue" : "bg-white/10 text-white hover:bg-white/20"}`}
     >
       <Star size={18} className={`mr-2 ${isFavorite ? "fill-current" : ""}`} />
-      {isFavorite ? "Guardado" : "Guardar"}
+      {isFavorite ? t("Guardado") : t("Guardar")}
     </Button>
   );
 }

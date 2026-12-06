@@ -37,6 +37,9 @@ import { toggleFavorite, switchActiveMode } from "@/app/auth/actions";
 import { toast } from "sonner";
 import { ProfileViewTracker } from "@/components/profile/ProfileViewTracker";
 import { getDocumentUrl } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { unescoLabel } from "@/lib/unesco-en";
+import type { Phrase, Locale } from "@/lib/i18n";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -74,7 +77,7 @@ interface InstitutionSearchPageProps {
 
 const FILTER_KEYS = ["query", "area", "subarea", "language", "country", "aneca", "phd", "modality", "availability", "city"] as const;
 
-const FILTER_LABELS: Record<string, string> = {
+const FILTER_LABELS: Record<string, Phrase> = {
   query: "Búsqueda",
   area: "Área",
   subarea: "Subárea",
@@ -89,7 +92,7 @@ const FILTER_LABELS: Record<string, string> = {
 
 // Mismos códigos y textos que AVAIL_LABELS en EducatorCard.tsx / docentes/[slug] —
 // es lo que un docente elige en su perfil como disponibilidad real.
-const AVAILABILITY_OPTIONS: { value: string; label: string }[] = [
+const AVAILABILITY_OPTIONS: { value: string; label: Phrase }[] = [
   { value: "open", label: "Disponible ahora" },
   { value: "next_semester", label: "Próximo semestre" },
   { value: "occasional", label: "Asignaturas puntuales" },
@@ -99,13 +102,22 @@ const AVAILABILITY_OPTIONS: { value: string; label: string }[] = [
   { value: "invite_only", label: "Por invitación" },
 ];
 
-function getChipLabel(key: string, value: string): string {
-  if (key === "phd") return "Solo PhD";
+function getChipLabel(
+  key: string,
+  value: string,
+  t: (es: Phrase) => string,
+  tv: (v: string) => string,
+  locale: Locale,
+): string {
+  if (key === "phd") return t("Solo PhD");
   if (key === "availability") {
     const opt = AVAILABILITY_OPTIONS.find((o) => o.value === value);
-    return `Disponibilidad: ${opt?.label ?? value}`;
+    return `${t("Disponibilidad")}: ${opt ? t(opt.label) : value}`;
   }
-  return `${FILTER_LABELS[key] ?? key}: ${value}`;
+  const shown = key === "area" || key === "subarea" ? unescoLabel(locale, value)
+    : key === "language" || key === "country" || key === "modality" ? tv(value)
+    : value;
+  return `${FILTER_LABELS[key] ? t(FILTER_LABELS[key]) : key}: ${shown}`;
 }
 
 function buildUrlWithout(params: Record<string, any>, removeKey: string, removeValue: string, base: string): string {
@@ -144,6 +156,9 @@ export function InstitutionSearchPage({
   homeCity,
   relatedEducators = [],
 }: InstitutionSearchPageProps) {
+  const { t, tv, locale } = useI18n();
+  // Frases con cifras o nombres dentro: se escriben enteras en cada idioma.
+  const L = (es: string, en: string) => (locale === "en" ? en : es);
   const basePath = searchPath ?? (isReadOnly ? "/app/faculty/directory" : "/app/institution/search");
   // Área elegida — controla qué subáreas se ofrecen debajo (cascada). Arranca
   // con lo que ya venga en la URL para que un enlace con ?area=X&subarea=Y
@@ -242,13 +257,13 @@ export function InstitutionSearchPage({
     if (result.success) {
       if (result.action === "added") {
         setFavorites((prev) => [...prev, facultyId]);
-        toast.success("Añadido a favoritos");
+        toast.success(t("Añadido a favoritos"));
       } else {
         setFavorites((prev) => prev.filter((id) => id !== facultyId));
-        toast.success("Eliminado de favoritos");
+        toast.success(t("Eliminado de favoritos"));
       }
     } else {
-      toast.error("Error al actualizar favoritos");
+      toast.error(t("Error al actualizar favoritos"));
     }
   };
 
@@ -261,13 +276,13 @@ export function InstitutionSearchPage({
     if (key === "city") {
       const c = Array.isArray(val) ? val[0] : (val as string);
       const km = Array.isArray(searchParams.km) ? searchParams.km[0] : searchParams.km;
-      activeChips.push({ key, value: c, label: `Cerca de ${c} · ${km || 50} km` });
+      activeChips.push({ key, value: c, label: `${t("Cerca de")} ${c} · ${km || 50} km` });
       return;
     }
     if (Array.isArray(val)) {
-      val.forEach((v) => activeChips.push({ key, value: v, label: getChipLabel(key, v) }));
+      val.forEach((v) => activeChips.push({ key, value: v, label: getChipLabel(key, v, t, tv, locale) }));
     } else {
-      activeChips.push({ key, value: val as string, label: getChipLabel(key, val as string) });
+      activeChips.push({ key, value: val as string, label: getChipLabel(key, val as string, t, tv, locale) });
     }
   });
 
@@ -282,12 +297,12 @@ export function InstitutionSearchPage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-fm-navy">
-            {isReadOnly ? "Directorio de docentes" : "Buscar docentes"}
+            {isReadOnly ? t("Directorio de docentes") : t("Buscar docentes")}
           </h1>
           <p className="text-gray-500 font-medium">
             {isReadOnly
-              ? "Explora los perfiles del profesorado disponible en la plataforma."
-              : "Encuentra el profesorado adecuado para tus programas."}
+              ? t("Explora los perfiles del profesorado disponible en la plataforma.")
+              : t("Encuentra el profesorado adecuado para tus programas.")}
           </p>
         </div>
         {!isReadOnly && (
@@ -296,16 +311,16 @@ export function InstitutionSearchPage({
               variant="outline"
               className={`font-bold px-4 py-1.5 rounded-md ${isPro ? "bg-blue-50 text-fm-blue border-blue-100" : "bg-gray-50 text-gray-500 border-gray-200"}`}
             >
-              {isPro ? "Plan Professional" : "Plan Essential"}
+              {isPro ? t("Plan Professional") : t("Plan Essential")}
             </Badge>
             <Button variant="outline" asChild className="rounded-full border-gray-200 font-bold">
               <Link href="/app/institution/favorites" className="flex items-center gap-2">
                 <Star size={16} className="text-fm-blue fill-energy-orange" />
-                Favoritos
+                {t("Favoritos")}
               </Link>
             </Button>
             <Button variant="outline" asChild className="rounded-full border-gray-200 font-bold hidden sm:flex">
-              <Link href="/app/institution/contacts">Contactos</Link>
+              <Link href="/app/institution/contacts">{t("Contactos")}</Link>
             </Button>
           </div>
         )}
@@ -319,11 +334,11 @@ export function InstitutionSearchPage({
               <Search size={16} className="text-blue-600" />
             </div>
             <div>
-              <p className="font-bold text-blue-900 text-sm">Modo exploración · solo lectura</p>
+              <p className="font-bold text-blue-900 text-sm">{t("Modo exploración · solo lectura")}</p>
               <p className="text-blue-700 text-sm font-medium mt-0.5">
                 {isAlreadyInstitution
-                  ? "Tienes un perfil de institución. Cambia al modo institución para contactar docentes."
-                  : "Puedes ver los perfiles públicos, pero necesitas una cuenta de institución para contactar docentes."}
+                  ? t("Tienes un perfil de institución. Cambia al modo institución para contactar docentes.")
+                  : t("Puedes ver los perfiles públicos, pero necesitas una cuenta de institución para contactar docentes.")}
               </p>
             </div>
           </div>
@@ -334,7 +349,7 @@ export function InstitutionSearchPage({
                 type="submit"
                 className="inline-flex items-center gap-2 bg-[#1d4ed8] hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-colors whitespace-nowrap flex-shrink-0"
               >
-                <Zap size={14} /> Cambiar a modo institución
+                <Zap size={14} /> {t("Cambiar a modo institución")}
               </button>
             </form>
           ) : (
@@ -342,7 +357,7 @@ export function InstitutionSearchPage({
               href="/app/become-institution"
               className="inline-flex items-center gap-2 bg-[#1d4ed8] hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-colors whitespace-nowrap flex-shrink-0"
             >
-              <Zap size={14} /> Registrar institución
+              <Zap size={14} /> {t("Registrar institución")}
             </Link>
           )}
         </div>
@@ -356,9 +371,9 @@ export function InstitutionSearchPage({
               <Lock size={16} className="text-amber-600" />
             </div>
             <div>
-              <p className="font-bold text-amber-900 text-sm">Has alcanzado el límite de {searchMonthlyLimit} búsquedas mensuales</p>
+              <p className="font-bold text-amber-900 text-sm">{L(`Has alcanzado el límite de ${searchMonthlyLimit} búsquedas mensuales`, `You have reached the limit of ${searchMonthlyLimit} searches per month`)}</p>
               <p className="text-amber-700 text-sm font-medium mt-0.5">
-                Activa el Plan Professional para búsquedas ilimitadas.
+                {t("Activa el Plan Professional para búsquedas ilimitadas.")}
               </p>
             </div>
           </div>
@@ -366,7 +381,7 @@ export function InstitutionSearchPage({
             href="/app/institution/billing"
             className="inline-flex items-center gap-2 bg-[#1d4ed8] hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-colors whitespace-nowrap flex-shrink-0"
           >
-            <Zap size={14} /> Activar Plan Professional
+            <Zap size={14} /> {t("Activar Plan Professional")}
           </Link>
         </div>
       )}
@@ -383,7 +398,7 @@ export function InstitutionSearchPage({
                 name="query"
                 defaultValue={searchParams.query || ""}
                 className="w-full pl-9 pr-4 py-2.5 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium"
-                placeholder="Nombre, especialidad, bio..."
+                placeholder={t("Nombre, especialidad, bio...")}
               />
             </div>
 
@@ -394,9 +409,9 @@ export function InstitutionSearchPage({
               onChange={(e) => setSelectedArea(e.target.value)}
               className="px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium appearance-none sm:w-52"
             >
-              <option value="">Todas las áreas</option>
+              <option value="">{t("Todas las áreas")}</option>
               {UNESCO_FIELDS.map((f) => (
-                <option key={f.code} value={f.label}>{f.label}</option>
+                <option key={f.code} value={f.label}>{unescoLabel(locale, f.label)}</option>
               ))}
             </select>
 
@@ -410,10 +425,10 @@ export function InstitutionSearchPage({
               }
               className="px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium appearance-none sm:w-44"
             >
-              <option value="">Modalidad</option>
-              <option value="Online">Online</option>
-              <option value="Presencial">Presencial</option>
-              <option value="Híbrida">Híbrida</option>
+              <option value="">{t("Modalidad")}</option>
+              <option value="Online">{t("Online")}</option>
+              <option value="Presencial">{t("Presencial")}</option>
+              <option value="Híbrida">{t("Híbrida")}</option>
             </select>
 
             {/* Availability — cuándo puede empezar, no cómo imparte (eso es Modalidad) */}
@@ -426,9 +441,9 @@ export function InstitutionSearchPage({
               }
               className="px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium appearance-none sm:w-48"
             >
-              <option value="">Disponibilidad</option>
+              <option value="">{t("Disponibilidad")}</option>
               {AVAILABILITY_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
+                <option key={o.value} value={o.value}>{t(o.label)}</option>
               ))}
             </select>
 
@@ -445,7 +460,7 @@ export function InstitutionSearchPage({
  }`}
             >
               <Filter size={14} />
-              Más filtros
+              {t("Más filtros")}
               {hasActiveMoreFilters && <span className="w-1.5 h-1.5 rounded-full bg-fm-blue flex-shrink-0" />}
               <ChevronDown
                 size={14}
@@ -458,7 +473,7 @@ export function InstitutionSearchPage({
               type="submit"
               className="bg-fm-blue hover:bg-blue-700 text-white font-bold h-10 px-6 rounded-xl shadow-sm whitespace-nowrap"
             >
-              Buscar
+              {t("Buscar")}
             </Button>
           </div>
 
@@ -471,18 +486,18 @@ export function InstitutionSearchPage({
                 value={cityInput}
                 onChange={(e) => setCityInput(e.target.value)}
                 className="w-full pl-9 pr-4 py-2.5 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium"
-                placeholder="Cerca de… (ciudad)"
-                aria-label="Cerca de (ciudad)"
+                placeholder={t("Cerca de… (ciudad)")}
+                aria-label={t("Cerca de (ciudad)")}
               />
             </div>
             <select
               name="km"
               defaultValue={(Array.isArray(searchParams.km) ? searchParams.km[0] : searchParams.km) || "50"}
-              aria-label="Distancia máxima"
+              aria-label={t("Distancia máxima")}
               className="px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium appearance-none sm:w-44"
             >
               {[25, 50, 100, 250].map((k) => (
-                <option key={k} value={k}>Radio de {k} km</option>
+                <option key={k} value={k}>{L(`Radio de ${k} km`, `${k} km radius`)}</option>
               ))}
             </select>
             <label className="flex items-center gap-2 text-xs font-bold text-gray-500 cursor-pointer select-none">
@@ -493,7 +508,7 @@ export function InstitutionSearchPage({
                 defaultChecked={(Array.isArray(searchParams.strict) ? searchParams.strict[0] : searchParams.strict) === "1"}
                 className="rounded border-gray-300"
               />
-              Solo dentro del radio
+              {t("Solo dentro del radio")}
             </label>
             {homeCity && cityInput.trim().toLowerCase() !== homeCity.trim().toLowerCase() && (
               <button
@@ -501,7 +516,7 @@ export function InstitutionSearchPage({
                 onClick={() => setCityInput(homeCity)}
                 className="text-xs font-bold text-fm-blue hover:underline text-left"
               >
-                Usar mi sede ({homeCity})
+                {t("Usar mi sede")} ({homeCity})
               </button>
             )}
           </div>
@@ -511,7 +526,7 @@ export function InstitutionSearchPage({
             <div className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 duration-200">
               <div>
                 <label className="text-[10px] font-bold text-fm-faint block mb-1.5">
-                  Subárea
+                  {t("Subárea")}
                 </label>
                 <select
                   name="subarea"
@@ -519,45 +534,45 @@ export function InstitutionSearchPage({
                   disabled={!selectedArea}
                   className="w-full px-3 py-2 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium appearance-none disabled:text-gray-300 disabled:cursor-not-allowed"
                 >
-                  <option value="">{selectedArea ? "Todas las subáreas" : "Elige un área primero"}</option>
+                  <option value="">{selectedArea ? t("Todas las subáreas") : t("Elige un área primero")}</option>
                   {selectedAreaSubareas.map((s) => (
-                    <option key={s} value={s}>{s}</option>
+                    <option key={s} value={s}>{unescoLabel(locale, s)}</option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="text-[10px] font-bold text-fm-faint block mb-1.5">
-                  Idioma
+                  {t("Idioma")}
                 </label>
                 <select
                   name="language"
                   defaultValue={searchParams.language || ""}
                   className="w-full px-3 py-2 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium appearance-none"
                 >
-                  <option value="">Cualquier idioma</option>
-                  <option value="Español">Español</option>
-                  <option value="Inglés">Inglés</option>
-                  <option value="Francés">Francés</option>
-                  <option value="Alemán">Alemán</option>
-                  <option value="Portugués">Portugués</option>
+                  <option value="">{t("Cualquier idioma")}</option>
+                  <option value="Español">{tv("Español")}</option>
+                  <option value="Inglés">{tv("Inglés")}</option>
+                  <option value="Francés">{tv("Francés")}</option>
+                  <option value="Alemán">{tv("Alemán")}</option>
+                  <option value="Portugués">{tv("Portugués")}</option>
                 </select>
               </div>
               <div>
                 <label className="text-[10px] font-bold text-fm-faint block mb-1.5">
-                  País
+                  {t("País")}
                 </label>
                 <select
                   name="country"
                   defaultValue={searchParams.country || ""}
                   className="w-full px-3 py-2 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium appearance-none"
                 >
-                  <option value="">Cualquier país</option>
-                  <option value="España">España</option>
-                  <option value="México">México</option>
-                  <option value="Colombia">Colombia</option>
-                  <option value="Argentina">Argentina</option>
-                  <option value="Chile">Chile</option>
-                  <option value="USA">EE.UU.</option>
+                  <option value="">{t("Cualquier país")}</option>
+                  <option value="España">{tv("España")}</option>
+                  <option value="México">{tv("México")}</option>
+                  <option value="Colombia">{tv("Colombia")}</option>
+                  <option value="Argentina">{tv("Argentina")}</option>
+                  <option value="Chile">{tv("Chile")}</option>
+                  <option value="USA">{t("EE.UU.")}</option>
                 </select>
               </div>
               <div>
@@ -569,7 +584,7 @@ export function InstitutionSearchPage({
                   defaultValue={searchParams.aneca || ""}
                   className="w-full px-3 py-2 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium appearance-none"
                 >
-                  <option value="">Cualquier acreditación</option>
+                  <option value="">{t("Cualquier acreditación")}</option>
                   <option value="Ayudante Doctor">Ayudante Doctor</option>
                   <option value="Contratado Doctor">Contratado Doctor</option>
                   <option value="Titular de Universidad">Titular de Universidad</option>
@@ -586,7 +601,7 @@ export function InstitutionSearchPage({
                     className="rounded border-gray-300 text-fm-blue focus:ring-fm-blue w-4 h-4"
                   />
                   <span className="text-sm font-bold text-fm-muted group-hover:text-fm-navy transition-colors">
-                    Solo PhD / Doctores
+                    {t("Solo PhD / Doctores")}
                   </span>
                 </label>
               </div>
@@ -611,7 +626,7 @@ export function InstitutionSearchPage({
               href={basePath}
               className="inline-flex items-center gap-1.5 bg-gray-100 text-gray-500 text-xs font-bold px-3 py-1.5 rounded-md hover:bg-gray-200 transition-colors"
             >
-              Limpiar filtros
+              {t("Limpiar filtros")}
             </Link>
           </div>
         )}
@@ -620,13 +635,13 @@ export function InstitutionSearchPage({
       {/* ── Results count ── */}
       <p className="text-sm font-bold text-fm-faint">
         {initialEducators.length}{" "}
-        {initialEducators.length === 1 ? "docente encontrado" : "docentes encontrados"}
-        {geo?.status === "ok" && !geo.strict && ` · ${geo.nearCount ?? 0} a menos de ${geo.km} km de ${geo.originName}; después, el resto por cercanía`}
-        {geo?.status === "ok" && geo.strict && ` · solo a menos de ${geo.km} km de ${geo.originName}`}
+        {initialEducators.length === 1 ? t("docente encontrado") : t("docentes encontrados")}
+        {geo?.status === "ok" && !geo.strict && L(` · ${geo.nearCount ?? 0} a menos de ${geo.km} km de ${geo.originName}; después, el resto por cercanía`, ` · ${geo.nearCount ?? 0} within ${geo.km} km of ${geo.originName}; then the rest by distance`)}
+        {geo?.status === "ok" && geo.strict && L(` · solo a menos de ${geo.km} km de ${geo.originName}`, ` · only within ${geo.km} km of ${geo.originName}`)}
       </p>
       {geo?.status === "not_found" && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
-          No hemos reconocido la ciudad «{geo.city}», así que mostramos todos los resultados sin ordenarlos por cercanía. Revisa la ortografía o prueba con una ciudad grande cercana.
+          {L(`No hemos reconocido la ciudad «${geo.city}», así que mostramos todos los resultados sin ordenarlos por cercanía. Revisa la ortografía o prueba con una ciudad grande cercana.`, `We didn't recognize the city "${geo.city}", so we're showing all results without sorting them by distance. Check the spelling or try a nearby larger city.`)}
         </div>
       )}
 
@@ -659,14 +674,14 @@ export function InstitutionSearchPage({
             <Search size={48} />
           </div>
           <h3 className="text-xl font-bold text-fm-navy mb-2">
-            {relatedEducators.length > 0 ? "Ningún docente cumple todos los filtros" : "No se han encontrado docentes"}
+            {relatedEducators.length > 0 ? t("Ningún docente cumple todos los filtros") : t("No se han encontrado docentes")}
           </h3>
           <p className="text-gray-500 max-w-xs mx-auto font-medium">
             {geo?.status === "ok"
-              ? `No hay docentes a menos de ${geo.km} km de ${geo.originName}. Prueba a ampliar la distancia o a quitar algún filtro.`
+              ? L(`No hay docentes a menos de ${geo.km} km de ${geo.originName}. Prueba a ampliar la distancia o a quitar algún filtro.`, `There are no faculty members within ${geo.km} km of ${geo.originName}. Try widening the distance or removing a filter.`)
               : relatedEducators.length > 0
-                ? "Más abajo tienes a quienes cumplen casi todos, indicando qué les falta."
-                : "Prueba a ajustar los filtros de búsqueda."}
+                ? t("Más abajo tienes a quienes cumplen casi todos, indicando qué les falta.")
+                : t("Prueba a ajustar los filtros de búsqueda.")}
           </p>
         </div>
       )}
@@ -675,9 +690,9 @@ export function InstitutionSearchPage({
       {relatedEducators.length > 0 && (
         <div className="space-y-3 pt-2">
           <div>
-            <h3 className="text-base font-extrabold text-fm-navy">También podrían interesarte</h3>
+            <h3 className="text-base font-extrabold text-fm-navy">{t("También podrían interesarte")}</h3>
             <p className="text-sm font-medium text-fm-faint">
-              No cumplen todos los filtros, pero les falta un solo criterio o aún no han indicado ese dato. Cada tarjeta dice cuál.
+              {t("No cumplen todos los filtros, pero les falta un solo criterio o aún no han indicado ese dato. Cada tarjeta dice cuál.")}
             </p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -708,7 +723,7 @@ export function InstitutionSearchPage({
         <div className="space-y-3 pt-2">
           <p className="flex items-center gap-1.5 text-sm font-bold text-fm-faint">
             <Lock size={13} className="text-gray-300" />
-            {pendingEducators.filter((p) => p.estado_perfil === "privado").length} perfiles verificados con la privacidad activada: solo las cuentas de institución pueden acceder a ellos
+            {L(`${pendingEducators.filter((p) => p.estado_perfil === "privado").length} perfiles verificados con la privacidad activada: solo las cuentas de institución pueden acceder a ellos`, `${pendingEducators.filter((p) => p.estado_perfil === "privado").length} verified ${pendingEducators.filter((p) => p.estado_perfil === "privado").length === 1 ? "profile has" : "profiles have"} privacy turned on: only institution accounts can access ${pendingEducators.filter((p) => p.estado_perfil === "privado").length === 1 ? "it" : "them"}`)}
           </p>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {pendingEducators.filter((p) => p.estado_perfil === "privado").map((p) => (
@@ -722,7 +737,7 @@ export function InstitutionSearchPage({
         <div className="space-y-3 pt-2">
           <p className="text-sm font-bold text-fm-faint flex items-center gap-1.5">
             <Lock size={13} className="text-gray-300" />
-            +{pendingEducators.filter((p) => p.estado_perfil !== "privado").length} {pendingEducators.filter((p) => p.estado_perfil !== "privado").length === 1 ? "docente más" : "docentes más"} completando su verificación
+            {L(`+${pendingEducators.filter((p) => p.estado_perfil !== "privado").length} ${pendingEducators.filter((p) => p.estado_perfil !== "privado").length === 1 ? "docente más" : "docentes más"} completando su verificación`, `+${pendingEducators.filter((p) => p.estado_perfil !== "privado").length} more faculty ${pendingEducators.filter((p) => p.estado_perfil !== "privado").length === 1 ? "member" : "members"} completing their verification`)}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {pendingEducators.filter((p) => p.estado_perfil !== "privado").map((p) => (
@@ -763,7 +778,7 @@ export function InstitutionSearchPage({
                     <h3 className="text-lg font-bold text-fm-navy leading-tight">{selectedEducator.full_name}</h3>
                     {selectedEducator.verified && selectedEducator.verified !== "none" && (
                       <Badge className="bg-white text-fm-blue border-none text-[10px] font-bold flex items-center gap-1 flex-shrink-0">
-                        <CheckCircle2 size={10} /> Verificado
+                        <CheckCircle2 size={10} /> {t("Verificado")}
                       </Badge>
                     )}
                   </div>
@@ -781,22 +796,22 @@ export function InstitutionSearchPage({
                     <Lock size={36} className="text-fm-faint" />
                   </div>
                   <h3 className="text-lg font-extrabold text-fm-navy mb-2">
-                    Perfiles bloqueados
+                    {t("Perfiles bloqueados")}
                   </h3>
                   <p className="text-sm text-gray-500 leading-relaxed max-w-xs mx-auto mb-8">
-                    Si quieres acceder a los datos de los perfiles del directorio debes registrarte como recruiter o institución.
+                    {t("Si quieres acceder a los datos de los perfiles del directorio debes registrarte como recruiter o institución.")}
                   </p>
                   <Link
                     href="/signup/institution"
                     className="inline-flex items-center justify-center gap-2 bg-[#1B4FD8] hover:bg-[#0D2240] text-white font-bold h-12 px-8 rounded-xl transition-colors text-sm w-full max-w-xs"
                   >
                     <Building2 size={16} />
-                    Registrarme como institución
+                    {t("Registrarme como institución")}
                   </Link>
                   <p className="text-xs text-fm-faint mt-4">
-                    ¿Ya tienes cuenta?{" "}
+                    {t("¿Ya tienes cuenta?")}{" "}
                     <Link href="/login" className="text-fm-blue font-bold hover:underline">
-                      Inicia sesión
+                      {t("Inicia sesión")}
                     </Link>
                   </p>
                 </div>
@@ -814,7 +829,7 @@ export function InstitutionSearchPage({
                               type="submit"
                               className="w-full inline-flex items-center justify-center gap-2 bg-[#EEF4FF] hover:bg-blue-100 text-[#1B4FD8] font-bold h-11 rounded-xl transition-colors text-sm"
                             >
-                              <Zap size={15} /> Cambiar a modo institución
+                              <Zap size={15} /> {t("Cambiar a modo institución")}
                             </button>
                           </form>
                         ) : (
@@ -822,7 +837,7 @@ export function InstitutionSearchPage({
                             href="/app/become-institution"
                             className="flex-1 inline-flex items-center justify-center gap-2 bg-[#EEF4FF] hover:bg-blue-100 text-[#1B4FD8] font-bold h-11 rounded-xl transition-colors text-sm"
                           >
-                            <Lock size={15} /> Registrar institución para contactar
+                            <Lock size={15} /> {t("Registrar institución para contactar")}
                           </Link>
                         )
                       ) : canContact ? (
@@ -830,14 +845,14 @@ export function InstitutionSearchPage({
                           onClick={() => setIsContactModalOpen(true)}
                           className="flex-1 bg-fm-blue hover:bg-orange-600 text-white font-bold h-11 rounded-xl shadow-sm"
                         >
-                          <Mail size={16} className="mr-2" /> Enviar propuesta
+                          <Mail size={16} className="mr-2" /> {t("Enviar propuesta")}
                         </Button>
                       ) : (
                         <Link
                           href="/app/institution/billing"
                           className="flex-1 inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-fm-muted font-bold h-11 rounded-xl transition-colors text-sm"
                         >
-                          <Lock size={15} /> Actualiza a Pro para más contactos
+                          <Lock size={15} /> {t("Actualiza a Pro para más contactos")}
                         </Link>
                       )}
                       {!isReadOnly && (
@@ -860,12 +875,12 @@ export function InstitutionSearchPage({
                     </div>
                     {!isReadOnly && contactMonthlyLimit !== null && usedContacts < contactMonthlyLimit && (
                       <p className="text-xs text-fm-faint text-center">
-                        {usedContacts} de {contactMonthlyLimit} contactos usados este mes
+                        {usedContacts} {t("de")} {contactMonthlyLimit} {t("contactos usados este mes")}
                       </p>
                     )}
                     {!isReadOnly && contactMonthlyLimit !== null && usedContacts >= contactMonthlyLimit && (
                       <p className="text-xs text-amber-500 text-center font-medium">
-                        Límite mensual alcanzado · <Link href="/app/institution/billing" className="underline">Actualiza tu plan</Link>
+                        {t("Límite mensual alcanzado")} · <Link href="/app/institution/billing" className="underline">{t("Actualiza tu plan")}</Link>
                       </p>
                     )}
                   </div>
@@ -873,13 +888,13 @@ export function InstitutionSearchPage({
                   {/* Basic info */}
                   <div className="space-y-3">
                     <h4 className="text-[10px] font-bold text-fm-faint">
-                      Información básica
+                      {t("Información básica")}
                     </h4>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="flex items-center gap-2 text-sm font-bold text-fm-muted">
                         <MapPin size={15} className="text-fm-blue flex-shrink-0" />
                         <span className="truncate">
-                          {selectedEducator.country || selectedEducator.location || "España"}
+                          {tv(selectedEducator.country || selectedEducator.location || "España")}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-sm font-bold text-fm-muted">
@@ -888,7 +903,8 @@ export function InstitutionSearchPage({
                           {(Array.isArray(selectedEducator.languages) ? selectedEducator.languages : [])
                             .map((l: any) => (typeof l === "string" ? l : l.lang ?? l.language ?? ""))
                             .filter(Boolean)
-                            .join(", ") || "Español"}
+                            .map((n: string) => tv(n))
+                            .join(", ") || t("Español")}
                         </span>
                       </div>
                       {selectedEducator.aneca_accreditation && (
@@ -900,7 +916,7 @@ export function InstitutionSearchPage({
                       {selectedEducator.experience_years > 0 && (
                         <div className="flex items-center gap-2 text-sm font-bold text-fm-muted">
                           <Briefcase size={15} className="text-fm-blue flex-shrink-0" />
-                          {selectedEducator.experience_years}+ años exp.
+                          {selectedEducator.experience_years}{t("+ años exp.")}
                         </div>
                       )}
                       {selectedEducator.current_institution && (
@@ -915,7 +931,7 @@ export function InstitutionSearchPage({
                   {/* Bio */}
                   {selectedEducator.bio && (
                     <div className="space-y-2">
-                      <h4 className="text-[10px] font-bold text-fm-faint">Biografía</h4>
+                      <h4 className="text-[10px] font-bold text-fm-faint">{t("Biografía")}</h4>
                       <p className="text-sm text-fm-muted leading-relaxed whitespace-pre-line">
                         {selectedEducator.bio}
                       </p>
@@ -926,15 +942,15 @@ export function InstitutionSearchPage({
                   {(selectedEducator.expertise?.length > 0 || selectedEducator.faculty_areas?.length > 0) && (
                     <div className="space-y-2">
                       <h4 className="text-[10px] font-bold text-fm-faint">
-                        Especialidades
+                        {t("Especialidades")}
                       </h4>
                       <div className="flex flex-wrap gap-2">
                         {selectedEducator.expertise?.length > 0
                           ? selectedEducator.expertise.map((exp: any) => {
                               if (!exp) return null;
-                              const areaLabel = typeof exp.area === "string" ? exp.area : "";
+                              const areaLabel = typeof exp.area === "string" ? unescoLabel(locale, exp.area) : "";
                               const subareaLabel = typeof exp.subarea === "string"
-                                ? exp.subarea
+                                ? unescoLabel(locale, exp.subarea)
                                 : (exp.level ?? "");
                               const label = [areaLabel, subareaLabel].filter(Boolean).join(": ");
                               return label ? (
@@ -948,7 +964,7 @@ export function InstitutionSearchPage({
                             })
                           : selectedEducator.faculty_areas?.slice(0, 6).map((area: any) => {
                               const label =
-                                typeof area === "string" ? area : (area?.name ?? "");
+                                typeof area === "string" ? unescoLabel(locale, area) : (area?.name ?? "");
                               return label ? (
                                 <Badge
                                   key={label}
@@ -965,7 +981,7 @@ export function InstitutionSearchPage({
                   {/* Degrees (up to 3) */}
                   {Array.isArray(selectedEducator.degrees) && selectedEducator.degrees.length > 0 && (
                     <div className="space-y-2">
-                      <h4 className="text-[10px] font-bold text-fm-faint">Formación</h4>
+                      <h4 className="text-[10px] font-bold text-fm-faint">{t("Formación")}</h4>
                       <div className="space-y-2">
                         {selectedEducator.degrees.slice(0, 3).map((deg: any, i: number) => (
                           <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
@@ -974,7 +990,7 @@ export function InstitutionSearchPage({
                             </div>
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-bold text-fm-navy truncate">
-                                {deg.type || deg.title || deg.degree || "Titulación"}
+                                {tv(deg.type) || deg.title || deg.degree || t("Titulación|singular")}
                               </p>
                               {deg.field && (
                                 <p className="text-[11px] font-medium text-fm-blue truncate">{deg.field}</p>
@@ -987,7 +1003,7 @@ export function InstitutionSearchPage({
                         ))}
                         {selectedEducator.degrees.length > 3 && (
                           <p className="text-xs text-fm-faint font-medium text-center">
-                            +{selectedEducator.degrees.length - 3} más
+                            +{selectedEducator.degrees.length - 3} {t("más")}
                           </p>
                         )}
                       </div>
@@ -997,7 +1013,7 @@ export function InstitutionSearchPage({
                   {/* Website/LinkedIn */}
                   {(selectedEducator.website || selectedEducator.linkedin_url) && (
                     <div className="space-y-2">
-                      <h4 className="text-[10px] font-bold text-fm-faint">Enlaces</h4>
+                      <h4 className="text-[10px] font-bold text-fm-faint">{t("Enlaces")}</h4>
                       <div className="flex flex-wrap gap-2">
                         {selectedEducator.website && (
                           <a
@@ -1006,7 +1022,7 @@ export function InstitutionSearchPage({
                             className="inline-flex items-center gap-1.5 text-xs font-bold text-fm-blue bg-white px-3 py-1.5 rounded-xl hover:bg-blue-100 transition-colors"
                           >
                             <Globe size={12} />
-                            Web
+                            {t("Web")}
                             <ExternalLink size={10} />
                           </a>
                         )}
@@ -1027,11 +1043,11 @@ export function InstitutionSearchPage({
                   {/* ── Documents ── */}
                   {(loadingDocs || facultyDocs.length > 0) && (
                     <div className="space-y-2">
-                      <h4 className="text-[10px] font-bold text-fm-faint">Documentos</h4>
+                      <h4 className="text-[10px] font-bold text-fm-faint">{t("Documentos")}</h4>
                       {loadingDocs ? (
                         <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
                           <div className="w-5 h-5 rounded-full border-2 border-fm-blue border-t-transparent animate-spin" />
-                          <span className="text-xs text-fm-faint font-medium">Cargando...</span>
+                          <span className="text-xs text-fm-faint font-medium">{t("Cargando...")}</span>
                         </div>
                       ) : (
                         <div className="space-y-2">
@@ -1046,7 +1062,7 @@ export function InstitutionSearchPage({
                                 <FileText size={14} />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold text-fm-navy truncate">{doc.name || doc.file_name || "Documento"}</p>
+                                <p className="text-xs font-bold text-fm-navy truncate">{doc.name || doc.file_name || t("Documento")}</p>
                                 <p className="text-[10px] font-semibold text-slate-400">{doc.doc_type || "PDF"}</p>
                               </div>
                               <ExternalLink size={12} className="text-slate-300 group-hover:text-fm-blue" />
@@ -1060,7 +1076,7 @@ export function InstitutionSearchPage({
                   {/* ── Contact info (Pro only) ── */}
                   {isPro && (selectedEducator.contact_email || selectedEducator.contact_whatsapp || selectedEducator.phone || selectedEducator.contact_linkedin) && (
                     <div className="space-y-2">
-                      <h4 className="text-[10px] font-bold text-fm-faint">Contacto directo</h4>
+                      <h4 className="text-[10px] font-bold text-fm-faint">{t("Contacto directo")}</h4>
                       <div className="space-y-2">
                         {selectedEducator.contact_email && (
                           <a href={`mailto:${selectedEducator.contact_email}`} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-blue-50/50 transition-all group">
@@ -1102,7 +1118,7 @@ export function InstitutionSearchPage({
                   <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-xl">
                     <Eye size={15} className="text-fm-faint" />
                     <span className="text-xs font-bold text-gray-500">
-                      {selectedEducator.view_count ?? 0} {(selectedEducator.view_count ?? 0) === 1 ? "visita" : "visitas"} al perfil
+                      {L(`${selectedEducator.view_count ?? 0} ${(selectedEducator.view_count ?? 0) === 1 ? "visita" : "visitas"} al perfil`, `${selectedEducator.view_count ?? 0} profile ${(selectedEducator.view_count ?? 0) === 1 ? "view" : "views"}`)}
                     </span>
                   </div>
                 </div>
@@ -1118,7 +1134,7 @@ export function InstitutionSearchPage({
                   onClick={closeDrawer}
                 >
                   <ExternalLink size={14} />
-                  Ver perfil completo
+                  {t("Ver perfil completo")}
                 </Link>
               </div>
               )}

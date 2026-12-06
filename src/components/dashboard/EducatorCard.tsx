@@ -9,8 +9,11 @@ import Link from "next/link";
 import { ContactModal } from "./ContactModal";
 import { toggleFavorite } from "@/app/auth/actions";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { unescoLabel } from "@/lib/unesco-en";
+import type { Phrase } from "@/lib/i18n";
 
-const AVAIL_LABELS: Record<string, { label: string; color: string; bg: string }> = {
+const AVAIL_LABELS: Record<string, { label: Phrase; color: string; bg: string }> = {
   open:          { label: "Disponible ahora",     color: "#059669", bg: "#F0FDF4" },
   next_semester: { label: "Próximo semestre",      color: "#0891B2", bg: "#EFF9FF" },
   occasional:    { label: "Asignaturas puntuales", color: "#7C3AED", bg: "#F5F3FF" },
@@ -35,6 +38,7 @@ interface EducatorCardProps {
 }
 
 export function EducatorCard({ educator, institutionId, isFavorite: initialIsFavorite, compact, canContact = true, onContactClick, onFavoriteClick, onCardClick }: EducatorCardProps) {
+  const { t, tv, locale } = useI18n();
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(initialIsFavorite || false);
 
@@ -49,9 +53,9 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
     const result = await toggleFavorite(educator.id, institutionId);
     if (result.success) {
       setIsFavorite(result.action === "added");
-      toast.success(result.action === "added" ? "Añadido a favoritos" : "Eliminado de favoritos");
+      toast.success(result.action === "added" ? t("Añadido a favoritos") : t("Eliminado de favoritos"));
     } else {
-      toast.error("Error al actualizar favoritos");
+      toast.error(t("Error al actualizar favoritos"));
     }
   };
 
@@ -71,7 +75,7 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
   const isVerified = educator.verified && educator.verified !== "none";
   const avail = educator.availability ? (AVAIL_LABELS[educator.availability] || AVAIL_LABELS.open) : null;
   const initials = educator.full_name?.substring(0, 2).toUpperCase() || "??";
-  const locationStr = [educator.city, educator.country || educator.location].filter(Boolean).join(", ");
+  const locationStr = [educator.city, tv(educator.country || educator.location)].filter(Boolean).join(", ");
   const hasBanner = !!educator.banner_url;
   const degreesCount = Array.isArray(educator.degrees) ? educator.degrees.length : 0;
 
@@ -125,7 +129,7 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
 
           {/* Headline */}
           <p className="text-xs text-[#5B6B85] font-medium line-clamp-2 leading-snug">
-            {educator.headline || "Docente académico"}
+            {educator.headline || t("Docente académico")}
           </p>
 
           {/* Location */}
@@ -157,19 +161,19 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
           {avail && (
             <p className="flex items-center justify-center gap-1.5 text-xs font-semibold text-fm-ink">
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: avail.color }} aria-hidden />
-              {avail.label}
+              {t(avail.label)}
             </p>
           )}
 
           {/* Área, experiencia y acreditaciones en una línea */}
           {(() => {
             const bits = [
-              mainArea,
-              educator.experience_years > 0 ? `${educator.experience_years} años` : null,
+              mainArea ? unescoLabel(locale, mainArea) : null,
+              educator.experience_years > 0 ? `${educator.experience_years} ${t("años")}` : null,
               educator.aneca_accreditation ? "ANECA" : null,
-              degreesCount > 0 ? `${degreesCount} ${degreesCount === 1 ? "título" : "títulos"}` : null,
+              degreesCount > 0 ? `${degreesCount} ${degreesCount === 1 ? t("título") : t("títulos")}` : null,
               Array.isArray(educator.faculty_documents) && educator.faculty_documents.length > 0
-                ? `${educator.faculty_documents.length} ${educator.faculty_documents.length === 1 ? "documento" : "documentos"}`
+                ? `${educator.faculty_documents.length} ${educator.faculty_documents.length === 1 ? t("documento") : t("documentos")}`
                 : null,
             ].filter(Boolean);
             return bits.length > 0 ? (
@@ -181,7 +185,7 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
           {mainLanguage && (
             <div className="flex items-center justify-center gap-1 text-[#5E6F8E]">
               <Globe size={10} />
-              <span className="text-[11px] font-medium">{mainLanguage}</span>
+              <span className="text-[11px] font-medium">{tv(mainLanguage)}</span>
             </div>
           )}
 
@@ -215,7 +219,7 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
                 }}
                 className="flex-1 bg-[#1B4FD8] hover:bg-[#0D2240] text-white text-xs font-bold h-9 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
               >
-                <Mail size={12} /> Contactar
+                <Mail size={12} /> {t("Contactar")}
               </button>
             ) : !institutionId ? (
               // Faculty browsing — opens the restricted preview drawer
@@ -226,7 +230,7 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
                 }}
                 className="flex-1 bg-[#F2F6FC] text-[#5B6B85] text-xs font-bold h-9 rounded-xl flex items-center justify-center gap-1.5 border border-[#D8E2EF] hover:bg-gray-200 transition-colors"
               >
-                <Lock size={12} /> Ver perfil
+                <Lock size={12} /> {t("Ver perfil")}
               </button>
             ) : (
               <Link
@@ -234,7 +238,7 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
                 onClick={(e) => e.stopPropagation()}
                 className="flex-1 bg-[#F2F6FC] text-[#5B6B85] text-xs font-bold h-9 rounded-xl flex items-center justify-center gap-1.5 border border-[#D8E2EF]"
               >
-                <Lock size={12} /> Ver más
+                <Lock size={12} /> {t("Ver más")}
               </Link>
             )}
           </div>
@@ -277,7 +281,7 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
                 </h3>
                 {isVerified && (
                   <Badge className="bg-white text-fm-blue border-none text-[10px] font-bold flex items-center gap-1">
-                    <CheckCircle2 size={10} /> Verificado
+                    <CheckCircle2 size={10} /> {t("Verificado")}
                   </Badge>
                 )}
                 {educator.aneca_accreditation && (
@@ -290,14 +294,14 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
               <div className="flex flex-wrap items-center gap-4 mt-3">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-gray-400">
                   <MapPin size={14} className="text-gray-300" />
-                  {educator.country || "España"}
+                  {tv(educator.country || "España")}
                 </span>
                 <span className="flex items-center gap-1.5 text-xs font-bold text-gray-400">
                   <Globe size={14} className="text-gray-300" />
                   {(Array.isArray(educator.languages) ? educator.languages : [])
                     .map((l: any) => (typeof l === "string" ? l : l.lang ?? l.language ?? ""))
                     .filter(Boolean)
-                    .join(", ") || "Español"}
+                    .map((n: string) => tv(n)).join(", ") || t("Español")}
                 </span>
               </div>
             </div>
@@ -313,13 +317,13 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
                 onClick={() => setIsContactModalOpen(true)}
                 className="bg-fm-blue hover:bg-orange-600 text-white font-bold rounded-xl h-10 px-6 shadow-sm"
               >
-                Contactar
+                {t("Contactar")}
               </Button>
             </div>
           </div>
 
           <p className="text-gray-500 text-sm font-medium leading-relaxed line-clamp-2 max-w-3xl">
-            {educator.bio || "Este docente aún no ha completado su biografía profesional."}
+            {educator.bio || t("Este docente aún no ha completado su biografía profesional.")}
           </p>
 
           <div className="flex flex-wrap gap-2 pt-2">
@@ -335,7 +339,7 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
                   : (educator.faculty_areas || []).map((a: any) => (typeof a === "string" ? a : (a?.name ?? "")));
               return [...new Set(labels.filter(Boolean))].slice(0, 3).map((label) => (
                 <span key={label} className="rounded-lg border border-fm-border bg-fm-surface px-3 py-1 text-xs font-bold text-fm-ink">
-                  {label}
+                  {unescoLabel(locale, label)}
                 </span>
               ));
             })()}
@@ -346,7 +350,7 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
       <div className="mt-6 pt-6 border-t border-gray-50 flex items-center justify-end">
         <Button variant="link" asChild className="text-fm-blue font-bold text-sm hover:no-underline group/btn">
           <Link href={`/app/faculty/${educator.id}`} className="flex items-center gap-2">
-            Ver perfil completo
+            {t("Ver perfil completo")}
             <ChevronRight size={18} className="group-hover/btn:translate-x-1 transition-all" />
           </Link>
         </Button>
