@@ -14,7 +14,6 @@ import Link from "next/link";
 import { ContactModalWrapper } from "@/components/dashboard/ContactModalWrapper";
 import { FavoriteButton } from "@/components/dashboard/FavoriteButton";
 import { ProfileViewTracker } from "@/components/profile/ProfileViewTracker";
-import { getDocumentUrl } from "@/lib/utils";
 import { matchesBlockedDomain, extractDomainFromEmail } from "@/lib/domain";
 import { switchActiveMode } from "@/app/auth/actions";
 import { t, tv, userLocale, type Phrase } from "@/lib/i18n";
@@ -567,7 +566,7 @@ export default async function FacultyProfilePage({
                 {facultyDocs?.map((doc: any) => (
                   <a
                     key={doc.id}
-                    href={getDocumentUrl(doc.file_path)}
+                    href={`/api/faculty/documents/${doc.id}/file`}
                     target="_blank" rel="noopener noreferrer"
                     className="flex items-center justify-between p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl hover:bg-blue-50/50 hover:border-[#1B4FD8]/30 transition-all group shadow-3xs"
                   >

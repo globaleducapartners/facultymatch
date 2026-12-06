@@ -36,7 +36,6 @@ import Link from "next/link";
 import { toggleFavorite, switchActiveMode } from "@/app/auth/actions";
 import { toast } from "sonner";
 import { ProfileViewTracker } from "@/components/profile/ProfileViewTracker";
-import { getDocumentUrl } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { unescoLabel } from "@/lib/unesco-en";
 import type { Phrase, Locale } from "@/lib/i18n";
@@ -1055,7 +1054,7 @@ export function InstitutionSearchPage({
                           {facultyDocs.map((doc: any) => (
                             <a
                               key={doc.id}
-                              href={getDocumentUrl(doc.file_path)}
+                              href={`/api/faculty/documents/${doc.id}/file`}
                               target="_blank" rel="noopener noreferrer"
                               className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-blue-50/50 hover:border-blue-200 transition-all group border border-transparent"
                             >

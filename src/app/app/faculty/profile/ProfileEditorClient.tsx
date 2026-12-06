@@ -48,7 +48,6 @@ import { DegreeEditor } from "@/components/profile/DegreeEditor";
 import { InstitutionsTaughtEditor } from "@/components/profile/InstitutionsTaughtEditor";
 import { CVUpload } from "@/components/profile/CVUpload";
 import { InstitutionSelector } from "@/components/profile/InstitutionSelector";
-import { getDocumentUrl } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { unescoLabel } from "@/lib/unesco-en";
 import type { Phrase } from "@/lib/i18n";
@@ -941,7 +940,7 @@ export function ProfileEditorClient({
                         <span style={{ fontFamily: SANS, fontSize: 13, color: D.ink, flex: 1 }}>
                           {doc.name || doc.file_name || "CV.pdf"}
                         </span>
-                        <a href={getDocumentUrl(doc.file_path)} target="_blank" rel="noopener noreferrer"
+                        <a href={`/api/faculty/documents/${doc.id}/file`} target="_blank" rel="noopener noreferrer"
                           style={{ color: D.blue, display: "flex", alignItems: "center" }}>
                           <ExternalLink size={14} />
                         </a>

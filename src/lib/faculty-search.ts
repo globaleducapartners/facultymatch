@@ -505,7 +505,7 @@ export async function searchFacultyProfiles(
     const [{ data: allDocs }, { data: scopedExpertise }] = await Promise.all([
       admin
         .from("faculty_documents")
-        .select("id, name, file_name, file_path, doc_type, faculty_id, created_at")
+        .select("id, name, file_name, doc_type, faculty_id, created_at")
         .in("faculty_id", educatorIds)
         .order("created_at", { ascending: false }),
       admin

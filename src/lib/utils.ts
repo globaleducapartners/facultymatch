@@ -21,14 +21,8 @@ export function toSlug(name: string): string {
     .replace(/-+/g, "-");
 }
 
-/**
- * Generate a public storage URL for a faculty document from its file_path.
- * The faculty_documents bucket is public, so we can construct the URL directly.
- */
-export function getDocumentUrl(filePath: string): string {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  return `${supabaseUrl}/storage/v1/object/public/faculty_documents/${filePath}`;
-}
+// Los documentos de los docentes (bucket privado `faculty_documents`) se abren en
+// /api/faculty/documents/:id/file, que comprueba permisos y firma el enlace.
 
 /**
  * Get the public URL for an uploaded banner image.
