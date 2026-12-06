@@ -12,8 +12,12 @@ import {
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Logo } from "@/components/ui/Logo";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
 
-const educatorItems = [
+type NavItem = { label: Phrase; href: string; icon: any; group?: string };
+
+const educatorItems: NavItem[] = [
   { label: "Inicio",         href: "/app/faculty",              icon: Home,         group: "principal" },
   { label: "Mi perfil",      href: "/app/faculty/profile",      icon: User,         group: "perfil" },
   { label: "Especialidades", href: "/app/faculty/specialties",  icon: Award,        group: "perfil" },
@@ -25,7 +29,7 @@ const educatorItems = [
   { label: "Ajustes",        href: "/app/faculty/settings",     icon: Settings,     group: "mas" },
 ];
 
-const facultyBottomNavItems = [
+const facultyBottomNavItems: NavItem[] = [
   { label: "Inicio",       href: "/app/faculty",             icon: Home },
   { label: "Perfil",       href: "/app/faculty/profile",     icon: User },
   { label: "Directorio",   href: "/app/faculty/directory",   icon: Search },
@@ -33,7 +37,7 @@ const facultyBottomNavItems = [
   { label: "Ajustes",      href: "/app/faculty/settings",    icon: Settings },
 ];
 
-const institutionBottomNavItems = [
+const institutionBottomNavItems: NavItem[] = [
   { label: "Inicio",    href: "/app/institution/home",     icon: Home },
   { label: "Buscar",    href: "/app/institution/search",   icon: Search },
   { label: "Favoritos", href: "/app/institution/favorites",icon: Star },
@@ -41,7 +45,7 @@ const institutionBottomNavItems = [
   { label: "Perfil",    href: "/app/institution",          icon: Building2 },
 ];
 
-const institutionItems = [
+const institutionItems: NavItem[] = [
   { label: "Inicio",            href: "/app/institution/home",     icon: Home },
   { label: "Mi institución",    href: "/app/institution",          icon: Building2 },
   { label: "Buscar docentes",   href: "/app/institution/search",   icon: Search },
@@ -60,6 +64,7 @@ const adminItems = [
 
 export function Sidebar({ activeMode }: { activeMode?: string | null } = {}) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
 
   // Antes esto se decidía solo por la URL: una institución viendo el perfil
@@ -98,7 +103,7 @@ export function Sidebar({ activeMode }: { activeMode?: string | null } = {}) {
  isActive ? "text-[#1B4FD8]" : "text-gray-500")}
               >
                 <item.icon size={20} />
-                <span className="text-[11px] font-semibold leading-tight">{item.label}</span>
+                <span className="text-[11px] font-semibold leading-tight">{t(item.label)}</span>
               </Link>
             );
           })}
@@ -120,7 +125,7 @@ export function Sidebar({ activeMode }: { activeMode?: string | null } = {}) {
  isActive ? "text-[#1B4FD8]" : "text-gray-500")}
               >
                 <item.icon size={20} />
-                <span className="text-[11px] font-semibold leading-tight">{item.label}</span>
+                <span className="text-[11px] font-semibold leading-tight">{t(item.label)}</span>
               </Link>
             );
           })}
@@ -181,7 +186,7 @@ export function Sidebar({ activeMode }: { activeMode?: string | null } = {}) {
                       size={18}
                       className={cn("flex-shrink-0 ml-0.5", isActive ? "text-white" : "text-white/60")}
                     />
-                    <span className="flex-1">{item.label}</span>
+                    <span className="flex-1">{t(item.label as Phrase)}</span>
                   </Link>
                 </div>
               );
@@ -196,7 +201,7 @@ export function Sidebar({ activeMode }: { activeMode?: string | null } = {}) {
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/70 hover:bg-white/[0.06] hover:text-white transition-colors duration-150"
           >
             <HelpCircle size={18} className="text-white/60 flex-shrink-0" />
-            <span>Centro de ayuda</span>
+            <span>{t("Centro de ayuda")}</span>
           </a>
         </div>
       </aside>

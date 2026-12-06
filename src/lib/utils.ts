@@ -1,4 +1,5 @@
 import { clsx, type ClassValue } from "clsx"
+import type { Locale } from "@/lib/i18n"
 import { twMerge } from "tailwind-merge"
 
 export function cn(...inputs: ClassValue[]) {
@@ -48,10 +49,11 @@ export function getBannerUrl(filePath: string): string {
  */
 export function formatDateTZ(
   dateStr: string,
-  options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }
+  options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" },
+  locale: Locale = "es"
 ): string {
   try {
-    return new Date(dateStr).toLocaleDateString("es-ES", { ...options, timeZone: "Europe/Madrid" });
+    return new Date(dateStr).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", { ...options, timeZone: "Europe/Madrid" });
   } catch {
     return dateStr;
   }
@@ -60,9 +62,9 @@ export function formatDateTZ(
 /**
  * Full date + time in Europe/Madrid (e.g. "12 jun 2026, 14:30").
  */
-export function formatDateTimeTZ(dateStr: string): string {
+export function formatDateTimeTZ(dateStr: string, locale: Locale = "es"): string {
   try {
-    return new Date(dateStr).toLocaleDateString("es-ES", {
+    return new Date(dateStr).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -78,19 +80,20 @@ export function formatDateTimeTZ(dateStr: string): string {
 /**
  * Human-readable relative time in Spanish, based on Europe/Madrid.
  */
-export function timeAgoTZ(dateStr: string): string {
+export function timeAgoTZ(dateStr: string, locale: Locale = "es"): string {
   try {
     const now = new Date();
     const then = new Date(dateStr);
     const diffMs = now.getTime() - then.getTime();
     const mins = Math.floor(diffMs / 60000);
-    if (mins < 1) return "Ahora";
-    if (mins < 60) return `Hace ${mins} min`;
+    const en = locale === "en";
+    if (mins < 1) return en ? "Just now" : "Ahora";
+    if (mins < 60) return en ? `${mins} min ago` : `Hace ${mins} min`;
     const hours = Math.floor(mins / 60);
-    if (hours < 24) return `Hace ${hours}h`;
+    if (hours < 24) return en ? `${hours}h ago` : `Hace ${hours}h`;
     const days = Math.floor(hours / 24);
-    if (days < 7) return `Hace ${days}d`;
-    return formatDateTZ(dateStr);
+    if (days < 7) return en ? `${days}d ago` : `Hace ${days}d`;
+    return formatDateTZ(dateStr, undefined, locale);
   } catch {
     return dateStr;
   }

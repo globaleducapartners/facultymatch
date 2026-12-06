@@ -47,6 +47,8 @@ export type Faculty = {
   name_visibility: string;
   profile_slug?: string | null;
   visibility?: string | null;
+  /** Idioma de la cuenta; si es inglés, los motivos se escriben en inglés. */
+  locale?: "es" | "en";
   documents: FacultyDoc[];
 };
 
@@ -67,6 +69,31 @@ const REJECT_REASONS = [
   "Duplicado — ya existe este perfil",
   "Otro (especificar)",
 ];
+const REJECT_REASONS_EN = [
+  "Incomplete profile — key information is missing",
+  "Information can't be verified — institution or degree not recognized",
+  "Inappropriate content",
+  "Duplicate — this profile already exists",
+  "Other (please specify)",
+];
+
+/** Marca visible de que la cuenta usa el inglés (los correos y avisos le llegan en inglés). */
+function EnBadge() {
+  return (
+    <span title="Esta cuenta usa la web en inglés" className="ml-2 inline-block rounded bg-blue-100 px-1.5 py-0.5 align-middle text-[10px] font-black text-blue-700">
+      EN
+    </span>
+  );
+}
+
+/** Aviso en los formularios de rechazo / pedir datos cuando la cuenta está en inglés. */
+function EnglishNotice() {
+  return (
+    <p className="mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-800">
+      Esta cuenta usa el inglés: el texto que escribas llegará tal cual. Escríbelo en inglés.
+    </p>
+  );
+}
 
 function initials(name: string | null) {
   if (!name) return "?";
@@ -303,7 +330,7 @@ export default function PendingFacultyPanel({
                           {initials(f.full_name)}
                         </div>
                         <div>
-                          <p className="font-bold text-navy text-sm">{f.full_name || "Sin nombre"}</p>
+                          <p className="font-bold text-navy text-sm">{f.full_name || "Sin nombre"}{f.locale === "en" && <EnBadge />}</p>
                           <p className="text-xs text-gray-400">{f.email || "—"}</p>
                           {f.headline && (
                             <p className="text-xs text-gray-400 font-medium mt-0.5 max-w-[200px] truncate">{f.headline}</p>
@@ -377,7 +404,7 @@ export default function PendingFacultyPanel({
                   {initials(selected.full_name)}
                 </div>
                 <div>
-                  <h2 className="font-black text-navy text-lg">{selected.full_name || "Sin nombre"}</h2>
+                  <h2 className="font-black text-navy text-lg">{selected.full_name || "Sin nombre"}{selected.locale === "en" && <EnBadge />}</h2>
                   <p className="text-sm text-gray-400">{selected.email} · {fmtDate(selected.created_at)}</p>
                   <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-black uppercase">
                     Pendiente de revisión
@@ -550,9 +577,10 @@ export default function PendingFacultyPanel({
       {/* Reject Modal */}
       {rejectModal && (
         <Modal title={`Rechazar perfil de ${rejectModal.name}`} onClose={() => { setRejectModal(null); setRejectReason(""); setRejectCustom(""); }}>
+          {faculty.find((x) => x.id === rejectModal.id)?.locale === "en" && <EnglishNotice />}
           <p className="text-sm text-gray-500 mb-4">Selecciona el motivo de rechazo (obligatorio).</p>
           <div className="flex flex-wrap gap-2 mb-4">
-            {REJECT_REASONS.map((r) => (
+            {(faculty.find((x) => x.id === rejectModal.id)?.locale === "en" ? REJECT_REASONS_EN : REJECT_REASONS).map((r) => (
               <button
                 key={r}
                 onClick={() => setRejectReason(r)}
@@ -587,6 +615,7 @@ export default function PendingFacultyPanel({
       {/* Request More Info Modal */}
       {infoModal && (
         <Modal title="Pedir más información" onClose={() => { setInfoModal(null); setInfoMessage(""); }}>
+          {faculty.find((x) => x.id === infoModal.id)?.locale === "en" && <EnglishNotice />}
           <p className="text-sm text-gray-500 mb-4">Indica qué información necesitas del docente.</p>
           <textarea
             value={infoMessage}

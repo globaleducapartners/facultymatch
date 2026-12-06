@@ -4,8 +4,9 @@
 // frase que no tenga traducción.
 import { EN as EN_PUBLIC } from "./en";
 import { EN_AUTH } from "./en-auth";
+import { EN_APP } from "./en-app";
 
-const EN = { ...EN_PUBLIC, ...EN_AUTH };
+const EN = { ...EN_PUBLIC, ...EN_AUTH, ...EN_APP };
 
 export type Locale = "es" | "en";
 export type Phrase = keyof typeof EN;

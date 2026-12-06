@@ -1,11 +1,11 @@
 import { createClient, createAdminClient, getCurrentUser } from "@/lib/supabase-server";
-import { localizedHref, userLocale } from "@/lib/i18n";
+import { localizedHref, userLocale, t, type Phrase } from "@/lib/i18n";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { switchActiveMode } from "@/app/auth/actions";
 import { Building2, ArrowRight, Clock, XCircle, AlertCircle } from "lucide-react";
 
-const ESTADO_BANNERS: Record<string, { icon: React.ElementType; title: string; description: string; dot: string }> = {
+const ESTADO_BANNERS: Record<string, { icon: React.ElementType; title: Phrase; description: Phrase; dot: string }> = {
   en_revision: {
     icon: Clock,
     title: "Tu perfil está en revisión",
@@ -89,6 +89,7 @@ export default async function FacultyLayout({
     }
   }
 
+  const locale = userLocale(user);
   const showInstitutionBanner = profile?.can_switch_role === true && profile?.active_mode !== "institution";
 
   // Estado banner — only defined for faculty users
@@ -103,9 +104,9 @@ export default async function FacultyLayout({
         <div className="mb-6 rounded-xl border border-fm-border bg-white p-5">
           <p className="flex items-center gap-2.5 text-[15px] font-semibold text-fm-ink">
             <span className={`h-2 w-2 shrink-0 rounded-full ${estadoBannerConfig.dot}`} aria-hidden />
-            {estadoBannerConfig.title}
+            {t(locale, estadoBannerConfig.title)}
           </p>
-          <p className="mt-1.5 max-w-[70ch] text-sm leading-relaxed text-[#5B6B85]">{estadoBannerConfig.description}</p>
+          <p className="mt-1.5 max-w-[70ch] text-sm leading-relaxed text-[#5B6B85]">{t(locale, estadoBannerConfig.description)}</p>
         </div>
       )}
 
@@ -115,10 +116,10 @@ export default async function FacultyLayout({
             <Building2 size={18} className="mt-0.5 shrink-0 text-fm-blue" />
             <div>
               <p className="font-bold text-fm-navy text-sm">
-                Tienes acceso como institución
+                {t(locale, "Tienes acceso como institución")}
               </p>
               <p className="text-fm-muted text-sm font-medium mt-0.5">
-                Cambia al modo institución para gestionar contactos, favoritos y buscar docentes con todas las funcionalidades.
+                {t(locale, "Cambia al modo institución para gestionar contactos, favoritos y buscar docentes con todas las funcionalidades.")}
               </p>
             </div>
           </div>
@@ -128,7 +129,7 @@ export default async function FacultyLayout({
               type="submit"
               className="inline-flex items-center gap-2 bg-fm-blue hover:opacity-90 active:scale-[0.97] text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-all whitespace-nowrap flex-shrink-0"
             >
-              <Building2 size={14} /> Ir a modo institución <ArrowRight size={14} />
+              <Building2 size={14} /> {t(locale, "Ir a modo institución")} <ArrowRight size={14} />
             </button>
           </form>
         </div>

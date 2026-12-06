@@ -24,6 +24,8 @@ import { Logo } from "@/components/ui/Logo";
 import { signOut, switchActiveMode } from "@/app/auth/actions";
 import { createBrowserClient } from "@supabase/ssr";
 import { timeAgoTZ } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { AppLanguageSwitch } from "@/components/layout/AppLanguageSwitch";
 
 interface TopbarProps {
   user: {
@@ -50,6 +52,7 @@ interface Notification {
 }
 
 export function Topbar({ user, profile }: TopbarProps) {
+  const { t, locale } = useI18n();
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loadingNotifs, setLoadingNotifs] = useState(false);
@@ -134,12 +137,12 @@ export function Topbar({ user, profile }: TopbarProps) {
 
         if (contacts) {
           for (const c of contacts) {
-            const instName = (c.institution as any)?.name || "Una institución";
+            const instName = (c.institution as any)?.name || t("Una institución");
             notifs.push({
               id: c.id,
               type: "contact",
-              title: "Nueva solicitud de contacto",
-              body: `${instName} quiere contactar contigo.`,
+              title: t("Nueva solicitud de contacto"),
+              body: locale === "en" ? `${instName} wants to contact you.` : `${instName} quiere contactar contigo.`,
               created_at: c.created_at,
             });
           }
@@ -194,7 +197,7 @@ export function Topbar({ user, profile }: TopbarProps) {
  }`}
             >
               <GraduationCap size={13} />
-              Modo docente
+              {t("Modo docente")}
             </button>
           </form>
           <form action={switchActiveMode}>
@@ -208,7 +211,7 @@ export function Topbar({ user, profile }: TopbarProps) {
  }`}
             >
               <Building2 size={13} />
-              Modo institución
+              {t("Modo institución")}
             </button>
           </form>
         </div>
@@ -221,7 +224,7 @@ export function Topbar({ user, profile }: TopbarProps) {
             <input type="hidden" name="mode" value="faculty" />
             <button
               type="submit"
-              title="Modo docente"
+              title={t("Modo docente")}
               className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
  profile.active_mode === "faculty"
  ? "bg-white text-[#0D2240] shadow-sm border border-[#D8E2EF]"
@@ -235,7 +238,7 @@ export function Topbar({ user, profile }: TopbarProps) {
             <input type="hidden" name="mode" value="institution" />
             <button
               type="submit"
-              title="Modo institución"
+              title={t("Modo institución")}
               className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
  profile.active_mode === "institution"
  ? "bg-white text-[#0D2240] shadow-sm border border-[#D8E2EF]"
@@ -250,12 +253,13 @@ export function Topbar({ user, profile }: TopbarProps) {
 
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-3">
+          <AppLanguageSwitch />
           {/* ── Notification bell ── */}
           <div className="relative" ref={bellRef}>
             <button
               onClick={handleBellClick}
               className="p-2 text-gray-400 hover:text-gray-900 transition-colors relative"
-              aria-label="Notificaciones"
+              aria-label={t("Notificaciones")}
             >
               <Bell size={22} />
               {notifLoaded && notifications.length > 0 && (
@@ -267,7 +271,7 @@ export function Topbar({ user, profile }: TopbarProps) {
               <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-sm border border-[#D8E2EF] z-50 overflow-hidden" style={{ boxShadow: "0 8px 40px rgba(7,19,38,0.14)" }}>
                 {/* Header */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-[#E2E8F0]">
-                  <span className="text-sm font-bold text-[#080F1E]">Notificaciones</span>
+                  <span className="text-sm font-bold text-[#080F1E]">{t("Notificaciones")}</span>
                   {notifications.length > 0 && (
                     <span className="text-[10px] font-bold text-white bg-[#1B4FD8] px-2 py-0.5 rounded-md">
                       {notifications.length}
@@ -278,16 +282,16 @@ export function Topbar({ user, profile }: TopbarProps) {
                 {/* Body */}
                 {loadingNotifs ? (
                   <div className="px-4 py-8 text-center text-sm text-gray-400 font-medium">
-                    Cargando…
+                    {t("Cargando…")}
                   </div>
                 ) : notifications.length === 0 ? (
                   <div className="px-4 py-8 flex flex-col items-center gap-3 text-center">
                     <CheckCheck size={28} className="text-gray-200" />
                     <p className="text-sm font-bold text-gray-400">
-                      No hay notificaciones pendientes
+                      {t("No hay notificaciones pendientes")}
                     </p>
                     <p className="text-xs text-gray-300 font-medium">
-                      Te avisaremos cuando una institución quiera contactarte.
+                      {t("Te avisaremos cuando una institución quiera contactarte.")}
                     </p>
                   </div>
                 ) : (
@@ -319,7 +323,7 @@ export function Topbar({ user, profile }: TopbarProps) {
                               {n.body}
                             </p>
                             <p className="text-[10px] text-gray-300 font-medium mt-1">
-                              {timeAgoTZ(n.created_at)}
+                              {timeAgoTZ(n.created_at, locale)}
                             </p>
                           </div>
                         </div>
@@ -335,7 +339,7 @@ export function Topbar({ user, profile }: TopbarProps) {
                     className="text-xs font-bold text-[#1B4FD8] hover:text-[#0D2240] transition-colors"
                     onClick={() => setShowNotifications(false)}
                   >
-                    Ver todas las solicitudes →
+                    {t("Ver todas las solicitudes →")}
                   </Link>
                 </div>
               </div>
@@ -360,12 +364,12 @@ export function Topbar({ user, profile }: TopbarProps) {
                 </span>
                 <span className="text-xs text-[#4B5A7A] font-medium capitalize">
                   {profile?.active_mode === "institution" || profile?.role === "institution"
-                    ? "Institución"
+                    ? t("Institución")
                     : profile?.role === "faculty"
-                    ? "Docente"
+                    ? t("Docente")
                     : profile?.role === "admin" || profile?.role === "super_admin"
                     ? "Admin"
-                    : "Usuario"}
+                    : t("Usuario")}
                 </span>
               </div>
               <ChevronDown size={16} className="text-gray-400 hidden md:block" />
@@ -378,7 +382,7 @@ export function Topbar({ user, profile }: TopbarProps) {
                   }/settings`}
                   className="flex items-center gap-2 w-full"
                 >
-                  Configuración
+                  {t("Configuración")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator className="my-1" />
@@ -388,7 +392,7 @@ export function Topbar({ user, profile }: TopbarProps) {
                   className="flex items-center gap-2 w-full text-left"
                 >
                   <LogOut size={16} />
-                  Cerrar sesión
+                  {t("Cerrar sesión")}
                 </button>
               </DropdownMenuItem>
             </DropdownMenuContent>

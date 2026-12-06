@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { FacultyActions } from "./FacultyActionsClient";
+import { getUserLocale } from "@/lib/i18n/user-locale";
 
 function fmtDate(iso: string | null | undefined) {
   if (!iso) return "—";
@@ -104,6 +105,8 @@ export default async function FacultyDetailPage({
     .eq("user_id", id)
     .maybeSingle();
 
+  const accountLocale = await getUserLocale(admin, id);
+
   // Fetch expertise
   const { data: expertise } = await admin
     .from("faculty_expertise")
@@ -184,7 +187,7 @@ export default async function FacultyDetailPage({
             {(userProfile.full_name || "?").slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <h1 className="text-2xl font-black text-navy tracking-tight">{userProfile.full_name || "Sin nombre"}</h1>
+            <h1 className="text-2xl font-black text-navy tracking-tight">{userProfile.full_name || "Sin nombre"}{accountLocale === "en" && <span title="Esta cuenta usa la web en inglés: los correos y avisos le llegan en inglés" className="ml-2 inline-block rounded bg-blue-100 px-1.5 py-0.5 align-middle text-xs font-black text-blue-700">EN</span>}</h1>
             <p className="text-gray-500 font-medium mt-0.5">{fp.headline || "Sin cargo académico"}</p>
             <div className="flex items-center gap-2 mt-2">
               <StatusBadge status={fp.estado_perfil} />

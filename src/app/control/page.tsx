@@ -77,6 +77,7 @@ export default async function ControlPage() {
             orcid: u.user_metadata?.orcid_id,
             is_phd_u: u.user_metadata?.is_phd || false,
             languages: u.user_metadata?.languages || [],
+            locale: u.user_metadata?.locale === "en" ? "en" : "es",
           };
         }
       });
@@ -125,6 +126,8 @@ export default async function ControlPage() {
       is_phd: p.is_phd || user.is_phd_u || false,
       name_visibility: p.name_visibility || 'public',
       documents: docsMap[p.user_id] || [],
+      // Idioma de la cuenta: el motivo de rechazo o la petición de datos se envían tal cual.
+      locale: (user.locale === "en" ? "en" : "es") as "es" | "en",
     };
   });
 

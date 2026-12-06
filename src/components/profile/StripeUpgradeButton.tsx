@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { Sparkles, Loader2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Props {
   userEmail: string;
 }
 
 export function StripeUpgradeButton({ userEmail }: Props) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
 
   const handleUpgrade = async () => {
@@ -39,7 +41,7 @@ export function StripeUpgradeButton({ userEmail }: Props) {
       ) : (
         <Sparkles size={16} />
       )}
-      Actualizar al Plan Profesional
+      {t("Actualizar al Plan Profesional")}
     </button>
   );
 }

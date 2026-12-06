@@ -4,12 +4,14 @@ import { useState } from "react";
 import { Mail, Lock, CheckCircle2, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { updateEmail, updatePassword } from "@/app/auth/actions";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Props {
   currentEmail: string;
 }
 
 export function SecuritySettingsSection({ currentEmail }: Props) {
+  const { t } = useI18n();
   const [emailOpen, setEmailOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [emailMsg, setEmailMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -57,7 +59,7 @@ export function SecuritySettingsSection({ currentEmail }: Props) {
             </div>
             <div>
               <p className="text-[10px] font-bold text-gray-400">
-                Correo electrónico
+                {t("Correo electrónico")}
               </p>
               <p className="text-sm font-bold text-fm-navy">{currentEmail}</p>
             </div>
@@ -67,7 +69,7 @@ export function SecuritySettingsSection({ currentEmail }: Props) {
             onClick={() => { setEmailOpen(!emailOpen); setEmailMsg(null); }}
             className="border-gray-200 text-fm-navy font-bold rounded-xl h-10 px-6 hover:bg-gray-50 transition-colors flex items-center gap-1.5"
           >
-            Cambiar email
+            {t("Cambiar email")}
             {emailOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </Button>
         </div>
@@ -79,7 +81,7 @@ export function SecuritySettingsSection({ currentEmail }: Props) {
                 name="newEmail"
                 type="email"
                 required
-                placeholder="nuevo@email.com"
+                placeholder={t("nuevo@email.com")}
                 className={inputCls}
               />
               {emailMsg && (
@@ -93,7 +95,7 @@ export function SecuritySettingsSection({ currentEmail }: Props) {
                 disabled={loadingEmail}
                 className="bg-fm-blue hover:bg-blue-700 text-white font-bold h-10 px-6 rounded-xl text-sm"
               >
-                {loadingEmail ? "Enviando..." : "Enviar confirmación"}
+                {loadingEmail ? t("Enviando...") : t("Enviar confirmación")}
               </Button>
             </form>
           </div>
@@ -109,7 +111,7 @@ export function SecuritySettingsSection({ currentEmail }: Props) {
             </div>
             <div>
               <p className="text-[10px] font-bold text-gray-400">
-                Contraseña
+                {t("Contraseña")}
               </p>
               <p className="text-sm font-bold text-fm-navy">••••••••••••</p>
             </div>
@@ -119,7 +121,7 @@ export function SecuritySettingsSection({ currentEmail }: Props) {
             onClick={() => { setPasswordOpen(!passwordOpen); setPasswordMsg(null); }}
             className="border-gray-200 text-fm-navy font-bold rounded-xl h-10 px-6 hover:bg-gray-50 transition-colors flex items-center gap-1.5"
           >
-            Actualizar
+            {t("Actualizar")}
             {passwordOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </Button>
         </div>
@@ -132,14 +134,14 @@ export function SecuritySettingsSection({ currentEmail }: Props) {
                 type="password"
                 required
                 minLength={8}
-                placeholder="Nueva contraseña (mín. 8 caracteres)"
+                placeholder={t("Nueva contraseña (mín. 8 caracteres)")}
                 className={inputCls}
               />
               <input
                 name="confirmPassword"
                 type="password"
                 required
-                placeholder="Confirmar nueva contraseña"
+                placeholder={t("Confirmar nueva contraseña")}
                 className={inputCls}
               />
               {passwordMsg && (
@@ -153,7 +155,7 @@ export function SecuritySettingsSection({ currentEmail }: Props) {
                 disabled={loadingPassword}
                 className="bg-fm-blue hover:bg-blue-700 text-white font-bold h-10 px-6 rounded-xl text-sm"
               >
-                {loadingPassword ? "Guardando..." : "Actualizar contraseña"}
+                {loadingPassword ? t("Guardando...") : t("Actualizar contraseña")}
               </Button>
             </form>
           </div>

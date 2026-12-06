@@ -12,6 +12,7 @@ import { attributeReferral } from "@/lib/referrals";
 import { rateLimit } from "@/lib/rate-limit";
 import { asLocale, localizedHref, t, userLocale } from "@/lib/i18n";
 import * as mailEn from "@/lib/emails/en";
+import { getRequestLocale } from "@/lib/i18n/server";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || 'FacultyMatch <noreply@facultymatch.app>';
@@ -308,24 +309,26 @@ export async function signUp(formData: FormData, isSSO: boolean = false) {
 
 export async function updateEmail(formData: FormData) {
   const newEmail = formData.get("newEmail") as string;
-  if (!newEmail?.trim()) return { error: "Introduce un correo válido." };
+  const locale = await getRequestLocale();
+  if (!newEmail?.trim()) return { error: t(locale, "Introduce un correo válido.") };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ email: newEmail });
   if (error) return { error: error.message };
-  return { success: "Hemos enviado un email de confirmación a la nueva dirección." };
+  return { success: t(locale, "Hemos enviado un email de confirmación a la nueva dirección.") };
 }
 
 export async function updatePassword(formData: FormData) {
   const newPassword = formData.get("newPassword") as string;
   const confirmPassword = formData.get("confirmPassword") as string;
-  if (!newPassword || newPassword.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
-  if (newPassword !== confirmPassword) return { error: "Las contraseñas no coinciden." };
+  const locale = await getRequestLocale();
+  if (!newPassword || newPassword.length < 8) return { error: t(locale, "La contraseña debe tener al menos 8 caracteres.") };
+  if (newPassword !== confirmPassword) return { error: t(locale, "Las contraseñas no coinciden.") };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: newPassword });
   if (error) return { error: error.message };
-  return { success: "Contraseña actualizada correctamente." };
+  return { success: t(locale, "Contraseña actualizada correctamente.") };
 }
 
 export const signOut = async () => {

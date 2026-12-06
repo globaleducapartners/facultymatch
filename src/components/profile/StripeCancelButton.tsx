@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { Loader2, CreditCard } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 export function StripeCancelButton() {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,10 +18,10 @@ export function StripeCancelButton() {
         headers: { "Content-Type": "application/json" },
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error desconocido");
+      if (!res.ok) throw new Error(data.error || t("Error desconocido"));
       if (data.url) window.location.href = data.url;
     } catch (err: any) {
-      setError(err.message || "No se pudo abrir el portal. Escríbenos a support@facultymatch.app");
+      setError(err.message || t("No se pudo abrir el portal. Escríbenos a support@facultymatch.app"));
       setLoading(false);
     }
   };
@@ -36,7 +38,7 @@ export function StripeCancelButton() {
         ) : (
           <CreditCard size={14} />
         )}
-        {loading ? "Abriendo portal..." : "Gestionar o cancelar suscripción"}
+        {loading ? t("Abriendo portal...") : t("Gestionar o cancelar suscripción")}
       </button>
       {error && (
         <p className="text-xs text-red-500 mt-2">{error}</p>
