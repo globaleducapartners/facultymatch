@@ -800,7 +800,7 @@ export function InstitutionSearchPage({
                     {t("Perfiles bloqueados")}
                   </h3>
                   <p className="text-sm text-gray-500 leading-relaxed max-w-xs mx-auto mb-8">
-                    {t("Si quieres acceder a los datos de los perfiles del directorio debes registrarte como recruiter o institución.")}
+                    {t("Para ver los datos de los perfiles del directorio, regístrate con una cuenta de institución.")}
                   </p>
                   <Link
                     href="/signup/institution"

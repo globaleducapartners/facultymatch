@@ -725,7 +725,6 @@ export const EN_FACULTY = {
   "completando su verificación": "completing their verification",
   "Verificado|drawer": "Verified",
   "Perfiles bloqueados": "Locked profiles",
-  "Si quieres acceder a los datos de los perfiles del directorio debes registrarte como recruiter o institución.": "To access the details of the profiles in the directory, you need to register as a recruiter or institution.",
   "Registrarme como institución": "Register as an institution",
   "Inicia sesión": "Log in",
   "Registrar institución para contactar": "Register an institution to make contact",
@@ -906,4 +905,5 @@ export const EN_FACULTY = {
   "¿Quieres permanecer solo como docente?": "Want to stay as faculty only?",
   "Volver al panel": "Back to dashboard",
   "Registra tu institución|alta": "Register your institution",
+  "Para ver los datos de los perfiles del directorio, regístrate con una cuenta de institución.": "To see the details of the profiles in the directory, sign up with an institution account.",
 } as const;
