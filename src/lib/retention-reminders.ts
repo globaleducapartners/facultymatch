@@ -309,7 +309,10 @@ export async function runGoogleRoleReminder(admin: Admin) {
 
       const firstName =
         (user.user_metadata?.full_name as string | undefined)?.split(" ")[0] || email.split("@")[0];
-      const subject = `${firstName}, te falta un último paso para entrar en FacultyMatch`;
+      const en = userLocale(user) === "en";
+      const subject = en
+        ? mailEn.googleRoleSubject(firstName)
+        : `${firstName}, te falta un último paso para entrar en FacultyMatch`;
 
       // Constancia ANTES de enviar: si el log falla, no se envía (nunca se duplica).
       const { data: logRow, error: logError } = await admin
@@ -332,7 +335,7 @@ export async function runGoogleRoleReminder(admin: Admin) {
         from: FROM,
         to: [email],
         subject,
-        html: emailWrapper(`
+        html: en ? mailEn.googleRoleEmail(firstName) : emailWrapper(`
           <h1 style="margin:0 0 16px;color:#0D2240;font-size:24px;font-weight:900;">
             ${firstName}, te falta un último paso
           </h1>

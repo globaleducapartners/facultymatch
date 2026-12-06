@@ -358,3 +358,11 @@ export const paymentFailedEmail = (name: string, settingsPath: string) => card(
   para("The payment for your Professional plan didn't go through — your card may have expired or your bank may have declined it. We'll retry automatically, but if the problem persists you could lose access to premium features.") +
   button(`${SITE}${settingsPath}`, "Update payment method"),
 );
+
+export const googleRoleSubject = (name: string) => `${name}, one last step to get into FacultyMatch`;
+export const googleRoleEmail = (name: string) => card(
+  title(`${name}, one last step to go`) +
+  para("You signed in to FacultyMatch with Google, but you didn't get to choose how you want to use it: as <strong>faculty</strong>, so institutions can find you, or as an <strong>institution</strong>, to search for faculty talent. It takes ten seconds, and then you can build your profile.") +
+  button(`${SITE}/en/login`, "Finish my sign-up", ORANGE) +
+  note("Click “Continue with Google” and we'll take you straight to the last step. This is the only time we'll write to you about it: if you're no longer interested, you don't need to do anything."),
+);
