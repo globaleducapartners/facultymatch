@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Sparkles, AlertTriangle, Check, X, Loader2 } from "lucide-react";
 import type { CvWizardPrefill } from "@/lib/cv-import-mapping";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
 import {
   buildCvSuggestions, mergeSuggestionPayloads,
   type CurrentProfileSnapshot, type CvSuggestion, type CvSuggestionPayload,
@@ -21,7 +23,7 @@ const D = {
   amber: "#B45309", amberBg: "#FFFBEB", amberBorder: "#FDE68A",
 };
 
-const KIND_LABEL: Record<CvSuggestion["kind"], string> = {
+const KIND_LABEL: Record<CvSuggestion["kind"], Phrase> = {
   nuevo: "Nuevo",
   mejora: "Propuesta de mejora",
   "añadir": "Añadir",
@@ -37,6 +39,7 @@ interface Props {
 }
 
 export function CvImproveModal({ userId, current, verified, onClose, onApply }: Props) {
+  const { t, tv } = useI18n();
   const [stage, setStage] = useState<"upload" | "compare" | "done">("upload");
   const [suggestions, setSuggestions] = useState<CvSuggestion[]>([]);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
@@ -62,7 +65,7 @@ export function CvImproveModal({ userId, current, verified, onClose, onApply }: 
       setDoneInfo({ changed: res.changed, estado: res.estado });
       setStage("done");
     } catch {
-      setError("No se han podido guardar los cambios. Inténtalo de nuevo.");
+      setError(t("No se han podido guardar los cambios. Inténtalo de nuevo."));
     } finally {
       setSaving(false);
     }
@@ -70,32 +73,31 @@ export function CvImproveModal({ userId, current, verified, onClose, onApply }: 
 
   return (
     <div
-      role="dialog" aria-modal="true" aria-label="Mejorar mi perfil con IA"
+      role="dialog" aria-modal="true" aria-label={t("Mejorar mi perfil con IA")}
       style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(7,19,38,0.55)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "5vh 16px", overflowY: "auto" }}
     >
       <div style={{ width: "100%", maxWidth: 640, background: D.white, borderRadius: 16, padding: 28, fontFamily: SANS, position: "relative" }}>
-        <button onClick={onClose} aria-label="Cerrar" style={{ position: "absolute", top: 16, right: 16, background: "none", border: "none", cursor: "pointer", color: D.muted }}>
+        <button onClick={onClose} aria-label={t("Cerrar")} style={{ position: "absolute", top: 16, right: 16, background: "none", border: "none", cursor: "pointer", color: D.muted }}>
           <X size={18} />
         </button>
 
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
           <Sparkles size={20} color={D.blue} />
-          <h2 style={{ fontSize: 19, fontWeight: 800, color: D.ink, letterSpacing: "-0.03em", margin: 0 }}>Mejorar mi perfil con IA</h2>
+          <h2 style={{ fontSize: 19, fontWeight: 800, color: D.ink, letterSpacing: "-0.03em", margin: 0 }}>{t("Mejorar mi perfil con IA")}</h2>
         </div>
 
         {stage === "upload" && (
           <>
             <p style={{ fontSize: 14, color: D.muted, lineHeight: 1.6, margin: "0 0 18px" }}>
-              Sube tu CV o el PDF de tu LinkedIn. Rellenamos lo que te falte y te proponemos mejoras; tú eliges qué cambiar.
-              No sustituimos nada de lo que ya has escrito. Tu CV solo se usa para esto y se borra al terminar la lectura.
+              {t("Sube tu CV o el PDF de tu LinkedIn. Rellenamos lo que te falte y te proponemos mejoras; tú eliges qué cambiar. No sustituimos nada de lo que ya has escrito. Tu CV solo se usa para esto y se borra al terminar la lectura.")}
             </p>
             <CvImportStep
               userId={userId}
               onConfirm={handleConfirm}
               onBack={onClose}
-              backLabel="Cancelar"
-              reviewNote="Revisa lo que hemos leído. En el siguiente paso eliges qué cambios aplicar; nada se guarda todavía."
-              confirmLabel="Ver cambios propuestos"
+              backLabel={t("Cancelar")}
+              reviewNote={t("Revisa lo que hemos leído. En el siguiente paso eliges qué cambios aplicar; nada se guarda todavía.")}
+              confirmLabel={t("Ver cambios propuestos")}
             />
           </>
         )}
@@ -105,14 +107,14 @@ export function CvImproveModal({ userId, current, verified, onClose, onApply }: 
             {suggestions.length === 0 ? (
               <>
                 <p style={{ fontSize: 14, color: D.muted, lineHeight: 1.6, margin: "0 0 20px" }}>
-                  Tu perfil ya contiene todo lo que hemos podido leer en tu CV. No hay nada nuevo que añadir.
+                  {t("Tu perfil ya contiene todo lo que hemos podido leer en tu CV. No hay nada nuevo que añadir.")}
                 </p>
-                <button onClick={onClose} style={primaryBtn}>Cerrar</button>
+                <button onClick={onClose} style={primaryBtn}>{t("Cerrar")}</button>
               </>
             ) : (
               <>
                 <p style={{ fontSize: 14, color: D.muted, lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Marca los cambios que quieres aplicar. Lo que ya tienes escrito no se borra: los campos nuevos se rellenan y las listas solo reciben lo que falta.
+                  {t("Marca los cambios que quieres aplicar. Lo que ya tienes escrito no se borra: los campos nuevos se rellenan y las listas solo reciben lo que falta.")}
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
                   {suggestions.map((s) => (
@@ -125,8 +127,8 @@ export function CvImproveModal({ userId, current, verified, onClose, onApply }: 
                       />
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <p style={{ fontSize: 12, fontWeight: 700, color: D.faint, margin: "0 0 3px" }}>
-                          {s.label} · {KIND_LABEL[s.kind]}
-                          {s.sensitive && verified && <span style={{ color: D.amber }}> · afecta a la verificación</span>}
+                          {tv(s.label)} · {t(KIND_LABEL[s.kind])}
+                          {s.sensitive && verified && <span style={{ color: D.amber }}> · {t("afecta a la verificación")}</span>}
                         </p>
                         {s.current && (
                           <p style={{ fontSize: 12.5, color: D.muted, margin: "0 0 3px", whiteSpace: "pre-line", textDecoration: s.kind === "mejora" ? "line-through" : "none" }}>
@@ -134,7 +136,7 @@ export function CvImproveModal({ userId, current, verified, onClose, onApply }: 
                           </p>
                         )}
                         <p style={{ fontSize: 13.5, color: D.ink, margin: 0, whiteSpace: "pre-line" }}>
-                          {s.proposed.length > 400 ? s.proposed.slice(0, 400) + "…" : s.proposed}
+                          {s.proposed.length > 400 ? s.proposed.slice(0, 400) + "…" : tv(s.proposed)}
                         </p>
                       </div>
                     </label>
@@ -145,7 +147,7 @@ export function CvImproveModal({ userId, current, verified, onClose, onApply }: 
                   <div style={{ display: "flex", gap: 10, alignItems: "flex-start", background: D.amberBg, border: `1px solid ${D.amberBorder}`, borderRadius: 10, padding: "12px 14px", marginBottom: 16 }}>
                     <AlertTriangle size={16} color={D.amber} style={{ flexShrink: 0, marginTop: 2 }} />
                     <p style={{ fontSize: 12.5, color: D.amber, lineHeight: 1.55, margin: 0 }}>
-                      Has marcado cambios en campos que verificamos. Si los aplicas, tu perfil volverá a revisión y no aparecerá en el directorio hasta que nuestro equipo lo confirme de nuevo.
+                      {t("Has marcado cambios en campos que verificamos. Si los aplicas, tu perfil volverá a revisión y no aparecerá en el directorio hasta que nuestro equipo lo confirme de nuevo.")}
                     </p>
                   </div>
                 )}
@@ -153,9 +155,9 @@ export function CvImproveModal({ userId, current, verified, onClose, onApply }: 
                 {error && <p style={{ fontSize: 13, color: "#B91C1C", margin: "0 0 12px" }}>{error}</p>}
 
                 <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-                  <button onClick={onClose} disabled={saving} style={secondaryBtn}>Cancelar</button>
+                  <button onClick={onClose} disabled={saving} style={secondaryBtn}>{t("Cancelar")}</button>
                   <button onClick={apply} disabled={saving || selected.length === 0} style={{ ...primaryBtn, opacity: saving || selected.length === 0 ? 0.55 : 1 }}>
-                    {saving ? <><Loader2 size={15} className="animate-spin" /> Guardando…</> : <><Check size={15} /> Aplicar {selected.length} {selected.length === 1 ? "cambio" : "cambios"}</>}
+                    {saving ? <><Loader2 size={15} className="animate-spin" /> {t("Guardando…")}</> : <><Check size={15} /> {t("Aplicar")} {selected.length} {selected.length === 1 ? t("cambio") : t("cambios")}</>}
                   </button>
                 </div>
               </>
@@ -166,14 +168,14 @@ export function CvImproveModal({ userId, current, verified, onClose, onApply }: 
         {stage === "done" && (
           <>
             <p style={{ fontSize: 15, color: D.ink, fontWeight: 700, margin: "0 0 6px" }}>
-              {doneInfo && doneInfo.changed > 0 ? "¡Listo! Tu perfil se ha actualizado." : "No se ha cambiado nada."}
+              {doneInfo && doneInfo.changed > 0 ? t("¡Listo! Tu perfil se ha actualizado.") : t("No se ha cambiado nada.")}
             </p>
             {doneInfo?.estado === "en_revision" && verified && (
               <p style={{ fontSize: 13.5, color: D.muted, lineHeight: 1.6, margin: "0 0 18px" }}>
-                Como has modificado campos verificados, tu perfil está de nuevo en revisión. Te avisaremos cuando quede confirmado.
+                {t("Como has modificado campos verificados, tu perfil está de nuevo en revisión. Te avisaremos cuando quede confirmado.")}
               </p>
             )}
-            <button onClick={() => { window.location.href = "/app/faculty/profile?saved=1"; }} style={primaryBtn}>Ver mi perfil</button>
+            <button onClick={() => { window.location.href = "/app/faculty/profile?saved=1"; }} style={primaryBtn}>{t("Ver mi perfil")}</button>
           </>
         )}
       </div>

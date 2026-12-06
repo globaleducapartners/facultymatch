@@ -6,6 +6,7 @@ import { FileText, Upload, X, CheckCircle2, Loader2, AlertCircle } from "lucide-
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface CVUploadProps {
   facultyId: string;
@@ -13,6 +14,7 @@ interface CVUploadProps {
 }
 
 export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
+  const { t, locale } = useI18n();
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -26,13 +28,13 @@ export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
     // Validate file type (PDF, DOCX)
     const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     if (!allowedTypes.includes(file.type)) {
-      setError("Solo se permiten archivos PDF o DOCX.");
+      setError(t("Solo se permiten archivos PDF o DOCX."));
       return;
     }
 
     // Validate size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      setError("El archivo es demasiado grande (máximo 5MB).");
+      setError(t("El archivo es demasiado grande (máximo 5MB)."));
       return;
     }
 
@@ -78,7 +80,7 @@ export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
 
     } catch (err: any) {
       console.error("Upload error:", err);
-      setError(err.message || "Error al subir el archivo.");
+      setError(err.message || t("Error al subir el archivo."));
       setUploading(false);
     }
   };
@@ -109,7 +111,7 @@ export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
               <div>
                 <p className="text-sm font-bold text-fm-navy">{doc.name}</p>
                 <p className="text-[10px] text-gray-400 font-medium">
-                  {new Date(doc.created_at).toLocaleDateString()}
+                  {new Date(doc.created_at).toLocaleDateString(locale === "en" ? "en-US" : "es-ES")}
                 </p>
               </div>
             </div>
@@ -136,8 +138,8 @@ export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
               <Upload size={24} className="text-gray-300 group-hover:text-fm-blue transition-all" />
             </div>
             <div className="space-y-1 px-8">
-              <p className="text-fm-navy font-bold">Haz clic para subir tu Curriculum</p>
-              <p className="text-gray-500 text-xs font-medium">PDF o DOCX hasta 5MB</p>
+              <p className="text-fm-navy font-bold">{t("Haz clic para subir tu Curriculum")}</p>
+              <p className="text-gray-500 text-xs font-medium">{t("PDF o DOCX hasta 5MB")}</p>
             </div>
           </div>
         </label>
@@ -148,7 +150,7 @@ export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
           </div>
           <div className="space-y-3 px-12">
             <div className="flex items-center justify-between text-[10px] font-bold text-fm-blue">
-              <span>Subiendo archivo...</span>
+              <span>{t("Subiendo archivo...")}</span>
               <span>{progress}%</span>
             </div>
             <Progress value={progress} className="h-1.5 bg-white" />

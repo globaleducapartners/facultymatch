@@ -1,6 +1,9 @@
 "use client";
 
-const AVAIL: Record<string, string> = {
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
+
+const AVAIL: Record<string, Phrase> = {
   open:          "Disponible ahora",
   next_semester: "Próximo semestre",
   occasional:    "Asignaturas puntuales",
@@ -9,7 +12,7 @@ const AVAIL: Record<string, string> = {
   not_available: "No disponible",
 };
 
-const LEVEL_LABEL: Record<string, string> = {
+const LEVEL_LABEL: Record<string, Phrase> = {
   grado:         "Grado",
   master:        "Máster",
   doctorado:     "Doctorado",
@@ -29,11 +32,12 @@ export function PrintProfileClient({
   expertise: any[];
   userEmail: string;
 }) {
-  const name = profile?.full_name || "Docente";
+  const { t, tv, locale } = useI18n();
+  const name = profile?.full_name || t("Docente");
   const headline = faculty?.headline || "";
   const bio = faculty?.bio || "";
   const location = faculty?.location || faculty?.country || "";
-  const avail = AVAIL[faculty?.availability] || faculty?.availability || "";
+  const avail = AVAIL[faculty?.availability] ? t(AVAIL[faculty?.availability]) : faculty?.availability || "";
   const isPhd = faculty?.is_phd;
   const aneca = faculty?.aneca_accreditation || "";
   const langs: any[] = faculty?.languages || [];
@@ -47,7 +51,7 @@ export function PrintProfileClient({
   const research = faculty?.research_publications || "";
   const orcid = faculty?.orcid_id || "";
   const scholar = faculty?.google_scholar_id || "";
-  const today = new Date().toLocaleDateString("es-ES", { year: "numeric", month: "long", day: "numeric" });
+  const today = new Date().toLocaleDateString(locale === "en" ? "en-US" : "es-ES", { year: "numeric", month: "long", day: "numeric" });
 
   const initials = name.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase();
 
@@ -70,21 +74,21 @@ export function PrintProfileClient({
       {/* Screen: print action bar */}
       <div className="no-print mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#0D2240]">Vista previa del CV</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Así se verá tu perfil impreso. Usa el botón para descargar en PDF.</p>
+          <h1 className="text-xl font-bold text-[#0D2240]">{t("Vista previa del CV")}</h1>
+          <p className="text-sm text-gray-500 mt-0.5">{t("Así se verá tu perfil impreso. Usa el botón para descargar en PDF.")}</p>
         </div>
         <div className="flex gap-3">
           <button
             onClick={() => window.history.back()}
             style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid #D8E2EF", background: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer", color: "#374151" }}
           >
-            ← Volver al perfil
+            {t("← Volver al perfil")}
           </button>
           <button
             onClick={() => window.print()}
             style={{ padding: "10px 22px", borderRadius: 8, border: "none", background: "#1B4FD8", color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}
           >
-            ⬇ Descargar PDF
+            {t("⬇ Descargar PDF")}
           </button>
         </div>
       </div>
@@ -135,18 +139,18 @@ export function PrintProfileClient({
 
             {/* Bio */}
             {bio && (
-              <Section title="Sobre mí">
+              <Section title={t("Sobre mí")}>
                 <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7, color: "#374151" }}>{bio}</p>
               </Section>
             )}
 
             {/* Experience / History */}
             {(years > 0 || history.length > 0) && (
-              <Section title="Experiencia docente">
-                {years > 0 && <p style={{ margin: "0 0 10px", fontSize: 13, color: "#374151" }}><strong>{years} años</strong> de experiencia docente</p>}
+              <Section title={t("Experiencia docente")}>
+                {years > 0 && <p style={{ margin: "0 0 10px", fontSize: 13, color: "#374151" }}><strong>{years} {t("años")}</strong> {t("de experiencia docente")}</p>}
                 {history.map((h: any, i: number) => (
                   <div key={i} style={{ marginBottom: 10, paddingLeft: 12, borderLeft: "2px solid #1B4FD8" }}>
-                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#0C1018" }}>{h.institution || h.name || "Institución"}</p>
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#0C1018" }}>{h.institution || h.name || t("Institución")}</p>
                     {(h.role || h.subject) && <p style={{ margin: "2px 0 0", fontSize: 12, color: "#6B7280" }}>{[h.role, h.subject].filter(Boolean).join(" · ")}</p>}
                     {(h.start || h.year) && <p style={{ margin: "2px 0 0", fontSize: 11, color: "#9CA3AF" }}>{h.start || h.year}{h.end ? ` – ${h.end}` : ""}</p>}
                   </div>
@@ -156,10 +160,10 @@ export function PrintProfileClient({
 
             {/* Formación */}
             {degrees.length > 0 && (
-              <Section title="Formación académica">
+              <Section title={t("Formación académica")}>
                 {degrees.map((d: any, i: number) => (
                   <div key={i} style={{ marginBottom: 10, paddingLeft: 12, borderLeft: "2px solid #E9A030" }}>
-                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#0C1018" }}>{d.title || d.degree || "Titulación"}</p>
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#0C1018" }}>{d.title || d.degree || t("Titulación")}</p>
                     {d.institution && <p style={{ margin: "2px 0 0", fontSize: 12, color: "#6B7280" }}>{d.institution}</p>}
                     {d.year && <p style={{ margin: "2px 0 0", fontSize: 11, color: "#9CA3AF" }}>{d.year}</p>}
                   </div>
@@ -169,8 +173,8 @@ export function PrintProfileClient({
 
             {/* Research */}
             {(aneca || research || orcid || scholar) && (
-              <Section title="Investigación y acreditaciones">
-                {aneca && <p style={{ margin: "0 0 6px", fontSize: 13, color: "#374151" }}><strong>Acreditación ANECA:</strong> {aneca}</p>}
+              <Section title={t("Investigación y acreditaciones")}>
+                {aneca && <p style={{ margin: "0 0 6px", fontSize: 13, color: "#374151" }}><strong>{t("Acreditación ANECA:")}</strong> {aneca}</p>}
                 {orcid && <p style={{ margin: "0 0 4px", fontSize: 12, color: "#6B7280" }}>ORCID: {orcid}</p>}
                 {scholar && <p style={{ margin: "0 0 4px", fontSize: 12, color: "#6B7280" }}>Google Scholar ID: {scholar}</p>}
                 {research && <p style={{ margin: "8px 0 0", fontSize: 13, color: "#374151", lineHeight: 1.6 }}>{research}</p>}
@@ -182,7 +186,7 @@ export function PrintProfileClient({
           <div>
 
             {/* Contact */}
-            <Section title="Contacto">
+            <Section title={t("Contacto")}>
               {userEmail && <ContactItem icon="" text={userEmail} />}
               {phone && <ContactItem icon="" text={phone} />}
               {linkedin && <ContactItem icon="" text={linkedin.replace("https://", "")} />}
@@ -191,11 +195,11 @@ export function PrintProfileClient({
 
             {/* Idiomas */}
             {langs.length > 0 && (
-              <Section title="Idiomas">
+              <Section title={t("Idiomas")}>
                 {langs.map((l: any, i: number) => (
                   <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: "#0C1018" }}>{l.language || l.name}</span>
-                    {l.level && <span style={{ fontSize: 11, color: "#6B7280", background: "#F2F6FC", padding: "1px 6px", borderRadius: 4 }}>{l.level}</span>}
+                    <span style={{ fontSize: 12, fontWeight: 600, color: "#0C1018" }}>{tv(l.language || l.name)}</span>
+                    {l.level && <span style={{ fontSize: 11, color: "#6B7280", background: "#F2F6FC", padding: "1px 6px", borderRadius: 4 }}>{tv(l.level)}</span>}
                   </div>
                 ))}
               </Section>
@@ -203,11 +207,11 @@ export function PrintProfileClient({
 
             {/* Especialidades */}
             {expertise.length > 0 && (
-              <Section title="Especialidades">
+              <Section title={t("Especialidades")}>
                 {expertise.map((e: any, i: number) => (
                   <div key={i} style={{ marginBottom: 6 }}>
                     <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#0C1018" }}>{e.area}</p>
-                    {e.level && <p style={{ margin: "1px 0 0", fontSize: 11, color: "#6B7280" }}>{LEVEL_LABEL[e.level] || e.level}</p>}
+                    {e.level && <p style={{ margin: "1px 0 0", fontSize: 11, color: "#6B7280" }}>{LEVEL_LABEL[e.level] ? t(LEVEL_LABEL[e.level]) : e.level}</p>}
                   </div>
                 ))}
               </Section>
@@ -223,7 +227,7 @@ export function PrintProfileClient({
             </div>
             <span style={{ fontSize: 11, fontWeight: 700, color: "#6B7280" }}>FacultyMatch · facultymatch.app</span>
           </div>
-          <span style={{ fontSize: 10, color: "#9CA3AF" }}>Generado el {today}</span>
+          <span style={{ fontSize: 10, color: "#9CA3AF" }}>{t("Generado el")} {today}</span>
         </div>
       </div>
     </>

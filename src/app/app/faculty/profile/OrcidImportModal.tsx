@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { X, Check, Loader2, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -66,6 +67,7 @@ type Step = "input" | "loading" | "review" | "saving" | "done" | "error";
 // ─── Component ──────────────────────────────────────────────────────────────
 
 export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Props) {
+  const { t, locale } = useI18n();
   const [step, setStep] = useState<Step>("input");
   const [orcid, setOrcid] = useState(facultyProfile?.orcid_id || "");
   const [orcidError, setOrcidError] = useState("");
@@ -93,7 +95,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
   const handleImport = useCallback(async () => {
     const trimmed = orcid.trim();
     if (!ORCID_REGEX.test(trimmed)) {
-      setOrcidError('El formato debe ser "0000-0000-0000-0000"');
+      setOrcidError(t("El formato debe ser \"0000-0000-0000-0000\""));
       return;
     }
     setOrcidError("");
@@ -109,7 +111,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
       const data = await res.json();
 
       if (!res.ok) {
-        setErrorMsg(data.error || data.details || "Error al importar datos");
+        setErrorMsg(data.error || data.details || t("Error al importar datos"));
         setStep("error");
         return;
       }
@@ -117,10 +119,10 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
       setImportData(data as OrcidImportData);
       setStep("review");
     } catch (e) {
-      setErrorMsg(e instanceof Error ? e.message : "Error de conexión");
+      setErrorMsg(e instanceof Error ? e.message : t("Error de conexión"));
       setStep("error");
     }
-  }, [orcid]);
+  }, [orcid, t]);
 
   const handleConfirm = useCallback(async () => {
     if (!importData) return;
@@ -140,10 +142,10 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
       });
       setStep("done");
     } catch (e) {
-      setErrorMsg(e instanceof Error ? e.message : "Error al guardar");
+      setErrorMsg(e instanceof Error ? e.message : t("Error al guardar"));
       setStep("error");
     }
-  }, [importData, orcid, saveAfiliaciones, saveTitulos, savePublicaciones, saveCitas, saveTemas, institutionChoice, degreesChoice, onSave]);
+  }, [importData, orcid, saveAfiliaciones, saveTitulos, savePublicaciones, saveCitas, saveTemas, institutionChoice, degreesChoice, onSave, t]);
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
@@ -176,7 +178,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
               </svg>
             </div>
             <span style={{ fontSize: 18, fontWeight: 800, color: D.ink, letterSpacing: "-0.03em" }}>
-              Importar desde ORCID
+              {t("Importar desde ORCID")}
             </span>
           </div>
           {step !== "saving" && (
@@ -190,8 +192,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
         {step === "input" && (
           <div>
             <p style={{ fontSize: 13, color: D.muted, lineHeight: 1.6, marginBottom: 20 }}>
-              Introduce tu ORCID iD para importar automáticamente tu trayectoria académica y profesional desde ORCID y OpenAlex.
-              Los datos se mostrarán para que los revises antes de guardarlos.
+              {t("Introduce tu ORCID iD para importar automáticamente tu trayectoria académica y profesional desde ORCID y OpenAlex. Los datos se mostrarán para que los revises antes de guardarlos.")}
             </p>
             <div style={{ display: "flex", gap: 10 }}>
               <div style={{ flex: 1 }}>
@@ -220,12 +221,12 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
                   whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6,
                 }}
               >
-                Importar mi trayectoria
+                {t("Importar mi trayectoria")}
               </button>
             </div>
             <p style={{ fontSize: 11, color: D.faint, marginTop: 12 }}>
-              Los datos se obtienen de las APIs públicas de{" "}
-              <a href="https://orcid.org" target="_blank" rel="noopener noreferrer" style={{ color: D.blue }}>ORCID</a> y{" "}
+              {t("Los datos se obtienen de las APIs públicas de")}{" "}
+              <a href="https://orcid.org" target="_blank" rel="noopener noreferrer" style={{ color: D.blue }}>ORCID</a> {t("y")}{" "}
               <a href="https://openalex.org" target="_blank" rel="noopener noreferrer" style={{ color: D.blue }}>OpenAlex</a>.
             </p>
           </div>
@@ -235,8 +236,8 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
         {step === "loading" && (
           <div style={{ textAlign: "center", padding: "40px 20px" }}>
             <Loader2 size={36} color={D.blue} style={{ animation: "spin 1s linear infinite", margin: "0 auto 16px" }} />
-            <p style={{ fontSize: 14, fontWeight: 700, color: D.ink, marginBottom: 8 }}>Importando tu trayectoria…</p>
-            <p style={{ fontSize: 13, color: D.muted }}>Consultando ORCID y OpenAlex</p>
+            <p style={{ fontSize: 14, fontWeight: 700, color: D.ink, marginBottom: 8 }}>{t("Importando tu trayectoria…")}</p>
+            <p style={{ fontSize: 13, color: D.muted }}>{t("Consultando ORCID y OpenAlex")}</p>
             <style>{`@keyframes spin { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }`}</style>
           </div>
         )}
@@ -251,7 +252,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
             }}>
               <AlertCircle size={18} color={D.red} style={{ flexShrink: 0, marginTop: 1 }} />
               <div>
-                <p style={{ fontSize: 14, fontWeight: 700, color: D.red, margin: 0 }}>Error al importar</p>
+                <p style={{ fontSize: 14, fontWeight: 700, color: D.red, margin: 0 }}>{t("Error al importar")}</p>
                 <p style={{ fontSize: 13, color: D.red, marginTop: 4 }}>{errorMsg}</p>
               </div>
             </div>
@@ -263,7 +264,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
                 fontSize: 14, fontWeight: 700, cursor: "pointer",
               }}
             >
-              Volver a intentar
+              {t("Volver a intentar")}
             </button>
           </div>
         )}
@@ -277,7 +278,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
               marginBottom: 20, border: `1px solid ${D.border}`,
             }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: D.faint, marginBottom: 4 }}>
-                Nombre detectado
+                {t("Nombre detectado")}
               </div>
               <div style={{ fontSize: 16, fontWeight: 800, color: D.ink }}>
                 {importData.nombre_completo}
@@ -286,14 +287,14 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
 
             {/* Sections to import */}
             <p style={{ fontSize: 12, fontWeight: 700, color: D.muted, marginBottom: 12, }}>
-              Selecciona los datos que quieres importar
+              {t("Selecciona los datos que quieres importar")}
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {/* Afiliaciones */}
               {importData.afiliaciones.length > 0 && (
                 <ReviewSection
-                  title="Afiliaciones laborales"
+                  title={t("Afiliaciones laborales")}
                   count={importData.afiliaciones.length}
                   checked={saveAfiliaciones}
                   onToggle={() => setSaveAfiliaciones(!saveAfiliaciones)}
@@ -311,7 +312,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
                     }}>
                       <div style={{ fontSize: 13, fontWeight: 700, color: D.ink }}>{a.institucion}</div>
                       <div style={{ fontSize: 12, color: D.muted, marginTop: 2 }}>
-                        {a.fecha_inicio ? `${a.fecha_inicio.substring(0, 4)}` : "—"} {a.fecha_fin ? `- ${a.fecha_fin.substring(0, 4)}` : "- Presente"}
+                        {a.fecha_inicio ? `${a.fecha_inicio.substring(0, 4)}` : "—"} {a.fecha_fin ? `- ${a.fecha_fin.substring(0, 4)}` : `- ${t("Presente")}`}
                       </div>
                     </div>
                   ))}
@@ -321,7 +322,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
               {/* Títulos */}
               {importData.titulos.length > 0 && (
                 <ReviewSection
-                  title="Títulos académicos"
+                  title={t("Títulos académicos")}
                   count={importData.titulos.length}
                   checked={saveTitulos}
                   onToggle={() => setSaveTitulos(!saveTitulos)}
@@ -330,16 +331,16 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
                   hasConflict={hasExistingDegrees}
                   conflictChoice={degreesChoice}
                   onConflictChoice={setDegreesChoice}
-                  existingValue={hasExistingDegrees ? `${(facultyProfile?.degrees as any[]).length} títulos guardados` : undefined}
-                  importedValue={`${importData.titulos.length} títulos desde ORCID`}
+                  existingValue={hasExistingDegrees ? `${(facultyProfile?.degrees as any[]).length} ${t("títulos guardados")}` : undefined}
+                  importedValue={`${importData.titulos.length} ${t("títulos desde ORCID")}`}
                 >
-                  {importData.titulos.map((t, i) => (
+                  {importData.titulos.map((deg, i) => (
                     <div key={i} style={{
                       padding: "8px 0", borderBottom: i < importData.titulos.length - 1 ? `1px solid ${D.border}` : "none",
                     }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: D.ink }}>{t.titulo || "Titulación"}</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: D.ink }}>{deg.titulo || t("Titulación")}</div>
                       <div style={{ fontSize: 12, color: D.muted, marginTop: 2 }}>
-                        {t.institucion} {t.anio ? `· ${t.anio}` : ""}
+                        {deg.institucion} {deg.anio ? `· ${deg.anio}` : ""}
                       </div>
                     </div>
                   ))}
@@ -349,35 +350,35 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
               {/* Publicaciones */}
               {importData.publicaciones_count > 0 && (
                 <ReviewToggle
-                  title="Publicaciones"
+                  title={t("Publicaciones")}
                   checked={savePublicaciones}
                   onToggle={() => setSavePublicaciones(!savePublicaciones)}
                 >
                   <span style={{ fontSize: 22, fontWeight: 900, color: D.blue }}>
-                    {importData.publicaciones_count.toLocaleString()}
+                    {importData.publicaciones_count.toLocaleString(locale === "en" ? "en-US" : "es-ES")}
                   </span>
-                  <span style={{ fontSize: 13, color: D.muted, marginLeft: 6 }}>publicaciones en OpenAlex</span>
+                  <span style={{ fontSize: 13, color: D.muted, marginLeft: 6 }}>{t("publicaciones en OpenAlex")}</span>
                 </ReviewToggle>
               )}
 
               {/* Citas */}
               {importData.citas_count > 0 && (
                 <ReviewToggle
-                  title="Citas"
+                  title={t("Citas")}
                   checked={saveCitas}
                   onToggle={() => setSaveCitas(!saveCitas)}
                 >
                   <span style={{ fontSize: 22, fontWeight: 900, color: D.green }}>
-                    {importData.citas_count.toLocaleString()}
+                    {importData.citas_count.toLocaleString(locale === "en" ? "en-US" : "es-ES")}
                   </span>
-                  <span style={{ fontSize: 13, color: D.muted, marginLeft: 6 }}>citas en OpenAlex</span>
+                  <span style={{ fontSize: 13, color: D.muted, marginLeft: 6 }}>{t("citas en OpenAlex")}</span>
                 </ReviewToggle>
               )}
 
               {/* Temas */}
               {importData.temas_investigacion.length > 0 && (
                 <ReviewToggle
-                  title="Temas de investigación"
+                  title={t("Temas de investigación")}
                   count={importData.temas_investigacion.length}
                   checked={saveTemas}
                   onToggle={() => setSaveTemas(!saveTemas)}
@@ -406,9 +407,9 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
               }}>
                 <AlertCircle size={18} color="#EA580C" style={{ flexShrink: 0, marginTop: 1 }} />
                 <div>
-                  <p style={{ fontSize: 14, fontWeight: 700, color: "#9A3412", margin: 0 }}>Sin datos públicos</p>
+                  <p style={{ fontSize: 14, fontWeight: 700, color: "#9A3412", margin: 0 }}>{t("Sin datos públicos")}</p>
                   <p style={{ fontSize: 13, color: "#9A3412", marginTop: 4 }}>
-                    Este ORCID tiene datos básicos de nombre pero no se encontraron afiliaciones, títulos, publicaciones ni temas de investigación públicos.
+                    {t("Este ORCID tiene datos básicos de nombre pero no se encontraron afiliaciones, títulos, publicaciones ni temas de investigación públicos.")}
                   </p>
                 </div>
               </div>
@@ -427,7 +428,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
                   opacity: importData.afiliaciones.length === 0 && importData.titulos.length === 0 && importData.publicaciones_count === 0 && importData.citas_count === 0 && importData.temas_investigacion.length === 0 ? 0.5 : 1,
                 }}
               >
-                <Check size={15} /> Confirmar e importar
+                <Check size={15} /> {t("Confirmar e importar")}
               </button>
               <button
                 onClick={onClose}
@@ -437,7 +438,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
                   color: D.muted, cursor: "pointer",
                 }}
               >
-                Cancelar
+                {t("Cancelar")}
               </button>
             </div>
           </div>
@@ -447,7 +448,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
         {step === "saving" && (
           <div style={{ textAlign: "center", padding: "40px 20px" }}>
             <Loader2 size={36} color={D.blue} style={{ animation: "spin 1s linear infinite", margin: "0 auto 16px" }} />
-            <p style={{ fontSize: 14, fontWeight: 700, color: D.ink, marginBottom: 8 }}>Guardando datos seleccionados…</p>
+            <p style={{ fontSize: 14, fontWeight: 700, color: D.ink, marginBottom: 8 }}>{t("Guardando datos seleccionados…")}</p>
           </div>
         )}
 
@@ -462,10 +463,10 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
               <Check size={28} color={D.green} />
             </div>
             <p style={{ fontSize: 16, fontWeight: 800, color: D.ink, marginBottom: 8 }}>
-              Datos importados correctamente
+              {t("Datos importados correctamente")}
             </p>
             <p style={{ fontSize: 13, color: D.muted, marginBottom: 24 }}>
-              Tu perfil ha sido actualizado con los datos seleccionados.
+              {t("Tu perfil ha sido actualizado con los datos seleccionados.")}
             </p>
             <button
               onClick={onClose}
@@ -476,7 +477,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
               }}
             >
               <Check size={15} style={{ marginRight: 6, verticalAlign: "middle" }} />
-              Cerrar
+              {t("Cerrar")}
             </button>
           </div>
         )}
@@ -504,6 +505,7 @@ function ReviewSection({
   importedValue?: string;
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <div style={{
       border: `1px solid ${D.border}`, borderRadius: 12, overflow: "hidden",
@@ -543,13 +545,13 @@ function ReviewSection({
               padding: "10px 12px", marginBottom: 10,
             }}>
               <p style={{ fontSize: 11, fontWeight: 700, color: "#9A3412", marginBottom: 8 }}>
-                Ya tienes datos guardados en este campo. ¿Qué deseas hacer?
+                {t("Ya tienes datos guardados en este campo. ¿Qué deseas hacer?")}
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {([
-                  { value: "import" as const, label: "Usar datos de ORCID" },
-                  { value: "existing" as const, label: "Conservar mis datos actuales" },
-                  { value: "merge" as const, label: "Combinar ambos" },
+                  { value: "import" as const, label: t("Usar datos de ORCID") },
+                  { value: "existing" as const, label: t("Conservar mis datos actuales") },
+                  { value: "merge" as const, label: t("Combinar ambos") },
                 ]).map((opt) => (
                   <label key={opt.value} style={{
                     display: "flex", alignItems: "center", gap: 8, padding: "4px 0",
@@ -575,7 +577,7 @@ function ReviewSection({
       {isExpanded && !checked && (
         <div style={{ padding: "0 14px 12px 44px" }}>
           <p style={{ fontSize: 12, color: D.faint, fontStyle: "italic" }}>
-            Este campo no se importará.
+            {t("Este campo no se importará.")}
           </p>
         </div>
       )}

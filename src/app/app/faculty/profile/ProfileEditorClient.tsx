@@ -10,11 +10,12 @@ const OrcidImportModal = dynamic(() => import("./OrcidImportModal").then((m) => 
 import { saveOrcidImport, applyCvSuggestions } from "./actions";
 // Mientras se descarga, el recuadro ya está en pantalla: nunca se ve un hueco vacío.
 function CvModalLoading() {
+  const { t } = useI18n();
   return (
-    <div role="dialog" aria-label="Mejorar mi perfil con IA" style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(7,19,38,0.55)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "5vh 16px" }}>
+    <div role="dialog" aria-label={t("Mejorar mi perfil con IA")} style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(7,19,38,0.55)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "5vh 16px" }}>
       <div style={{ width: "100%", maxWidth: 640, background: "#fff", borderRadius: 16, padding: 28, fontFamily: "'Inter', system-ui, sans-serif" }}>
-        <h2 style={{ fontSize: 19, fontWeight: 800, color: "#0C1018", letterSpacing: "-0.03em", margin: "0 0 20px" }}>Mejorar mi perfil con IA</h2>
-        <p style={{ fontSize: 14, color: "#5B6B85", margin: "0 0 16px" }}>Preparando…</p>
+        <h2 style={{ fontSize: 19, fontWeight: 800, color: "#0C1018", letterSpacing: "-0.03em", margin: "0 0 20px" }}>{t("Mejorar mi perfil con IA")}</h2>
+        <p style={{ fontSize: 14, color: "#5B6B85", margin: "0 0 16px" }}>{t("Preparando…")}</p>
         <div style={{ height: 120, borderRadius: 12, background: "#F2F6FC" }} />
       </div>
     </div>
@@ -48,6 +49,9 @@ import { InstitutionsTaughtEditor } from "@/components/profile/InstitutionsTaugh
 import { CVUpload } from "@/components/profile/CVUpload";
 import { InstitutionSelector } from "@/components/profile/InstitutionSelector";
 import { getDocumentUrl } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { unescoLabel } from "@/lib/unesco-en";
+import type { Phrase } from "@/lib/i18n";
 
 // ─── Design tokens ─────────────────────────────────────────────────────────────
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
@@ -79,7 +83,17 @@ const lbl: React.CSSProperties = {
   color: D.faint, display: "block", marginBottom: 6,
 };
 
-const AVAIL_LABELS: Record<string, { label: string; color: string; bg: string }> = {
+// Nivel académico guardado → texto en español (el que tiene traducción)
+const ACADEMIC_ES: Record<string, string> = {
+  Grado: "Grado / Licenciatura", Master: "Máster", Doctorado: "Doctorado (PhD)",
+  Postdoctorado: "Postdoctorado", Catedratico: "Catedrático",
+};
+
+const PREFERRED_ES: Record<string, string> = {
+  email: "Por email", whatsapp: "Por WhatsApp", linkedin: "Por LinkedIn", platform: "Solo plataforma",
+};
+
+const AVAIL_LABELS: Record<string, { label: Phrase; color: string; bg: string }> = {
   open:          { label: "Disponible ahora",     color: D.green,   bg: D.greenBg },
   next_semester: { label: "Próximo semestre",      color: "#0891B2", bg: "#EFF9FF" },
   occasional:    { label: "Asignaturas puntuales", color: "#7C3AED", bg: "#F5F3FF" },
@@ -118,12 +132,13 @@ function SectionCard({
   icon, title, isEditing, onToggleEdit, children, form,
 }: {
   icon: React.ReactNode;
-  title: string;
+  title: Phrase;
   isEditing: boolean;
   onToggleEdit: () => void;
   children: React.ReactNode;
   form: React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <div style={{
       background: D.white, border: `1px solid ${D.border}`,
@@ -144,7 +159,7 @@ function SectionCard({
         <span style={{
           fontFamily: SANS, fontSize: 16, fontWeight: 800, color: D.ink,
           letterSpacing: "-0.02em", flex: 1,
-        }}>{title}</span>
+        }}>{t(title)}</span>
         <button
           onClick={onToggleEdit}
           style={{
@@ -157,7 +172,7 @@ function SectionCard({
           }}
         >
           {isEditing ? <X size={13} /> : <Pencil size={13} />}
-          {isEditing ? "Cancelar" : "Editar"}
+          {isEditing ? t("Cancelar") : t("Editar")}
         </button>
       </div>
       {isEditing
@@ -169,24 +184,27 @@ function SectionCard({
 }
 
 // ─── Small helpers ─────────────────────────────────────────────────────────────
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: Phrase; children: React.ReactNode }) {
+  const { t } = useI18n();
   return (
     <div>
-      <label style={lbl}>{label}</label>
+      <label style={lbl}>{t(label)}</label>
       {children}
     </div>
   );
 }
 
-function EmptyState({ text }: { text: string }) {
+function EmptyState({ text }: { text: Phrase }) {
+  const { t } = useI18n();
   return (
     <p style={{ fontFamily: SANS, fontSize: 13, color: D.faint, fontStyle: "italic", margin: "12px 0 0" }}>
-      {text}
+      {t(text)}
     </p>
   );
 }
 
-function SaveButton({ label = "Guardar cambios" }: { label?: string }) {
+function SaveButton({ label = "Guardar cambios" }: { label?: Phrase }) {
+  const { t } = useI18n();
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} style={{
@@ -197,8 +215,8 @@ function SaveButton({ label = "Guardar cambios" }: { label?: string }) {
       opacity: pending ? 0.6 : 1, transition: "opacity 0.2s",
     }}>
       {pending
-        ? <><span style={{ animation: "spin 1s linear infinite", display: "inline-block" }}>↻</span> Guardando…</>
-        : <><Check size={15} /> {label}</>
+        ? <><span style={{ animation: "spin 1s linear infinite", display: "inline-block" }}>↻</span> {t("Guardando…")}</>
+        : <><Check size={15} /> {t(label)}</>
       }
       <style>{`@keyframes spin { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }`}</style>
     </button>
@@ -211,6 +229,7 @@ export function ProfileEditorClient({
   saveBasicInfo, saveExperience, saveFormacion, saveLanguages,
   saveResearch, saveLinks, updateContactPreferences,
 }: Props) {
+  const { t, tv, locale } = useI18n();
   const [editingSection, setEditingSection] = useState<string | null>(null);
   const [bannerPickerOpen, setBannerPickerOpen] = useState(false);
   const [orcidImportOpen, setOrcidImportOpen] = useState(false);
@@ -259,7 +278,7 @@ export function ProfileEditorClient({
           display: "flex", alignItems: "center", gap: 10,
           fontFamily: SANS, fontSize: 14, fontWeight: 700, color: "#065F46",
         }}>
-          <CheckCircle2 size={16} color="#059669" /> Cambios guardados correctamente
+          <CheckCircle2 size={16} color="#059669" /> {t("Cambios guardados correctamente")}
         </div>
       )}
 
@@ -271,7 +290,7 @@ export function ProfileEditorClient({
           display: "flex", alignItems: "center", gap: 10,
           fontFamily: SANS, fontSize: 14, fontWeight: 700, color: "#991B1B",
         }}>
-          <AlertCircle size={16} color={D.red} /> No se pudo guardar. Inténtalo de nuevo.
+          <AlertCircle size={16} color={D.red} /> {t("No se pudo guardar. Inténtalo de nuevo.")}
         </div>
       )}
 
@@ -314,7 +333,7 @@ export function ProfileEditorClient({
                     cursor: "pointer",
                   }}
                 >
-                  Mejorar con IA
+                  {t("Mejorar con IA")}
                 </button>
                 <button
                   onClick={() => setBannerPickerOpen(true)}
@@ -327,7 +346,7 @@ export function ProfileEditorClient({
                     cursor: "pointer", backdropFilter: "blur(6px)",
                   }}
                 >
-                  <Pencil size={12} /> Banner
+                  <Pencil size={12} /> {t("Banner")}
                 </button>
                 <button
                   onClick={() => toggle("basic")}
@@ -340,7 +359,7 @@ export function ProfileEditorClient({
                     cursor: "pointer", backdropFilter: "blur(6px)",
                   }}
                 >
-                  <Pencil size={12} /> Editar perfil
+                  <Pencil size={12} /> {t("Editar perfil")}
                 </button>
               </div>
             </div>
@@ -359,7 +378,7 @@ export function ProfileEditorClient({
                   boxShadow: "0 4px 20px rgba(7,19,38,0.18)",
                 }}>
                   {avatarUrl
-                    ? <Image src={avatarUrl} alt={fullName ? `Foto de perfil de ${fullName}` : "Tu foto de perfil"} fill sizes="120px" style={{ objectFit: "cover" }} />
+                    ? <Image src={avatarUrl} alt={fullName ? `${t("Foto de perfil de")} ${fullName}` : t("Tu foto de perfil")} fill sizes="120px" style={{ objectFit: "cover" }} />
                     : <span style={{ color: "#fff", fontSize: 34, fontWeight: 800 }}>{initials || "?"}</span>
                   }
                 </div>
@@ -368,7 +387,7 @@ export function ProfileEditorClient({
               {/* Name + PhD */}
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap" as const, gap: 8, marginBottom: 6 }}>
                 <h1 style={{ fontFamily: SANS, fontSize: 23, fontWeight: 900, color: D.ink, letterSpacing: "-0.04em", margin: 0 }}>
-                  {fullName || <span style={{ color: D.faint, fontWeight: 400 }}>Tu nombre completo</span>}
+                  {fullName || <span style={{ color: D.faint, fontWeight: 400 }}>{t("Tu nombre completo")}</span>}
                 </h1>
                 {facultyProfile?.is_phd && (
                   <span style={{
@@ -382,7 +401,7 @@ export function ProfileEditorClient({
               {/* Headline */}
               {headline
                 ? <p style={{ fontFamily: SANS, fontSize: 15, color: D.ink, margin: "0 0 12px", lineHeight: 1.5 }}>{headline}</p>
-                : <p style={{ fontFamily: SANS, fontSize: 15, color: D.faint, fontStyle: "italic", margin: "0 0 12px" }}>Añade tu titular académico…</p>
+                : <p style={{ fontFamily: SANS, fontSize: 15, color: D.faint, fontStyle: "italic", margin: "0 0 12px" }}>{t("Añade tu titular académico…")}</p>
               }
 
               {/* Meta row */}
@@ -405,7 +424,7 @@ export function ProfileEditorClient({
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <Briefcase size={14} color={D.muted} />
                     <span style={{ fontFamily: SANS, fontSize: 13, color: D.muted }}>
-                      {facultyProfile.years_experience} años de experiencia
+                      {facultyProfile.years_experience} {t("años de experiencia")}
                     </span>
                   </div>
                 )}
@@ -416,7 +435,7 @@ export function ProfileEditorClient({
                 <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                   <Eye size={14} color={D.blue} />
                   <span style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: D.blue }}>
-                    {viewCount.toLocaleString()} visualizaciones
+                    {viewCount.toLocaleString(locale === "en" ? "en-US" : "es-ES")} {t("visualizaciones")}
                   </span>
                 </div>
                 <span style={{
@@ -424,7 +443,7 @@ export function ProfileEditorClient({
                   color: avail.color, background: avail.bg,
                   padding: "3px 10px", borderRadius: 999,
                 }}>
-                  {avail.label}
+                  {t(avail.label)}
                 </span>
               </div>
 
@@ -439,7 +458,7 @@ export function ProfileEditorClient({
                     cursor: "pointer", display: "flex", alignItems: "center", gap: 6,
                   }}
                 >
-                  <Pencil size={13} /> Editar perfil
+                  <Pencil size={13} /> {t("Editar perfil")}
                 </button>
                 <a
                   href="/app/faculty/profile/print"
@@ -453,7 +472,7 @@ export function ProfileEditorClient({
                     textDecoration: "none",
                   }}
                 >
-                  <FileText size={13} /> CV / Imprimir
+                  <FileText size={13} /> {t("CV / Imprimir")}
                 </a>
                 {facultyProfile?.linkedin_url && (
                   <a
@@ -477,13 +496,13 @@ export function ProfileEditorClient({
             {isEditing("basic") && (
               <div style={{ borderTop: `1px solid ${D.border}`, padding: "24px" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-                  <span style={{ fontFamily: SANS, fontSize: 15, fontWeight: 800, color: D.ink }}>Información básica</span>
+                  <span style={{ fontFamily: SANS, fontSize: 15, fontWeight: 800, color: D.ink }}>{t("Información básica")}</span>
                   <button onClick={() => setEditingSection(null)} style={{ background: "none", border: "none", cursor: "pointer", color: D.faint }}>
                     <X size={18} />
                   </button>
                 </div>
                 <div style={{ marginBottom: 20 }}>
-                  <label style={lbl}>Foto de perfil</label>
+                  <label style={lbl}>{t("Foto de perfil")}</label>
                   <AvatarUpload userId={user.id} currentAvatarUrl={avatarUrl} name={fullName} />
                 </div>
                 <form action={saveBasicInfo} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -493,26 +512,26 @@ export function ProfileEditorClient({
                         defaultValue={profile?.full_name || userMeta?.full_name} />
                     </Field>
                     <Field label="Titular académico">
-                      <input name="headline" style={inp} placeholder="Dr. | Economía | MBA"
+                      <input name="headline" style={inp} placeholder={t("Dr. | Economía | MBA")}
                         defaultValue={facultyProfile?.headline} />
                     </Field>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 16 }}>
                     <Field label="País">
-                      <input name="country" style={inp} placeholder="España"
+                      <input name="country" style={inp} placeholder={t("España")}
                         defaultValue={facultyProfile?.country || userMeta?.country} />
                     </Field>
                     <Field label="Ciudad">
                       <input name="city" style={inp} placeholder="Madrid"
                         defaultValue={facultyProfile?.city || userMeta?.city} />
                       <p style={{ fontSize: 12, color: D.muted, margin: "6px 0 0" }}>
-                        Las instituciones te encuentran por cercanía. Si das clase en varias ciudades, sepáralas con «y» (hasta 3).
+                        {t("Las instituciones te encuentran por cercanía. Si das clase en varias ciudades, sepáralas con «y» (hasta 3).")}
                       </p>
                     </Field>
                   </div>
                   <Field label="Sobre mí">
                     <textarea name="bio" rows={5} style={{ ...inp, resize: "vertical" as const }}
-                      placeholder="Describe tu trayectoria, especialidad y valor como docente…"
+                      placeholder={t("Describe tu trayectoria, especialidad y valor como docente…")}
                       defaultValue={facultyProfile?.bio} />
                   </Field>
                   <div style={{ display: "flex", gap: 8 }}>
@@ -521,7 +540,7 @@ export function ProfileEditorClient({
                       fontFamily: SANS, fontSize: 14, fontWeight: 600, padding: "11px 20px",
                       borderRadius: 10, border: `1px solid ${D.border}`, background: D.white,
                       color: D.muted, cursor: "pointer",
-                    }}>Cancelar</button>
+                    }}>{t("Cancelar")}</button>
                   </div>
                 </form>
               </div>
@@ -535,14 +554,14 @@ export function ProfileEditorClient({
               borderRadius: 16, padding: "18px 22px", marginBottom: 12,
             }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                <span style={{ fontFamily: SANS, fontSize: 16, fontWeight: 800, color: D.ink }}>Sobre mí</span>
+                <span style={{ fontFamily: SANS, fontSize: 16, fontWeight: 800, color: D.ink }}>{t("Sobre mí")}</span>
                 <button onClick={() => toggle("basic")} style={{
                   display: "flex", alignItems: "center", gap: 6,
                   padding: "6px 12px", borderRadius: 20,
                   border: `1px solid ${D.border}`, background: D.white,
                   color: D.muted, fontFamily: SANS, fontSize: 12, fontWeight: 600, cursor: "pointer",
                 }}>
-                  <Pencil size={12} /> Editar
+                  <Pencil size={12} /> {t("Editar")}
                 </button>
               </div>
               <p style={{ fontFamily: SANS, fontSize: 14, color: D.ink, lineHeight: 1.75, margin: 0 }}>
@@ -574,7 +593,7 @@ export function ProfileEditorClient({
                       </div>
                       {facultyProfile?.academic_level && (
                         <div style={{ fontFamily: SANS, fontSize: 13, color: D.muted, marginTop: 2 }}>
-                          {facultyProfile.academic_level}
+                          {tv(ACADEMIC_ES[facultyProfile.academic_level] ?? facultyProfile.academic_level)}
                         </div>
                       )}
                       <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" as const }}>
@@ -583,13 +602,13 @@ export function ProfileEditorClient({
                             fontFamily: SANS, fontSize: 11, color: D.muted,
                             background: D.surf, border: `1px solid ${D.border}`,
                             padding: "2px 8px", borderRadius: 999,
-                          }}>{facultyProfile.years_experience} años</span>
+                          }}>{facultyProfile.years_experience} {t("años")}</span>
                         )}
                         <span style={{
                           fontFamily: SANS, fontSize: 11, fontWeight: 700,
                           color: avail.color, background: avail.bg,
                           padding: "2px 8px", borderRadius: 999,
-                        }}>{avail.label}</span>
+                        }}>{t(avail.label)}</span>
                       </div>
                     </div>
                   </div>
@@ -599,7 +618,7 @@ export function ProfileEditorClient({
                 {((facultyProfile?.institutions_taught as string[] | null)?.length ?? 0) > 0 && (
                   <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${D.border}` }}>
                     <div style={{ fontFamily: SANS, fontSize: 12, fontWeight: 600, color: D.muted, marginBottom: 8 }}>
-                      También ha impartido en:
+                      {t("También ha impartido en:")}
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap" as const, gap: 6 }}>
                       {((facultyProfile?.institutions_taught || []) as string[]).map((inst: string, i: number) => (
@@ -615,7 +634,7 @@ export function ProfileEditorClient({
                 {((facultyProfile?.modalities as string[] | null)?.length ?? 0) > 0 && (
                   <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${D.border}` }}>
                     <div style={{ fontFamily: SANS, fontSize: 12, fontWeight: 600, color: D.muted, marginBottom: 8 }}>
-                      Modalidad de docencia:
+                      {t("Modalidad de docencia:")}
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap" as const, gap: 6 }}>
                       {((facultyProfile?.modalities || []) as string[]).map((m: string) => (
@@ -623,7 +642,7 @@ export function ProfileEditorClient({
                           fontFamily: SANS, fontSize: 12, color: D.ink,
                           background: D.surf, border: `1px solid ${D.border}`,
                           padding: "3px 10px", borderRadius: 999,
-                        }}>{m}</span>
+                        }}>{tv(m)}</span>
                       ))}
                     </div>
                   </div>
@@ -636,7 +655,7 @@ export function ProfileEditorClient({
                   <Field label="Institución actual">
                     <InstitutionSelector name="currentInstitution"
                       initialValue={facultyProfile?.current_institution || ""}
-                      placeholder="Buscar institución…" />
+                      placeholder={t("Buscar institución…")} />
                   </Field>
                   <Field label="Años de experiencia">
                     <input name="yearsExperience" type="number" min={0} style={inp}
@@ -647,24 +666,24 @@ export function ProfileEditorClient({
                   <Field label="Nivel académico máximo">
                     <select name="academicLevel" style={{ ...inp, appearance: "none" as const }}
                       defaultValue={facultyProfile?.academic_level || ""}>
-                      <option value="">Sin especificar</option>
-                      <option value="Grado">Grado / Licenciatura</option>
-                      <option value="Master">Máster</option>
-                      <option value="Doctorado">Doctorado (PhD)</option>
-                      <option value="Postdoctorado">Postdoctorado</option>
-                      <option value="Catedratico">Catedrático</option>
+                      <option value="">{t("Sin especificar")}</option>
+                      <option value="Grado">{t("Grado / Licenciatura")}</option>
+                      <option value="Master">{t("Máster")}</option>
+                      <option value="Doctorado">{t("Doctorado (PhD)")}</option>
+                      <option value="Postdoctorado">{t("Postdoctorado")}</option>
+                      <option value="Catedratico">{t("Catedrático")}</option>
                     </select>
                   </Field>
                   <Field label="Disponibilidad">
                     <select name="availability" style={{ ...inp, appearance: "none" as const }}
                       defaultValue={facultyProfile?.availability || "open"}>
                       <option value="open">Disponible inmediatamente</option>
-                      <option value="next_semester">Próximo semestre</option>
+                      <option value="next_semester">{t("Próximo semestre")}</option>
                       <option value="occasional">Asignaturas puntuales</option>
-                      <option value="weekends">Solo fines de semana</option>
-                      <option value="online_only">Solo online</option>
-                      <option value="limited">En 6 meses</option>
-                      <option value="invite_only">Solo por invitación</option>
+                      <option value="weekends">{t("Solo fines de semana")}</option>
+                      <option value="online_only">{t("Solo online")}</option>
+                      <option value="limited">{t("En 6 meses")}</option>
+                      <option value="invite_only">{t("Solo por invitación")}</option>
                     </select>
                   </Field>
                 </div>
@@ -679,12 +698,12 @@ export function ProfileEditorClient({
                         <input type="checkbox" name="modalities" value={m}
                           style={{ width: 16, height: 16, accentColor: D.blue, cursor: "pointer" }}
                           defaultChecked={((facultyProfile?.modalities as string[] | null) || []).includes(m)} />
-                        {m}
+                        {tv(m)}
                       </label>
                     ))}
                   </div>
                   <div style={{ fontFamily: SANS, fontSize: 12, color: D.muted, marginTop: 6 }}>
-                    Las instituciones filtran por modalidad: si no la indicas, no apareces en esas búsquedas.
+                    {t("Las instituciones filtran por modalidad: si no la indicas, no apareces en esas búsquedas.")}
                   </div>
                 </Field>
                 <label style={{
@@ -696,9 +715,9 @@ export function ProfileEditorClient({
                     style={{ width: 18, height: 18, accentColor: D.blue, flexShrink: 0, cursor: "pointer" }}
                     defaultChecked={facultyProfile?.is_phd ?? false} />
                   <div>
-                    <div style={{ fontFamily: SANS, fontSize: 14, fontWeight: 700, color: D.ink }}>Soy Doctor/a (PhD)</div>
+                    <div style={{ fontFamily: SANS, fontSize: 14, fontWeight: 700, color: D.ink }}>{t("Soy Doctor/a (PhD)")}</div>
                     <div style={{ fontFamily: SANS, fontSize: 12, color: D.muted, marginTop: 2 }}>
-                      Aparecerá el badge PhD en tu perfil y en el directorio
+                      {t("Aparecerá el badge PhD en tu perfil y en el directorio")}
                     </div>
                   </div>
                 </label>
@@ -732,7 +751,7 @@ export function ProfileEditorClient({
                         </div>
                         <div>
                           <div style={{ fontFamily: SANS, fontSize: 14, fontWeight: 700, color: D.ink }}>
-                            {deg.type || deg.title || deg.degree || "Titulación"}
+                            {tv(deg.type || deg.title || deg.degree) || t("Titulación")}
                           </div>
                           {deg.field && (
                             <div style={{ fontFamily: SANS, fontSize: 13, color: D.blue, fontWeight: 600, marginTop: 1 }}>
@@ -778,7 +797,7 @@ export function ProfileEditorClient({
                         background: D.surf, border: `1px solid ${D.border}`,
                         padding: "5px 12px", borderRadius: 999,
                       }}>
-                        {typeof l === "string" ? l : `${l.lang || l.language || l.name}${l.level ? ` · ${l.level}` : ""}`}
+                        {typeof l === "string" ? tv(l) : `${tv(l.lang || l.language || l.name)}${l.level ? ` · ${tv(l.level)}` : ""}`}
                       </span>
                     ))}
                   </div>
@@ -809,7 +828,7 @@ export function ProfileEditorClient({
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <Award size={15} color={D.gold} />
                         <span style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: D.ink }}>
-                          {facultyProfile.aneca_accreditation}
+                          {String(facultyProfile.aneca_accreditation).split(" · ").map((a: string) => tv(a)).join(" · ")}
                         </span>
                       </div>
                     )}
@@ -837,7 +856,7 @@ export function ProfileEditorClient({
             form={
               <form action={saveResearch} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                 <div>
-                  <label style={{ ...lbl, marginBottom: 10 }}>Acreditaciones</label>
+                  <label style={{ ...lbl, marginBottom: 10 }}>{t("Acreditaciones")}</label>
                   <label style={{
                     display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 12,
                     border: `1px solid ${D.border}`, cursor: "pointer", background: D.surf, marginBottom: 10,
@@ -847,16 +866,16 @@ export function ProfileEditorClient({
                       defaultChecked={!!(facultyProfile?.aneca_accreditation?.includes("ANECA"))} />
                     <div>
                       <div style={{ fontFamily: SANS, fontSize: 14, fontWeight: 700, color: D.ink }}>
-                        Acreditación ANECA · Titular de Universidad
+                        {t("Acreditación ANECA · Titular de Universidad")}
                       </div>
                       <div style={{ fontFamily: SANS, fontSize: 12, color: D.muted, marginTop: 2 }}>
-                        Para Titular de Universidad o Catedrático
+                        {t("Para Titular de Universidad o Catedrático")}
                       </div>
                     </div>
                   </label>
                   <Field label="Otra acreditación (AQU, ANECA Ayudante Doctor...)">
                     <input name="otherAccreditation" style={inp}
-                      placeholder="Ej: Acreditación AQU, ANECA Ayudante Doctor…"
+                      placeholder={t("Ej: Acreditación AQU, ANECA Ayudante Doctor…")}
                       defaultValue={
                         facultyProfile?.aneca_accreditation
                           ?.replace("Titular de Universidad (ANECA)", "").replace(" · ", "").trim() || ""
@@ -866,7 +885,7 @@ export function ProfileEditorClient({
                 <Field label="Publicaciones relevantes">
                   <textarea name="researchPublications" rows={4}
                     style={{ ...inp, resize: "vertical" as const }}
-                    placeholder="Lista tus publicaciones principales…"
+                    placeholder={t("Lista tus publicaciones principales…")}
                     defaultValue={facultyProfile?.research_publications} />
                 </Field>
                 <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 16 }}>
@@ -895,7 +914,7 @@ export function ProfileEditorClient({
                     <path d="M2 17l10 5 10-5" />
                     <path d="M2 12l10 5 10-5" />
                   </svg>
-                  Importar mi trayectoria desde ORCID
+                  {t("Importar mi trayectoria desde ORCID")}
                 </button>
                 <SaveButton />
               </form>
@@ -1022,13 +1041,13 @@ export function ProfileEditorClient({
             children={
               <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 10, marginTop: 12 }}>
                 <div style={{ padding: "12px 14px", background: D.surf, borderRadius: 10, border: `1px solid ${D.border}` }}>
-                  <div style={{ fontFamily: SANS, fontSize: 11, color: D.faint, marginBottom: 4 }}>Método preferido</div>
+                  <div style={{ fontFamily: SANS, fontSize: 11, color: D.faint, marginBottom: 4 }}>{t("Método preferido")}</div>
                   <div style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: D.ink, textTransform: "capitalize" as const }}>
-                    {facultyProfile?.preferred_contact_method || "Email"}
+                    {facultyProfile?.preferred_contact_method ? tv(PREFERRED_ES[facultyProfile.preferred_contact_method] ?? facultyProfile.preferred_contact_method) : "Email"}
                   </div>
                 </div>
                 <div style={{ padding: "12px 14px", background: D.surf, borderRadius: 10, border: `1px solid ${D.border}` }}>
-                  <div style={{ fontFamily: SANS, fontSize: 11, color: D.faint, marginBottom: 4 }}>Email de contacto</div>
+                  <div style={{ fontFamily: SANS, fontSize: 11, color: D.faint, marginBottom: 4 }}>{t("Email de contacto")}</div>
                   <div style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: D.ink, overflow: "hidden", textOverflow: "ellipsis" as const, whiteSpace: "nowrap" as const }}>
                     {facultyProfile?.contact_email || user.email || "—"}
                   </div>
@@ -1040,10 +1059,10 @@ export function ProfileEditorClient({
                 <Field label="Método preferido">
                   <select name="preferredContact" style={{ ...inp, appearance: "none" as const }}
                     defaultValue={facultyProfile?.preferred_contact_method || "email"}>
-                    <option value="email">Por email</option>
-                    <option value="whatsapp">Por WhatsApp</option>
-                    <option value="linkedin">Por LinkedIn</option>
-                    <option value="platform">Solo plataforma</option>
+                    <option value="email">{t("Por email")}</option>
+                    <option value="whatsapp">{t("Por WhatsApp")}</option>
+                    <option value="linkedin">{t("Por LinkedIn")}</option>
+                    <option value="platform">{t("Solo plataforma")}</option>
                   </select>
                 </Field>
                 <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 16 }}>
@@ -1063,19 +1082,19 @@ export function ProfileEditorClient({
                     defaultValue={facultyProfile?.contact_linkedin || facultyProfile?.linkedin_url} />
                 </Field>
                 <div>
-                  <label style={{ ...lbl, marginBottom: 10 }}>Notificaciones</label>
+                  <label style={{ ...lbl, marginBottom: 10 }}>{t("Notificaciones")}</label>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {[
+                    {([
                       { name: "notifyNewOffers",    label: "Nuevas oportunidades de instituciones", checked: facultyProfile?.notify_new_offers ?? true },
                       { name: "notifyMessages",     label: "Mensajes directos",                     checked: facultyProfile?.notify_messages ?? true },
                       { name: "notifyWeeklyDigest", label: "Resumen semanal de actividad",           checked: facultyProfile?.notify_weekly_digest ?? false },
-                    ].map(({ name, label, checked }) => (
+                    ] as { name: string; label: Phrase; checked: boolean }[]).map(({ name, label, checked }) => (
                       <label key={name} style={{
                         display: "flex", alignItems: "center", justifyContent: "space-between",
                         padding: "12px 16px", borderRadius: 10,
                         border: `1px solid ${D.border}`, cursor: "pointer", background: D.surf,
                       }}>
-                        <span style={{ fontFamily: SANS, fontSize: 13, color: D.ink }}>{label}</span>
+                        <span style={{ fontFamily: SANS, fontSize: 13, color: D.ink }}>{t(label)}</span>
                         <input type="checkbox" name={name} defaultChecked={checked}
                           style={{ width: 16, height: 16, accentColor: D.blue, cursor: "pointer" }} />
                       </label>
@@ -1098,11 +1117,11 @@ export function ProfileEditorClient({
             borderRadius: 16, padding: "20px", marginBottom: 12,
           }}>
             <div style={{ fontFamily: SANS, fontSize: 14, fontWeight: 800, color: D.ink, letterSpacing: "-0.02em", marginBottom: 14 }}>
-              Progreso del perfil
+              {t("Progreso del perfil")}
             </div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
               <span style={{ fontFamily: SANS, fontSize: 12, color: D.muted }}>
-                {completeness < 60 ? "Empieza a completar tu perfil" : completeness < 80 ? "Casi completo" : "Perfil completo"}
+                {completeness < 60 ? t("Empieza a completar tu perfil") : completeness < 80 ? t("Casi completo") : t("Perfil completo")}
               </span>
               <span style={{ fontFamily: SANS, fontSize: 22, fontWeight: 900, color: D.blue, letterSpacing: "-0.04em" }}>
                 {completeness}%
@@ -1123,7 +1142,7 @@ export function ProfileEditorClient({
             borderRadius: 16, padding: "20px", marginBottom: 12,
           }}>
             <div style={{ fontFamily: SANS, fontSize: 14, fontWeight: 800, color: D.ink, letterSpacing: "-0.02em", marginBottom: 14 }}>
-              Visibilidad
+              {t("Visibilidad")}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
               <div style={{
@@ -1133,15 +1152,15 @@ export function ProfileEditorClient({
                 <Clock size={16} color={avail.color} />
               </div>
               <div>
-                <div style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: avail.color }}>{avail.label}</div>
-                <div style={{ fontFamily: SANS, fontSize: 11, color: D.faint, marginTop: 2 }}>Estado actual</div>
+                <div style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: avail.color }}>{t(avail.label)}</div>
+                <div style={{ fontFamily: SANS, fontSize: 11, color: D.faint, marginTop: 2 }}>{t("Estado actual")}</div>
               </div>
             </div>
             <div style={{ paddingTop: 14, borderTop: `1px solid ${D.border}` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <Eye size={14} color={D.blue} />
                 <span style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: D.blue }}>
-                  {viewCount.toLocaleString()} visualizaciones
+                  {viewCount.toLocaleString(locale === "en" ? "en-US" : "es-ES")} {t("visualizaciones")}
                 </span>
               </div>
             </div>
@@ -1169,15 +1188,15 @@ export function ProfileEditorClient({
                   <Download size={16} color={D.blue} />
                 </div>
                 <span style={{ fontFamily: SANS, fontSize: 14, fontWeight: 800, color: D.ink, letterSpacing: "-0.02em" }}>
-                  Certificado de perfil verificado
+                  {t("Certificado de perfil verificado")}
                 </span>
               </div>
               <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, lineHeight: 1.5, margin: 0 }}>
-                Descarga tu certificado oficial de FacultyMatch, que acredita que tu perfil ha sido revisado y verificado por nuestro equipo.
+                {t("Descarga tu certificado oficial de FacultyMatch, que acredita que tu perfil ha sido revisado y verificado por nuestro equipo.")}
               </p>
               <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 12 }}>
                 <span style={{ fontFamily: SANS, fontSize: 12, fontWeight: 700, color: D.blue }}>
-                  Descargar certificado
+                  {t("Descargar certificado")}
                 </span>
                 <ChevronRight size={13} color={D.blue} />
               </div>
@@ -1196,47 +1215,48 @@ export function ProfileEditorClient({
                   <Lock size={16} color={D.faint} />
                 </div>
                 <span style={{ fontFamily: SANS, fontSize: 14, fontWeight: 800, color: D.faint, letterSpacing: "-0.02em" }}>
-                  Certificado de perfil verificado
+                  {t("Certificado de perfil verificado")}
                 </span>
               </div>
               <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, lineHeight: 1.5, margin: 0 }}>
-                Cuando tu perfil esté verificado, podrás descargar aquí tu certificado oficial.
+                {t("Cuando tu perfil esté verificado, podrás descargar aquí tu certificado oficial.")}
               </p>
             </div>
           )}
 
           {/* Tips card */}
           {completeness < 80 && (() => {
-            const tips = [
+            const tips: (false | { label: Phrase; section: string })[] = [
               !facultyProfile?.headline          && { label: "Añade un titular profesional",  section: "basic"      },
               !facultyProfile?.bio               && { label: "Escribe tu biografía",            section: "basic"      },
               !facultyProfile?.current_institution && { label: "Indica tu institución actual", section: "experience" },
               !(facultyProfile?.modalities?.length) && { label: "Indica tu modalidad de docencia", section: "experience" },
               !(facultyProfile?.languages?.length) && { label: "Añade los idiomas que hablas", section: "idiomas"    },
               !(facultyProfile?.degrees?.length)   && { label: "Añade tu formación académica", section: "formacion"  },
-            ].filter(Boolean).slice(0, 4) as { label: string; section: string }[];
+            ];
+            const shownTips = tips.filter(Boolean).slice(0, 4) as { label: Phrase; section: string }[];
 
-            if (!tips.length) return null;
+            if (!shownTips.length) return null;
             return (
               <div style={{
                 background: D.white, border: `1px solid ${D.border}`,
                 borderRadius: 16, padding: "20px",
               }}>
                 <div style={{ fontFamily: SANS, fontSize: 14, fontWeight: 800, color: D.navy, marginBottom: 14 }}>
-                  Mejora tu visibilidad
+                  {t("Mejora tu visibilidad")}
                 </div>
-                {tips.map((tip, i) => (
+                {shownTips.map((tip, i) => (
                   <button key={i} onClick={() => setEditingSection(tip.section)}
                     style={{
                       display: "flex", alignItems: "center", gap: 10, width: "100%",
                       fontFamily: SANS, fontSize: 13, color: D.ink, textAlign: "left" as const,
                       background: "none", border: "none", cursor: "pointer",
                       padding: "9px 0",
-                      borderBottom: i < tips.length - 1 ? `1px solid ${D.border}` : "none",
+                      borderBottom: i < shownTips.length - 1 ? `1px solid ${D.border}` : "none",
                     }}
                   >
                     <div style={{ width: 6, height: 6, borderRadius: "50%", background: D.gold, flexShrink: 0 }} />
-                    <span style={{ flex: 1 }}>{tip.label}</span>
+                    <span style={{ flex: 1 }}>{t(tip.label)}</span>
                     <ChevronRight size={13} color={D.faint} />
                   </button>
                 ))}

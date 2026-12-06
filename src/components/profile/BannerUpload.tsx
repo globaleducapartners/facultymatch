@@ -4,22 +4,24 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase-client";
 import { Loader2, Upload, Check, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
 
 // ─── Preset banners (3:1 aspect ratio, thematic) ─────────────────────────────
 const PRESETS = [
   {
     id: "salud",
-    label: "CC. de la Salud",
+    label: "CC. de la Salud" as Phrase,
     url: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1500&h=500",
   },
   {
     id: "empresariales",
-    label: "CC. Empresariales",
+    label: "CC. Empresariales" as Phrase,
     url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1500&h=500",
   },
   {
     id: "tecnologia",
-    label: "CC. Tecnológicas",
+    label: "CC. Tecnológicas" as Phrase,
     url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=1500&h=500",
   },
 ] as const;
@@ -33,6 +35,7 @@ interface BannerUploadProps {
 }
 
 export function BannerUpload({ userId, currentBannerUrl, onClose, target = "faculty" }: BannerUploadProps) {
+  const { t: tr } = useI18n();
   const [tab, setTab] = useState<"presets" | "upload">("presets");
   const UNSET = "__unset__";
   const [selected, setSelected] = useState<string>(currentBannerUrl ?? UNSET);
@@ -59,7 +62,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
       onClose();
       window.location.reload();
     } catch (err: any) {
-      setError(err.message || "Error al guardar el banner.");
+      setError(err.message || tr("Error al guardar el banner."));
     } finally {
       setUploading(false);
     }
@@ -69,11 +72,11 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
     const file = e.target.files?.[0];
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setError("Solo se permiten imágenes JPG, PNG o WebP.");
+      setError(tr("Solo se permiten imágenes JPG, PNG o WebP."));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("La imagen es demasiado grande (máximo 5 MB).");
+      setError(tr("La imagen es demasiado grande (máximo 5 MB)."));
       return;
     }
     setUploading(true);
@@ -90,7 +93,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
       const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
       await saveBanner(publicUrl);
     } catch (err: any) {
-      setError(err.message || "Error al subir el banner.");
+      setError(err.message || tr("Error al subir el banner."));
       setUploading(false);
     }
   };
@@ -103,7 +106,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
     <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #D8E2EF", overflow: "hidden" }}>
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: "1px solid #D8E2EF" }}>
-        <span style={{ fontSize: 15, fontWeight: 800, color: "#0C1018" }}>Personalizar banner</span>
+        <span style={{ fontSize: 15, fontWeight: 800, color: "#0C1018" }}>{tr("Personalizar banner")}</span>
         <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "#9CA3AF", display: "flex" }}>
           <X size={18} />
         </button>
@@ -123,7 +126,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
               borderBottom: tab === t ? "2px solid #1B4FD8" : "2px solid transparent",
             }}
           >
-            {t === "presets" ? "Elegir preset" : "Subir imagen"}
+            {t === "presets" ? tr("Elegir preset") : tr("Subir imagen")}
           </button>
         ))}
       </div>
@@ -132,7 +135,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
         {tab === "presets" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <p style={{ fontSize: 12, color: "#6B7280", fontWeight: 500, margin: 0 }}>
-              Selecciona un fondo temático para tu perfil (proporciones 3:1).
+              {tr("Selecciona un fondo temático para tu perfil (proporciones 3:1).")}
             </p>
 
             {/* Reset option */}
@@ -147,7 +150,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
                 position: "relative",
               }}
             >
-              <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, fontWeight: 600 }}>Gradiente por defecto</span>
+              <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, fontWeight: 600 }}>{tr("Gradiente por defecto")}</span>
               {(selected === "" || selected === UNSET) && (
                 <div style={{ position: "absolute", top: 8, right: 8, width: 22, height: 22, borderRadius: "50%", background: "#1B4FD8", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <Check size={13} color="#fff" />
@@ -167,7 +170,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
               >
                 <img
                   src={preset.url}
-                  alt={preset.label}
+                  alt={tr(preset.label)}
                   style={{ width: "100%", height: 72, objectFit: "cover", display: "block" }}
                 />
                 <div style={{
@@ -175,7 +178,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
                   background: "linear-gradient(to right, rgba(0,0,0,0.45), transparent)",
                   display: "flex", alignItems: "center", paddingLeft: 14,
                 }}>
-                  <span style={{ color: "#fff", fontSize: 12, fontWeight: 700 }}>{preset.label}</span>
+                  <span style={{ color: "#fff", fontSize: 12, fontWeight: 700 }}>{tr(preset.label)}</span>
                 </div>
                 {selected === preset.url && (
                   <div style={{ position: "absolute", top: 8, right: 8, width: 22, height: 22, borderRadius: "50%", background: "#1B4FD8", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -202,10 +205,10 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
                 }}
               >
                 {uploading ? <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> : <Check size={14} />}
-                {uploading ? "Guardando…" : "Aplicar banner"}
+                {uploading ? tr("Guardando…") : tr("Aplicar banner")}
               </button>
               <button onClick={onClose} style={{ padding: "10px 16px", borderRadius: 10, border: "1px solid #D8E2EF", background: "transparent", color: "#6B7280", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-                Cancelar
+                {tr("Cancelar")}
               </button>
             </div>
           </div>
@@ -214,7 +217,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
         {tab === "upload" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <p style={{ fontSize: 12, color: "#6B7280", fontWeight: 500, margin: 0 }}>
-              Sube una imagen en proporción 3:1 (p. ej. 1500×500 px). Formatos: JPG, PNG, WebP · máximo 5 MB.
+              {tr("Sube una imagen en proporción 3:1 (p. ej. 1500×500 px). Formatos: JPG, PNG, WebP · máximo 5 MB.")}
             </p>
 
             <label style={{
@@ -236,7 +239,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
                 : <Upload size={24} color="#9CA3AF" />
               }
               <span style={{ fontSize: 13, fontWeight: 600, color: "#6B7280" }}>
-                {uploading ? "Subiendo…" : "Haz clic para seleccionar imagen"}
+                {uploading ? tr("Subiendo…") : tr("Haz clic para seleccionar imagen")}
               </span>
             </label>
 
@@ -245,7 +248,7 @@ export function BannerUpload({ userId, currentBannerUrl, onClose, target = "facu
             )}
 
             <button onClick={onClose} style={{ padding: "10px 16px", borderRadius: 10, border: "1px solid #D8E2EF", background: "transparent", color: "#6B7280", fontSize: 13, fontWeight: 600, cursor: "pointer", alignSelf: "flex-start" }}>
-              Cancelar
+              {tr("Cancelar")}
             </button>
           </div>
         )}
