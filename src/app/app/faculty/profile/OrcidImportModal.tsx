@@ -338,7 +338,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
                     <div key={i} style={{
                       padding: "8px 0", borderBottom: i < importData.titulos.length - 1 ? `1px solid ${D.border}` : "none",
                     }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: D.ink }}>{deg.titulo || t("Titulación")}</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: D.ink }}>{deg.titulo || t("Titulación|singular")}</div>
                       <div style={{ fontSize: 12, color: D.muted, marginTop: 2 }}>
                         {deg.institucion} {deg.anio ? `· ${deg.anio}` : ""}
                       </div>

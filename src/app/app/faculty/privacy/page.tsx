@@ -10,6 +10,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ensureProfileSlug, revalidatePublicProfile } from "@/lib/profile-slug";
 import { extractDomainFromWebsite, extractDomainFromEmail, matchesBlockedDomain } from "@/lib/domain";
+import { t, userLocale } from "@/lib/i18n";
 
 export default async function PrivacyPage({
   searchParams,
@@ -21,6 +22,7 @@ export default async function PrivacyPage({
   const user = await getCurrentUser();
 
   if (!user) redirect("/login");
+  const locale = userLocale(user);
 
   const { data: facultyProfile } = await supabase
     .from("faculty_profiles")
@@ -67,7 +69,7 @@ export default async function PrivacyPage({
 
   const blockedInstitutions = (blockedRules || []).map((r: any) => ({
     ruleId: r.id as string,
-    name: (r.institution_name as string) || (r.institution as any)?.name || "Institución desconocida",
+    name: (r.institution_name as string) || (r.institution as any)?.name || t(locale, "Institución desconocida"),
     domain: (r.domain as string | null) || null,
   }));
 
@@ -306,35 +308,35 @@ export default async function PrivacyPage({
   return (
     <div className="space-y-8 duration-500">
       <div>
-        <h1 className="text-3xl font-bold text-fm-navy">Visibilidad & Privacidad</h1>
+        <h1 className="text-3xl font-bold text-fm-navy">{t(locale, "Visibilidad & Privacidad")}</h1>
         <p className="text-gray-500 font-medium">
-          Tú tienes el control total de quién puede ver tu perfil académico.
+          {t(locale, "Tú tienes el control total de quién puede ver tu perfil académico.")}
         </p>
       </div>
 
       {saved === "1" && (
         <div className="bg-white border border-fm-border rounded-2xl px-5 py-4 flex items-center gap-3 text-green-800 font-bold text-sm">
-           Configuración guardada correctamente
+           {t(locale, "Configuración guardada correctamente")}
         </div>
       )}
       {blocked === "1" && (
         <div className="bg-white border border-fm-border rounded-2xl px-5 py-4 flex items-center gap-3 text-green-800 font-bold text-sm">
-           Institución bloqueada correctamente
+           {t(locale, "Institución bloqueada correctamente")}
         </div>
       )}
       {saved === "slug" && (
         <div className="bg-white border border-fm-border rounded-2xl px-5 py-4 flex items-center gap-3 text-green-800 font-bold text-sm">
-           Enlace público generado correctamente. Ya puedes compartir tu perfil.
+           {t(locale, "Enlace público generado correctamente. Ya puedes compartir tu perfil.")}
         </div>
       )}
       {error === "save-failed" && (
         <div className="bg-red-50 border border-red-200 rounded-2xl px-5 py-4 flex items-center gap-3 text-red-700 font-bold text-sm">
-           No se pudo guardar el bloqueo. Inténtalo de nuevo.
+           {t(locale, "No se pudo guardar el bloqueo. Inténtalo de nuevo.")}
         </div>
       )}
       {error === "no-name" && (
         <div className="bg-white border border-fm-border rounded-2xl px-5 py-4 flex items-center gap-3 text-amber-800 font-bold text-sm">
-           Primero completa tu nombre en la sección <a href="/app/faculty/profile" className="underline font-extrabold">Editar perfil</a> para generar el enlace público.
+           {t(locale, "Primero completa tu nombre en la sección")} <a href="/app/faculty/profile" className="underline font-extrabold">{t(locale, "Editar perfil")}</a> {t(locale, "para generar el enlace público.")}
         </div>
       )}
 
@@ -344,10 +346,10 @@ export default async function PrivacyPage({
             <CardHeader>
               <CardTitle className="text-xl font-bold text-fm-navy flex items-center gap-2">
                 <Eye size={22} className="text-fm-blue" />
-                Modo de visibilidad
+                {t(locale, "Modo de visibilidad")}
               </CardTitle>
               <CardDescription className="font-medium">
-                Selecciona cómo quieres que las instituciones te encuentren.
+                {t(locale, "Selecciona cómo quieres que las instituciones te encuentren.")}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -355,7 +357,7 @@ export default async function PrivacyPage({
                 {/* Name visibility */}
                 <div className="mb-8">
                   <p className="text-sm font-bold text-fm-navy mb-3 flex items-center gap-2">
-                    <Eye size={15} className="text-fm-blue" /> Visibilidad de tu nombre
+                    <Eye size={15} className="text-fm-blue" /> {t(locale, "Visibilidad de tu nombre")}
                   </p>
                   <RadioGroup
                     name="nameVisibility"
@@ -363,8 +365,8 @@ export default async function PrivacyPage({
                     className="space-y-3"
                   >
                     {[
-                      { value: "public", id: "nv-public", label: "Nombre completo visible", desc: "Cualquiera en el directorio puede ver tu nombre completo." },
-                      { value: "institutions", id: "nv-institutions", label: "Solo para instituciones", desc: "Las instituciones ven tu nombre completo; visitantes anónimos solo ven tus iniciales." },
+                      { value: "public", id: "nv-public", label: t(locale, "Nombre completo visible"), desc: t(locale, "Cualquiera en el directorio puede ver tu nombre completo.") },
+                      { value: "institutions", id: "nv-institutions", label: t(locale, "Solo para instituciones"), desc: t(locale, "Las instituciones ven tu nombre completo; visitantes anónimos solo ven tus iniciales.") },
                     ].map((opt) => (
                       <div key={opt.id} className="flex items-start gap-4 p-4 rounded-xl border border-gray-100 bg-gray-50/50 hover:bg-white hover:border-blue-100 transition-all cursor-pointer">
                         <RadioGroupItem value={opt.value} id={opt.id} className="mt-1" />
@@ -378,14 +380,13 @@ export default async function PrivacyPage({
                 </div>
 
                 <p className="text-sm font-bold text-fm-navy mb-3 flex items-center gap-2">
-                  <ShieldCheck size={15} className="text-fm-blue" /> Modo de visibilidad del perfil
+                  <ShieldCheck size={15} className="text-fm-blue" /> {t(locale, "Modo de visibilidad del perfil")}
                 </p>
                 {(facultyProfile as any)?.estado_perfil !== "verificado" && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl border border-fm-border bg-white px-4 py-3">
                     <ShieldCheck size={16} className="text-amber-600 mt-0.5 flex-shrink-0" />
                     <p className="text-sm text-amber-800 font-medium leading-relaxed">
-                      Elegir "Público" no te hace visible de inmediato: tu perfil solo aparece en el
-                      directorio y en los resultados de búsqueda una vez que nuestro equipo lo verifica.
+                      {t(locale, "Elegir \"Público\" no te hace visible de inmediato: tu perfil solo aparece en el directorio y en los resultados de búsqueda una vez que nuestro equipo lo verifica.")}
                     </p>
                   </div>
                 )}
@@ -398,16 +399,16 @@ export default async function PrivacyPage({
                     {
                       value: "public",
                       id: "public",
-                      label: "Público",
-                      desc: "Visible para cualquier usuario y motores de búsqueda.",
+                      label: t(locale, "Público"),
+                      desc: t(locale, "Visible para cualquier usuario y motores de búsqueda."),
                       badge: null,
                     },
                     {
                       value: "private",
                       id: "institutions",
-                      label: "Solo instituciones",
-                      desc: "Solo las instituciones verificadas en FacultyMatch pueden ver tu perfil completo.",
-                      badge: "Recomendado",
+                      label: t(locale, "Solo instituciones"),
+                      desc: t(locale, "Solo las instituciones verificadas en FacultyMatch pueden ver tu perfil completo."),
+                      badge: t(locale, "Recomendado"),
                     },
                   ].map((opt) => (
                     <div
@@ -434,7 +435,7 @@ export default async function PrivacyPage({
                     type="submit"
                     className="bg-fm-blue hover:bg-blue-700 text-white font-bold h-12 px-10 rounded-xl shadow-sm"
                   >
-                    Guardar configuración
+                    {t(locale, "Guardar configuración")}
                   </Button>
                 </div>
               </form>
@@ -445,10 +446,10 @@ export default async function PrivacyPage({
             <CardHeader>
               <CardTitle className="text-xl font-bold text-fm-navy flex items-center gap-2">
                 <ShieldCheck size={22} className="text-fm-blue" />
-                Bloqueo de instituciones
+                {t(locale, "Bloqueo de instituciones")}
               </CardTitle>
               <CardDescription className="font-medium">
-                Bloquea instituciones específicas para que nunca puedan ver tu perfil. El bloqueo se aplica a <strong>todos los usuarios</strong> cuyo correo tenga el mismo dominio o subdominio (ej: @ucam.edu, @alu.ucam.edu). Gratuito para todos los planes.
+                {t(locale, "Bloquea instituciones específicas para que nunca puedan ver tu perfil. El bloqueo se aplica a")} <strong>{t(locale, "todos los usuarios")}</strong> {t(locale, "cuyo correo tenga el mismo dominio o subdominio (ej: @ucam.edu, @alu.ucam.edu). Gratuito para todos los planes.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -462,7 +463,7 @@ export default async function PrivacyPage({
                     name="institutionName"
                     type="text"
                     list="block-university-list"
-                    placeholder="Escribe el nombre del centro a bloquear..."
+                    placeholder={t(locale, "Escribe el nombre del centro a bloquear...")}
                     className="w-full pl-12 pr-4 py-3.5 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all font-medium"
                   />
                   <datalist id="block-university-list">
@@ -475,13 +476,13 @@ export default async function PrivacyPage({
                   type="submit"
                   className="bg-fm-blue hover:bg-blue-700 text-white font-extrabold rounded-xl px-5 shrink-0 h-auto"
                 >
-                  Bloquear
+                  {t(locale, "Bloquear")}
                 </Button>
               </form>
 
               <div className="space-y-3">
                 <h4 className="text-xs font-bold text-gray-500 ml-1">
-                  Instituciones bloqueadas ({blockedInstitutions.length})
+                  {t(locale, "Instituciones bloqueadas")} ({blockedInstitutions.length})
                 </h4>
                 {blockedInstitutions.length > 0 ? (
                   <div className="grid gap-3">
@@ -498,7 +499,7 @@ export default async function PrivacyPage({
                             <p className="text-sm font-bold text-fm-navy">{inst.name}</p>
                             {inst.domain && (
                               <p className="text-xs text-gray-500 font-medium mt-0.5">
-                                Bloquea accesos desde @{inst.domain} y todos sus subdominios
+                                {t(locale, "Bloquea accesos desde")} @{inst.domain} {t(locale, "y todos sus subdominios")}
                               </p>
                             )}
                           </div>
@@ -522,7 +523,7 @@ export default async function PrivacyPage({
                 ) : (
                   <div className="p-8 text-center bg-gray-50/50 rounded-2xl border border-gray-200">
                     <p className="text-sm text-gray-500 font-medium">
-                      No tienes ninguna institución bloqueada.
+                      {t(locale, "No tienes ninguna institución bloqueada.")}
                     </p>
                   </div>
                 )}
@@ -536,10 +537,10 @@ export default async function PrivacyPage({
             <CardHeader>
               <CardTitle className="text-xl font-bold flex items-center gap-2">
                 <UserPlus size={22} className="text-[#9DB8FF]" />
-                Invitaciones directas
+                {t(locale, "Invitaciones directas")}
               </CardTitle>
               <CardDescription className="text-gray-400 font-medium">
-                Genera un enlace único para instituciones específicas.
+                {t(locale, "Genera un enlace único para instituciones específicas.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -547,8 +548,7 @@ export default async function PrivacyPage({
                 <div className="flex items-start gap-3">
                   <AlertCircle size={18} className="text-[#9DB8FF] shrink-0 mt-0.5" />
                   <p className="text-xs text-gray-300 font-medium leading-relaxed">
-                    Este enlace permite ver tu perfil aunque esté en modo &quot;Solo instituciones&quot;.
-                    Caduca en 7 días una vez regenerado.
+                    {t(locale, "Este enlace permite ver tu perfil aunque esté en modo \"Solo instituciones\". Caduca en 7 días una vez regenerado.")}
                   </p>
                 </div>
 
@@ -560,7 +560,7 @@ export default async function PrivacyPage({
                       </p>
                     </div>
                     <p className="text-[11px] text-gray-400 font-medium">
-                      Copia este enlace y compártelo directamente.
+                      {t(locale, "Copia este enlace y compártelo directamente.")}
                     </p>
                   </div>
                 )}
@@ -570,7 +570,7 @@ export default async function PrivacyPage({
                     type="submit"
                     className="w-full bg-fm-blue hover:opacity-90 text-white font-bold rounded-xl h-11 text-xs transition-colors"
                   >
-                    {uniqueLink ? "Regenerar enlace" : "Generar enlace único"}
+                    {uniqueLink ? t(locale, "Regenerar enlace") : t(locale, "Generar enlace único")}
                   </button>
                 </form>
               </div>
@@ -582,10 +582,10 @@ export default async function PrivacyPage({
             <CardHeader>
               <CardTitle className="text-xl font-bold text-fm-navy flex items-center gap-2">
                 <Globe size={20} className="text-fm-blue" />
-                Perfil público
+                {t(locale, "Perfil público")}
               </CardTitle>
               <CardDescription className="font-medium">
-                Comparte tu perfil público con instituciones o en tu web.
+                {t(locale, "Comparte tu perfil público con instituciones o en tu web.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -600,7 +600,7 @@ export default async function PrivacyPage({
                         facultymatch.app/docentes/{facultyProfile.profile_slug}
                       </p>
                       <p className="text-[11px] text-blue-600 font-medium">
-                        Enlace público, visible para cualquier persona
+                        {t(locale, "Enlace público, visible para cualquier persona")}
                       </p>
                     </div>
                     <CopyButton url={`${siteUrl}/docentes/${facultyProfile.profile_slug}`} />
@@ -609,8 +609,7 @@ export default async function PrivacyPage({
                     <div className="flex items-start gap-2.5 p-3 bg-white rounded-xl border border-fm-border">
                       <AlertCircle size={15} className="text-amber-600 shrink-0 mt-0.5" />
                       <p className="text-xs text-amber-800 font-medium leading-relaxed">
-                        Tu visibilidad no está configurada como <strong>Pública</strong>. El enlace solo funcionará
-                        cuando cambies la visibilidad a <strong>Pública</strong> en la sección superior.
+                        {t(locale, "Tu visibilidad no está configurada como")} <strong>{t(locale, "Pública")}</strong>{t(locale, ". El enlace solo funcionará cuando cambies la visibilidad a")} <strong>{t(locale, "Pública")}</strong> {t(locale, "en la sección superior.")}
                       </p>
                     </div>
                   )}
@@ -621,7 +620,7 @@ export default async function PrivacyPage({
                     className="flex items-center justify-center gap-2 w-full bg-white border border-gray-200 hover:border-fm-blue hover:bg-blue-50/50 text-fm-navy font-bold py-3 rounded-xl text-sm transition-all"
                   >
                     <ExternalLink size={14} />
-                    Abrir perfil público
+                    {t(locale, "Abrir perfil público")}
                   </a>
                 </>
               ) : (
@@ -629,10 +628,9 @@ export default async function PrivacyPage({
                   <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-200">
                     <Globe size={18} className="text-gray-500 shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm font-bold text-fm-navy">Aún no tienes un enlace público</p>
+                      <p className="text-sm font-bold text-fm-navy">{t(locale, "Aún no tienes un enlace público")}</p>
                       <p className="text-xs text-gray-500 font-medium mt-1 leading-relaxed">
-                        Genera un enlace único para compartir tu perfil con instituciones. Se creará
-                        automáticamente a partir de tu nombre.
+                        {t(locale, "Genera un enlace único para compartir tu perfil con instituciones. Se creará automáticamente a partir de tu nombre.")}
                       </p>
                     </div>
                   </div>
@@ -642,7 +640,7 @@ export default async function PrivacyPage({
                       className="w-full bg-fm-blue hover:bg-blue-700 text-white font-bold h-12 rounded-xl text-sm"
                     >
                       <Globe size={15} />
-                      Generar enlace público
+                      {t(locale, "Generar enlace público")}
                     </Button>
                   </form>
                 </div>
@@ -655,7 +653,7 @@ export default async function PrivacyPage({
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-bold text-fm-navy flex items-center gap-2">
                 <Star size={20} className="text-fm-blue" />
-                Visibilidad preferente
+                {t(locale, "Visibilidad preferente")}
                 {isPremium && (
                   <Badge className="bg-fm-blue text-white text-[11px] font-bold border-none ml-1">
                     Pro
@@ -663,7 +661,7 @@ export default async function PrivacyPage({
                 )}
               </CardTitle>
               <CardDescription className="font-medium text-xs">
-                Aparece primero cuando estas instituciones busquen docentes.
+                {t(locale, "Aparece primero cuando estas instituciones busquen docentes.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -671,23 +669,23 @@ export default async function PrivacyPage({
                 <div className="rounded-2xl border border-fm-blue/30 bg-fm-blue/5 p-5 space-y-3 text-center">
                   <div className="flex items-center justify-center gap-2 text-fm-blue">
                     <Sparkles size={18} />
-                    <span className="text-xs font-bold">Plan Professional</span>
+                    <span className="text-xs font-bold">{t(locale, "Plan Professional")}</span>
                   </div>
                   <p className="text-xs font-medium text-gray-600">
-                    Elige hasta 5 instituciones en las que quieres aparecer entre los primeros resultados.
+                    {t(locale, "Elige hasta 5 instituciones en las que quieres aparecer entre los primeros resultados.")}
                   </p>
-                  <div className="text-xl font-extrabold text-fm-navy">29€ <span className="text-sm text-gray-500 font-bold">/ año</span></div>
+                  <div className="text-xl font-extrabold text-fm-navy">29€ <span className="text-sm text-gray-500 font-bold">{t(locale, "/ año")}</span></div>
                   <a
                     href="/checkout?plan=faculty-pro"
                     className="inline-flex items-center gap-2 bg-fm-blue hover:opacity-90 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-colors shadow-sm"
                   >
-                    <Sparkles size={13} /> Activar visibilidad preferente
+                    <Sparkles size={13} /> {t(locale, "Activar visibilidad preferente")}
                   </a>
                 </div>
               ) : (
                 <div className="space-y-4">
                   <p className="text-xs text-gray-500 font-medium">
-                    Selecciona hasta <strong>5 instituciones</strong>. Tu perfil aparecerá destacado cuando busquen docentes.
+                    {t(locale, "Selecciona hasta")} <strong>{t(locale, "5 instituciones")}</strong>{t(locale, ". Tu perfil aparecerá destacado cuando busquen docentes.")}
                   </p>
 
                   {/* Add form */}
@@ -699,7 +697,7 @@ export default async function PrivacyPage({
                           name="preferredName"
                           type="text"
                           list="preferred-univ-list"
-                          placeholder="Busca una institución..."
+                          placeholder={t(locale, "Busca una institución...")}
                           required
                           className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all font-medium"
                         />
@@ -717,7 +715,7 @@ export default async function PrivacyPage({
                   <div className="space-y-2">
                     {preferredInstitutions.length === 0 ? (
                       <p className="text-xs text-gray-500 font-medium text-center py-4 border border-gray-200 rounded-xl">
-                        Aún no has añadido ninguna institución.
+                        {t(locale, "Aún no has añadido ninguna institución.")}
                       </p>
                     ) : (
                       preferredInstitutions.map((name) => (
@@ -738,11 +736,11 @@ export default async function PrivacyPage({
                   </div>
 
                   {preferredInstitutions.length >= 5 && (
-                    <p className="text-xs text-orange-500 font-bold text-center">Límite de 5 instituciones alcanzado.</p>
+                    <p className="text-xs text-orange-500 font-bold text-center">{t(locale, "Límite de 5 instituciones alcanzado.")}</p>
                   )}
 
                   <p className="text-[11px] text-gray-500 font-medium leading-relaxed">
-                    La visibilidad preferente es una señal de interés. No garantiza contratación ni acceso prioritario a datos de contacto.
+                    {t(locale, "La visibilidad preferente es una señal de interés. No garantiza contratación ni acceso prioritario a datos de contacto.")}
                   </p>
                 </div>
               )}
@@ -752,14 +750,14 @@ export default async function PrivacyPage({
           <div className="p-6 rounded-2xl bg-white border border-fm-border space-y-4">
             <div className="flex items-center gap-2 text-fm-blue">
               <EyeOff size={20} />
-              <h4 className="text-sm font-bold">Control de privacidad</h4>
+              <h4 className="text-sm font-bold">{t(locale, "Control de privacidad")}</h4>
             </div>
             <ul className="space-y-3">
               {[
-                "Configura quién puede ver tu perfil",
-                "Bloquea instituciones específicas",
-                "Comparte invitaciones privadas",
-                "Controla tus datos académicos",
+                t(locale, "Configura quién puede ver tu perfil"),
+                t(locale, "Bloquea instituciones específicas"),
+                t(locale, "Comparte invitaciones privadas"),
+                t(locale, "Controla tus datos académicos"),
               ].map((item, idx) => (
                 <li key={idx} className="flex items-center gap-2 text-xs text-gray-600 font-medium">
                   <div className="w-1.5 h-1.5 rounded-full bg-fm-blue" />

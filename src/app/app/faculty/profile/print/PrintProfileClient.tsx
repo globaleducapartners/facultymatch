@@ -163,7 +163,7 @@ export function PrintProfileClient({
               <Section title={t("Formación académica")}>
                 {degrees.map((d: any, i: number) => (
                   <div key={i} style={{ marginBottom: 10, paddingLeft: 12, borderLeft: "2px solid #E9A030" }}>
-                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#0C1018" }}>{d.title || d.degree || t("Titulación")}</p>
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#0C1018" }}>{d.title || d.degree || t("Titulación|singular")}</p>
                     {d.institution && <p style={{ margin: "2px 0 0", fontSize: 12, color: "#6B7280" }}>{d.institution}</p>}
                     {d.year && <p style={{ margin: "2px 0 0", fontSize: 11, color: "#9CA3AF" }}>{d.year}</p>}
                   </div>

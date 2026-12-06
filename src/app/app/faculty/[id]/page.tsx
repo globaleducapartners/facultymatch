@@ -17,8 +17,10 @@ import { ProfileViewTracker } from "@/components/profile/ProfileViewTracker";
 import { getDocumentUrl } from "@/lib/utils";
 import { matchesBlockedDomain, extractDomainFromEmail } from "@/lib/domain";
 import { switchActiveMode } from "@/app/auth/actions";
+import { t, tv, userLocale, type Phrase } from "@/lib/i18n";
+import { unescoLabel } from "@/lib/unesco-en";
 
-const AVAIL: Record<string, { label: string; color: string; bg: string }> = {
+const AVAIL: Record<string, { label: Phrase; color: string; bg: string }> = {
   open:          { label: "Disponible ahora",     color: "#059669", bg: "#F0FDF4" },
   next_semester: { label: "Próximo semestre",      color: "#0891B2", bg: "#ECFEFF" },
   occasional:    { label: "Asignaturas puntuales", color: "#7C3AED", bg: "#F5F3FF" },
@@ -58,6 +60,7 @@ export default async function FacultyProfilePage({
   const supabase = await createClient();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const locale = userLocale(user);
 
   const admin = createAdminClient();
 
@@ -120,9 +123,9 @@ export default async function FacultyProfilePage({
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center text-center gap-6 p-8">
         <div className="bg-red-50 p-5 rounded-full"><ShieldCheck size={40} className="text-red-400" /></div>
-        <div><h1 className="text-xl font-bold text-[#0D2240]">Perfil no encontrado</h1></div>
+        <div><h1 className="text-xl font-bold text-[#0D2240]">{t(locale, "Perfil no encontrado")}</h1></div>
         <Button asChild variant="outline" className="rounded-xl font-bold">
-          <Link href={institution ? "/app/institution/search" : "/app/faculty/directory"}>Volver</Link>
+          <Link href={institution ? "/app/institution/search" : "/app/faculty/directory"}>{t(locale, "Volver")}</Link>
         </Button>
       </div>
     );
@@ -156,23 +159,23 @@ export default async function FacultyProfilePage({
         </div>
         <div>
           <h1 className="text-xl font-bold text-[#0D2240]">
-            {isDomainBlocked ? 'Acceso bloqueado' : 'Perfil oculto'}
+            {isDomainBlocked ? t(locale, "Acceso bloqueado") : t(locale, "Perfil oculto")}
           </h1>
           <p className="text-sm text-gray-500 font-medium mt-2 max-w-sm">
             {isDomainBlocked
-              ? 'Has sido bloqueado por este docente. No puedes ver su perfil porque tu institución está en su lista de bloqueo.'
-              : 'Este perfil no está visible actualmente.'}
+              ? t(locale, "Has sido bloqueado por este docente. No puedes ver su perfil porque tu institución está en su lista de bloqueo.")
+              : t(locale, "Este perfil no está visible actualmente.")}
           </p>
         </div>
         <Button asChild variant="outline" className="rounded-xl font-bold">
-          <Link href={institution ? "/app/institution/search" : "/app/faculty/directory"}>Volver</Link>
+          <Link href={institution ? "/app/institution/search" : "/app/faculty/directory"}>{t(locale, "Volver")}</Link>
         </Button>
       </div>
     );
   }
 
   const facultyId   = faculty?.id ?? id;
-  const facultyName = facultyUserProfile?.full_name || faculty?.full_name || "Docente";
+  const facultyName = facultyUserProfile?.full_name || faculty?.full_name || t(locale, "Docente");
   const initials    = facultyName.substring(0, 2).toUpperCase();
   const availInfo   = AVAIL[faculty?.availability ?? ""] ?? null;
   // Handle both field names (experience_years = legacy, years_experience = current)
@@ -205,7 +208,7 @@ export default async function FacultyProfilePage({
           href={institution ? "/app/institution/search" : "/app/faculty/directory"}
           className="hover:text-[#1B4FD8] transition-colors"
         >
-          {institution ? "Buscar docentes" : "Directorio"}
+          {institution ? t(locale, "Buscar docentes") : t(locale, "Directorio")}
         </Link>
         <ChevronRight size={14} />
         <span className="text-[#0D2240] truncate max-w-[200px] font-bold">{facultyName}</span>
@@ -260,7 +263,7 @@ export default async function FacultyProfilePage({
                 className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-4 py-1.5 rounded-md shadow-xs"
                 style={{ color: availInfo.color, background: availInfo.bg }}
               >
-                <CalendarCheck size={13} /> {availInfo.label}
+                <CalendarCheck size={13} /> {t(locale, availInfo.label)}
               </span>
             )}
           </div>
@@ -289,7 +292,7 @@ export default async function FacultyProfilePage({
               <span className="flex items-center gap-1.5">
                 <Building2 size={15} className="text-[#1B4FD8] shrink-0" />
                 <span className="text-[#0D2240] font-semibold">{faculty.current_institution}</span>
-                {faculty?.academic_level && <span className="text-slate-500 font-normal">· {faculty.academic_level}</span>}
+                {faculty?.academic_level && <span className="text-slate-500 font-normal">· {tv(locale, faculty.academic_level)}</span>}
               </span>
             )}
             {(faculty?.city || faculty?.country) && (
@@ -301,7 +304,7 @@ export default async function FacultyProfilePage({
             {yearsExp > 0 && (
               <span className="flex items-center gap-1.5">
                 <Briefcase size={15} className="text-[#1B4FD8] shrink-0" />
-                <span>{yearsExp}+ años exp.</span>
+                <span>{yearsExp}{t(locale, "+ años exp.")}</span>
               </span>
             )}
             {hasLanguages && (
@@ -310,7 +313,7 @@ export default async function FacultyProfilePage({
                 <span>
                   {faculty!.languages
                     .map((l: any) => typeof l === "string" ? l : l.lang ?? l.language ?? l.name ?? "")
-                    .filter(Boolean).join(" · ")}
+                    .filter(Boolean).map((n: string) => tv(locale, n)).join(" · ")}
                 </span>
               </span>
             )}
@@ -320,7 +323,7 @@ export default async function FacultyProfilePage({
                 className="sm:hidden inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-md"
                 style={{ color: availInfo.color, background: availInfo.bg }}
               >
-                {availInfo.label}
+                {t(locale, availInfo.label)}
               </span>
             )}
           </div>
@@ -336,7 +339,7 @@ export default async function FacultyProfilePage({
           {/* About */}
           {faculty?.bio && (
             <Section>
-              <SectionTitle icon={<FileText size={18} />} title="Sobre mí" />
+              <SectionTitle icon={<FileText size={18} />} title={t(locale, "Sobre mí")} />
               <p className="text-slate-600 font-normal leading-relaxed text-sm sm:text-base break-words whitespace-pre-line">
                 {faculty.bio}
               </p>
@@ -346,19 +349,19 @@ export default async function FacultyProfilePage({
           {/* Especialidades */}
           {(hasExpertise || hasFacultyAreas) && (
             <Section>
-              <SectionTitle icon={<Sparkles size={18} />} title="Especialidades" />
+              <SectionTitle icon={<Sparkles size={18} />} title={t(locale, "Especialidades")} />
               {hasExpertise ? (
                 <div className="grid grid-cols-1 gap-3.5">
                   {faculty!.expertise.map((exp: any) => (
                     <div key={exp.id} className="flex gap-4 items-start p-5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl hover:border-slate-300 transition-colors">
                       <div className="w-1.5 h-1.5 rounded-full bg-[#1B4FD8] mt-2 shrink-0" />
                       <div className="space-y-1">
-                        <p className="text-[11px] font-bold text-[#1B4FD8]">{exp.area}</p>
-                        <p className="font-bold text-[#0D2240] text-sm sm:text-base">{exp.subarea}</p>
+                        <p className="text-[11px] font-bold text-[#1B4FD8]">{unescoLabel(locale, exp.area)}</p>
+                        <p className="font-bold text-[#0D2240] text-sm sm:text-base">{unescoLabel(locale, exp.subarea)}</p>
                         {exp.topics?.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 pt-2">
-                            {exp.topics.map((t: string) => (
-                              <span key={t} className="text-[11px] font-semibold px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg text-slate-500 shadow-3xs">{t}</span>
+                            {exp.topics.map((topic: string) => (
+                              <span key={topic} className="text-[11px] font-semibold px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg text-slate-500 shadow-3xs">{topic}</span>
                             ))}
                           </div>
                         )}
@@ -369,7 +372,7 @@ export default async function FacultyProfilePage({
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {faculty!.faculty_areas!.map((area: string) => (
-                    <Badge key={area} className="bg-white text-[#1B4FD8] border-fm-border px-3 py-1.5 rounded-xl text-xs font-bold">{area}</Badge>
+                    <Badge key={area} className="bg-white text-[#1B4FD8] border-fm-border px-3 py-1.5 rounded-xl text-xs font-bold">{unescoLabel(locale, area)}</Badge>
                   ))}
                 </div>
               )}
@@ -379,7 +382,7 @@ export default async function FacultyProfilePage({
           {/* Formación */}
           {(hasDegrees || faculty?.aneca_accreditation) && (
             <Section>
-              <SectionTitle icon={<GraduationCap size={18} />} title="Formación y Acreditaciones" />
+              <SectionTitle icon={<GraduationCap size={18} />} title={t(locale, "Formación y Acreditaciones")} />
               <div className="space-y-6">
                 {hasDegrees && faculty!.degrees!.map((deg: any, i: number) => (
                   <div key={i} className="flex gap-4 items-start p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl">
@@ -388,7 +391,7 @@ export default async function FacultyProfilePage({
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-bold text-[#0D2240] text-sm sm:text-base">
-                        {deg.type || deg.title || deg.degree || "Titulación"}
+                        {tv(locale, deg.type) || deg.title || deg.degree || t(locale, "Titulación|singular")}
                       </p>
                       {deg.field && <p className="text-sm font-semibold text-[#1B4FD8]">{deg.field}</p>}
                       <p className="text-sm text-slate-500 font-medium">
@@ -405,7 +408,7 @@ export default async function FacultyProfilePage({
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-bold text-[#0D2240] text-sm sm:text-base">{faculty.aneca_accreditation}</p>
-                      <p className="text-sm text-slate-500 font-medium">Acreditación oficial certificada</p>
+                      <p className="text-sm text-slate-500 font-medium">{t(locale, "Acreditación oficial certificada")}</p>
                     </div>
                   </div>
                 )}
@@ -416,15 +419,15 @@ export default async function FacultyProfilePage({
           {/* Idiomas */}
           {hasLanguages && (
             <Section>
-              <SectionTitle icon={<Languages size={18} />} title="Idiomas" />
+              <SectionTitle icon={<Languages size={18} />} title={t(locale, "Idiomas")} />
               <div className="flex flex-wrap gap-2.5">
                 {faculty!.languages.map((l: any, i: number) => {
                   const name  = typeof l === "string" ? l : (l.lang || l.language || l.name || "");
                   const level = typeof l === "object" ? l.level : null;
                   return name ? (
                     <div key={i} className="flex items-center gap-2 bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-2.5 rounded-xl shadow-3xs">
-                      <span className="font-bold text-[#0D2240] text-sm">{name}</span>
-                      {level && <span className="text-xs text-slate-500 font-medium bg-white px-1.5 py-0.5 rounded border border-[#E2E8F0]">{level}</span>}
+                      <span className="font-bold text-[#0D2240] text-sm">{tv(locale, name)}</span>
+                      {level && <span className="text-xs text-slate-500 font-medium bg-white px-1.5 py-0.5 rounded border border-[#E2E8F0]">{tv(locale, level)}</span>}
                     </div>
                   ) : null;
                 })}
@@ -435,7 +438,7 @@ export default async function FacultyProfilePage({
           {/* Experiencia */}
           {(faculty?.current_institution || hasInstitutions || yearsExp > 0) && (
             <Section>
-              <SectionTitle icon={<Building2 size={18} />} title="Experiencia Docente" />
+              <SectionTitle icon={<Building2 size={18} />} title={t(locale, "Experiencia Docente")} />
               <div className="space-y-6">
                 {faculty?.current_institution && (
                   <div className="flex gap-4 items-start p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl">
@@ -445,10 +448,10 @@ export default async function FacultyProfilePage({
                     <div className="space-y-0.5">
                       <p className="font-bold text-[#0D2240] text-sm sm:text-base">{faculty.current_institution}</p>
                       {faculty?.academic_level && (
-                        <p className="text-sm font-semibold text-[#1B4FD8]">{faculty.academic_level}</p>
+                        <p className="text-sm font-semibold text-[#1B4FD8]">{tv(locale, faculty.academic_level)}</p>
                       )}
                       {yearsExp > 0 && (
-                        <p className="text-sm text-slate-500 font-medium">{yearsExp} años de experiencia docente</p>
+                        <p className="text-sm text-slate-500 font-medium">{yearsExp} {t(locale, "años de experiencia docente")}</p>
                       )}
                     </div>
                   </div>
@@ -456,7 +459,7 @@ export default async function FacultyProfilePage({
                 {hasInstitutions && (
                   <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl">
                     <p className="text-[11px] font-bold text-slate-500 mb-3">
-                      Otras instituciones impartidas
+                      {t(locale, "Otras instituciones impartidas")}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {faculty!.institutions_taught!.map((inst: string, i: number) => (
@@ -472,19 +475,19 @@ export default async function FacultyProfilePage({
           {/* Disponibilidad */}
           {(availInfo || (Array.isArray(faculty?.modalities) && (faculty?.modalities?.length ?? 0) > 0)) && (
             <Section>
-              <SectionTitle icon={<CalendarCheck size={18} />} title="Disponibilidad y Preferencias" />
+              <SectionTitle icon={<CalendarCheck size={18} />} title={t(locale, "Disponibilidad y Preferencias")} />
               <div className="flex flex-wrap gap-3">
                 {availInfo && (
                   <div
                     className="flex items-center gap-2.5 px-5 py-3 rounded-2xl font-bold text-sm shadow-3xs"
                     style={{ color: availInfo.color, background: availInfo.bg, border: `1px solid ${availInfo.color}22` }}
                   >
-                    <Sparkles size={16} /> {availInfo.label}
+                    <Sparkles size={16} /> {t(locale, availInfo.label)}
                   </div>
                 )}
                 {Array.isArray(faculty?.modalities) && faculty!.modalities!.map((mod: string) => (
                   <div key={mod} className="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#0D2240] font-bold text-sm capitalize shadow-3xs">
-                    <Globe size={16} className="text-[#1B4FD8]" /> {mod}
+                    <Globe size={16} className="text-[#1B4FD8]" /> {tv(locale, mod)}
                   </div>
                 ))}
               </div>
@@ -494,7 +497,7 @@ export default async function FacultyProfilePage({
           {/* Investigación */}
           {hasResearch && (
             <Section>
-              <SectionTitle icon={<BookOpen size={18} />} title="Perfil Investigador" />
+              <SectionTitle icon={<BookOpen size={18} />} title={t(locale, "Perfil Investigador")} />
               <div className="space-y-5">
                 {faculty?.google_scholar_id && (
                   <div className="flex items-center gap-4 p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl">
@@ -532,7 +535,7 @@ export default async function FacultyProfilePage({
                 )}
                 {faculty?.research_publications && (
                   <div className="pt-5 border-t border-slate-100">
-                    <p className="text-xs font-bold text-slate-500 mb-3">Publicaciones destacadas</p>
+                    <p className="text-xs font-bold text-slate-500 mb-3">{t(locale, "Publicaciones destacadas")}</p>
                     <div className="space-y-3">
                       {faculty.research_publications
                         .split("\n")
@@ -556,7 +559,7 @@ export default async function FacultyProfilePage({
           {/* Documentos */}
           {hasDocs && (
             <Section>
-              <SectionTitle icon={<FileText size={18} />} title="Documentos" />
+              <SectionTitle icon={<FileText size={18} />} title={t(locale, "Documentos")} />
               <div className="space-y-3">
                 {facultyDocs?.map((doc: any) => (
                   <a
@@ -570,7 +573,7 @@ export default async function FacultyProfilePage({
                         <FileText size={18} />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-[#0D2240]">{doc.name || doc.file_name || "Documento"}</p>
+                        <p className="text-sm font-bold text-[#0D2240]">{doc.name || doc.file_name || t(locale, "Documento")}</p>
                         <p className="text-[11px] font-bold text-slate-500">{doc.doc_type || "PDF"}</p>
                       </div>
                     </div>
@@ -602,7 +605,7 @@ export default async function FacultyProfilePage({
           {/* Redes y enlaces */}
           {hasLinks && (
             <Section>
-              <SectionTitle icon={<Link2 size={18} />} title="Redes y Enlaces" />
+              <SectionTitle icon={<Link2 size={18} />} title={t(locale, "Redes y Enlaces")} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {faculty?.linkedin_url && (
                   <a
@@ -645,8 +648,8 @@ export default async function FacultyProfilePage({
             <div className="bg-[#0D2240] rounded-2xl p-6 sm:p-8 shadow-sm text-white space-y-6 relative overflow-hidden border border-[#1B4FD8]/30">
               <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/5 rounded-full blur-xl" />
               <div>
-                <h3 className="text-xl font-bold mb-1 tracking-tight">¿Interesado?</h3>
-                <p className="text-blue-200 text-sm font-medium">Contacta a este docente para explorar una colaboración.</p>
+                <h3 className="text-xl font-bold mb-1 tracking-tight">{t(locale, "¿Interesado?")}</h3>
+                <p className="text-blue-200 text-sm font-medium">{t(locale, "Contacta a este docente para explorar una colaboración.")}</p>
               </div>
 
               <div className="space-y-3">
@@ -668,7 +671,7 @@ export default async function FacultyProfilePage({
                   <FavoriteButton facultyId={facultyId} institutionId={institution.id} initialIsFavorite={isFavorite} />
                   {faculty?.cv_url && (
                     <Button variant="outline" asChild className="flex-1 bg-white/10 border-white/10 text-white hover:bg-white/20 font-bold h-12 rounded-xl text-sm shadow-3xs">
-                      <a href={faculty.cv_url} target="_blank" rel="noopener noreferrer">Ver CV</a>
+                      <a href={faculty.cv_url} target="_blank" rel="noopener noreferrer">{t(locale, "Ver CV")}</a>
                     </Button>
                   )}
                 </div>
@@ -677,7 +680,7 @@ export default async function FacultyProfilePage({
               {/* Contact details */}
               {(emailToShow || linkedinToShow || phoneToShow || whatsappToShow) && (
                 <div className="space-y-3 pt-5 border-t border-white/10">
-                  <p className="text-[11px] font-bold text-blue-300">Contacto directo</p>
+                  <p className="text-[11px] font-bold text-blue-300">{t(locale, "Contacto directo")}</p>
                   {emailToShow && (
                     <a href={`mailto:${emailToShow}`} className="flex items-center gap-3 text-sm font-semibold text-white/90 hover:text-white transition-colors">
                       <div className="p-1.5 bg-white/10 rounded-lg shrink-0">
@@ -707,23 +710,23 @@ export default async function FacultyProfilePage({
                       <div className="p-1.5 bg-white/10 rounded-lg shrink-0">
                         <Link2 size={14} className="text-blue-200" />
                       </div>
-                      <span className="truncate flex-1">LinkedIn profesional</span>
+                      <span className="truncate flex-1">{t(locale, "LinkedIn profesional")}</span>
                     </a>
                   )}
                 </div>
               )}
 
               <div className="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] font-bold text-blue-300">
-                <span>{faculty?.view_count ?? 0} visitas</span>
-                {availInfo && <span style={{ color: availInfo.color }}>{availInfo.label}</span>}
+                <span>{faculty?.view_count ?? 0} {t(locale, "visitas")}</span>
+                {availInfo && <span style={{ color: availInfo.color }}>{t(locale, availInfo.label)}</span>}
               </div>
             </div>
 
           ) : institution && !isPro && canContact ? (
             <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6 sm:p-8 space-y-5">
               <div>
-                <h3 className="text-lg font-bold text-[#0D2240] mb-1 tracking-tight">¿Interesado?</h3>
-                <p className="text-sm text-slate-500 font-medium">Envía una propuesta a este docente para explorar una colaboración.</p>
+                <h3 className="text-lg font-bold text-[#0D2240] mb-1 tracking-tight">{t(locale, "¿Interesado?")}</h3>
+                <p className="text-sm text-slate-500 font-medium">{t(locale, "Envía una propuesta a este docente para explorar una colaboración.")}</p>
               </div>
               <ContactModalWrapper
                 facultyId={facultyId}
@@ -732,7 +735,7 @@ export default async function FacultyProfilePage({
               />
               {contactMonthlyLimit !== null && (
                 <p className="text-xs text-gray-500 text-center">
-                  {usedContacts} de {contactMonthlyLimit} contactos usados este mes
+                  {usedContacts} {t(locale, "de")} {contactMonthlyLimit} {t(locale, "contactos usados este mes")}
                 </p>
               )}
               <FavoriteButton facultyId={facultyId} institutionId={institution.id} initialIsFavorite={isFavorite} />
@@ -744,16 +747,16 @@ export default async function FacultyProfilePage({
                 <Lock size={22} className="text-gray-500" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0D2240] mb-1">Límite mensual alcanzado</h3>
+                <h3 className="text-base font-bold text-[#0D2240] mb-1">{t(locale, "Límite mensual alcanzado")}</h3>
                 <p className="text-sm text-slate-500 font-medium leading-relaxed">
-                  Has usado tus {contactMonthlyLimit} contactos de este mes. Actualiza tu plan para seguir contactando docentes.
+                  {t(locale, "Has usado tus")} {contactMonthlyLimit} {t(locale, "contactos de este mes. Actualiza tu plan para seguir contactando docentes.")}
                 </p>
               </div>
               <Link
                 href="/app/institution/billing"
                 className="flex items-center justify-center gap-2 w-full bg-[#1B4FD8] hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm transition-colors shadow-sm"
               >
-                <Zap size={14} /> Actualizar plan
+                <Zap size={14} /> {t(locale, "Actualizar plan")}
               </Link>
               <FavoriteButton facultyId={facultyId} institutionId={institution.id} initialIsFavorite={isFavorite} />
             </div>
@@ -764,9 +767,9 @@ export default async function FacultyProfilePage({
                 <Building2 size={28} className="text-[#1B4FD8]" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0D2240] mb-1">Tienes acceso como institución</h3>
+                <h3 className="text-base font-bold text-[#0D2240] mb-1">{t(locale, "Tienes acceso como institución")}</h3>
                 <p className="text-sm text-slate-600 font-medium leading-relaxed">
-                  Cambia al modo institución para contactar docentes, guardar favoritos y acceder a todas las funcionalidades.
+                  {t(locale, "Cambia al modo institución para contactar docentes, guardar favoritos y acceder a todas las funcionalidades.")}
                 </p>
               </div>
               <form action={switchActiveMode}>
@@ -775,7 +778,7 @@ export default async function FacultyProfilePage({
                   type="submit"
                   className="flex items-center justify-center gap-2 w-full bg-[#1B4FD8] hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm transition-colors shadow-sm"
                 >
-                  <Building2 size={14} /> Cambiar a modo institución
+                  <Building2 size={14} /> {t(locale, "Cambiar a modo institución")}
                 </button>
               </form>
             </div>
@@ -786,9 +789,9 @@ export default async function FacultyProfilePage({
                 <Building2 size={28} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0D2240] mb-1">Vista de docente</h3>
+                <h3 className="text-base font-bold text-[#0D2240] mb-1">{t(locale, "Vista de docente")}</h3>
                 <p className="text-sm text-slate-500 font-medium">
-                  Solo las instituciones pueden contactar o guardar favoritos.
+                  {t(locale, "Solo las instituciones pueden contactar o guardar favoritos.")}
                 </p>
               </div>
             </div>
@@ -810,7 +813,7 @@ export default async function FacultyProfilePage({
           ) : (
             <div className="flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-2xl border border-[#E2E8F0] text-slate-500">
               <Globe size={13} className="shrink-0" />
-              <span className="text-xs font-semibold">Este docente aún no tiene enlace público generado</span>
+              <span className="text-xs font-semibold">{t(locale, "Este docente aún no tiene enlace público generado")}</span>
             </div>
           )}
 

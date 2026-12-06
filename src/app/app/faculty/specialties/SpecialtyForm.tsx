@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { UNESCO_FIELDS } from "@/lib/unesco-fields";
 import { Check } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { unescoLabel } from "@/lib/unesco-en";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {
@@ -33,6 +35,7 @@ interface Props {
 }
 
 export function SpecialtyForm({ action }: Props) {
+  const { t, locale } = useI18n();
   const [selectedArea, setSelectedArea] = useState("");
 
   const subareas = UNESCO_FIELDS.find((f) => f.label === selectedArea)?.subareas ?? [];
@@ -41,7 +44,7 @@ export function SpecialtyForm({ action }: Props) {
     <form action={action} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label style={lbl}>Área Principal (UNESCO)</label>
+          <label style={lbl}>{t("Área Principal (UNESCO)")}</label>
           <select
             name="area"
             required
@@ -49,42 +52,42 @@ export function SpecialtyForm({ action }: Props) {
             onChange={(e) => setSelectedArea(e.target.value)}
             style={inp}
           >
-            <option value="">Selecciona un área...</option>
+            <option value="">{t("Selecciona un área...")}</option>
             {UNESCO_FIELDS.map((f) => (
               <option key={f.code} value={f.label}>
-                {f.code}. {f.label}
+                {f.code}. {unescoLabel(locale, f.label)}
               </option>
             ))}
           </select>
         </div>
 
         <div>
-          <label style={lbl}>Subárea</label>
+          <label style={lbl}>{t("Subárea")}</label>
           <select
             name="subarea"
             disabled={!selectedArea}
             style={{ ...inp, opacity: !selectedArea ? 0.5 : 1 }}
           >
             <option value="">
-              {selectedArea ? "Selecciona una subárea..." : "Primero elige un área"}
+              {selectedArea ? t("Selecciona una subárea...") : t("Primero elige un área")}
             </option>
             {subareas.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{unescoLabel(locale, s)}</option>
             ))}
           </select>
         </div>
       </div>
 
       <div>
-        <label style={lbl}>Temas / Topics (separados por coma)</label>
+        <label style={lbl}>{t("Temas / Topics (separados por coma)")}</label>
         <input
           name="topics"
           type="text"
-          placeholder="Ej: SEO, Marketing de contenidos, Growth Hacking"
+          placeholder={t("Ej: SEO, Marketing de contenidos, Growth Hacking")}
           style={inp}
         />
         <p style={{ fontFamily: SANS, fontSize: 11, color: D.faint, margin: "6px 0 0" }}>
-          Opcional: ayudan a las instituciones a encontrarte con búsquedas más específicas
+          {t("Opcional: ayudan a las instituciones a encontrarte con búsquedas más específicas")}
         </p>
       </div>
 
@@ -100,7 +103,7 @@ export function SpecialtyForm({ action }: Props) {
             opacity: selectedArea ? 1 : 0.7, transition: "all 0.2s",
           }}
         >
-          <Check size={15} /> Añadir especialidad
+          <Check size={15} /> {t("Añadir especialidad")}
         </button>
       </div>
     </form>

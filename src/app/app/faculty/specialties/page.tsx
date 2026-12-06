@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { SpecialtyForm } from "./SpecialtyForm";
 import { ChevronRight, X, Lightbulb, BookOpen } from "lucide-react";
+import { t, userLocale } from "@/lib/i18n";
+import { unescoLabel } from "@/lib/unesco-en";
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {
@@ -21,6 +23,7 @@ export default async function SpecialtiesPage() {
   const supabase = await createClient();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const locale = userLocale(user);
 
   const { data: facultyProfile } = await supabase
     .from("faculty_profiles")
@@ -73,10 +76,10 @@ export default async function SpecialtiesPage() {
       {/* Page header */}
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontFamily: SANS, fontSize: 24, fontWeight: 900, color: D.ink, letterSpacing: "-0.04em", margin: "0 0 4px" }}>
-          Especialidades
+          {t(locale, "Especialidades")}
         </h1>
         <p style={{ fontFamily: SANS, fontSize: 14, color: D.muted, margin: 0 }}>
-          Define tus áreas de conocimiento y temas de investigación para aparecer en las búsquedas.
+          {t(locale, "Define tus áreas de conocimiento y temas de investigación para aparecer en las búsquedas.")}
         </p>
       </div>
 
@@ -104,10 +107,10 @@ export default async function SpecialtiesPage() {
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: SANS, fontSize: 15, fontWeight: 800, color: D.ink, letterSpacing: "-0.02em" }}>
-                  Tus áreas de conocimiento
+                  {t(locale, "Tus áreas de conocimiento")}
                 </div>
                 <div style={{ fontFamily: SANS, fontSize: 11, color: D.muted, marginTop: 1 }}>
-                  Las instituciones te encontrarán principalmente por estos temas
+                  {t(locale, "Las instituciones te encontrarán principalmente por estos temas")}
                 </div>
               </div>
               {specialties.length > 0 && (
@@ -116,7 +119,7 @@ export default async function SpecialtiesPage() {
                   color: D.blue, background: "#EFF6FF",
                   padding: "3px 8px", borderRadius: 999, whiteSpace: "nowrap", flexShrink: 0,
                 }}>
-                  {specialties.length} activas
+                  {specialties.length} {t(locale, "activas")}
                 </span>
               )}
             </div>
@@ -134,13 +137,13 @@ export default async function SpecialtiesPage() {
                       <div style={{ flex: 1 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" as const }}>
                           <span style={{ fontFamily: SANS, fontSize: 14, fontWeight: 800, color: D.ink }}>
-                            {item.area}
+                            {unescoLabel(locale, item.area)}
                           </span>
                           {item.subarea && (
                             <>
                               <ChevronRight size={13} color={D.faint} />
                               <span style={{ fontFamily: SANS, fontSize: 13, fontWeight: 600, color: D.muted }}>
-                                {item.subarea}
+                                {unescoLabel(locale, item.subarea)}
                               </span>
                             </>
                           )}
@@ -190,10 +193,10 @@ export default async function SpecialtiesPage() {
                     <BookOpen size={24} color={D.faint} />
                   </div>
                   <div style={{ fontFamily: SANS, fontSize: 15, fontWeight: 700, color: D.ink, marginBottom: 6 }}>
-                    Sin especialidades aún
+                    {t(locale, "Sin especialidades aún")}
                   </div>
                   <p style={{ fontFamily: SANS, fontSize: 13, color: D.muted, margin: 0 }}>
-                    Añade al menos una para aparecer en las búsquedas.
+                    {t(locale, "Añade al menos una para aparecer en las búsquedas.")}
                   </p>
                 </div>
               )}
@@ -218,10 +221,10 @@ export default async function SpecialtiesPage() {
               </div>
               <div>
                 <div style={{ fontFamily: SANS, fontSize: 15, fontWeight: 800, color: D.ink, letterSpacing: "-0.02em" }}>
-                  Añadir nueva especialidad
+                  {t(locale, "Añadir nueva especialidad")}
                 </div>
                 <div style={{ fontFamily: SANS, fontSize: 11, color: D.muted, marginTop: 1 }}>
-                  Selecciona el área UNESCO y añade temas específicos
+                  {t(locale, "Selecciona el área UNESCO y añade temas específicos")}
                 </div>
               </div>
             </div>
@@ -239,14 +242,14 @@ export default async function SpecialtiesPage() {
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
               <Lightbulb size={16} color={D.blue} />
               <span style={{ fontFamily: SANS, fontSize: 13, fontWeight: 800, color: D.blue, letterSpacing: "-0.01em" }}>
-                Consejo Académico
+                {t(locale, "Consejo Académico")}
               </span>
             </div>
             <p style={{ fontFamily: SANS, fontSize: 13, color: "rgba(255,255,255,0.75)", lineHeight: 1.7, margin: "0 0 16px" }}>
-              Las instituciones buscan perfiles con al menos <strong style={{ color: "#fff" }}>3–5 especialidades</strong> bien definidas.
+              {t(locale, "Las instituciones buscan perfiles con al menos")} <strong style={{ color: "#fff" }}>{t(locale, "3–5 especialidades")}</strong> {t(locale, "bien definidas.")}
             </p>
             <p style={{ fontFamily: SANS, fontSize: 13, color: "rgba(255,255,255,0.75)", lineHeight: 1.7, margin: 0 }}>
-              Sé específico: en lugar de &ldquo;Derecho&rdquo;, usa &ldquo;Derecho Administrativo&rdquo; o &ldquo;Derecho Digital&rdquo;.
+              {t(locale, "Sé específico: en lugar de")} &ldquo;{t(locale, "Derecho")}&rdquo;, {t(locale, "usa")} &ldquo;{t(locale, "Derecho Administrativo")}&rdquo; {t(locale, "o")} &ldquo;{t(locale, "Derecho Digital")}&rdquo;.
             </p>
           </div>
 
@@ -256,20 +259,20 @@ export default async function SpecialtiesPage() {
               borderRadius: 16, padding: "20px", marginTop: 12,
             }}>
               <div style={{ fontFamily: SANS, fontSize: 13, fontWeight: 800, color: D.ink, marginBottom: 14 }}>
-                Tus áreas activas
+                {t(locale, "Tus áreas activas")}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {specialties.slice(0, 5).map((item: { id: string; area: string; subarea?: string }) => (
                   <div key={item.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <div style={{ width: 6, height: 6, borderRadius: "50%", background: D.blue, flexShrink: 0 }} />
                     <span style={{ fontFamily: SANS, fontSize: 13, color: D.ink, fontWeight: 600 }}>
-                      {item.area}{item.subarea ? ` · ${item.subarea}` : ""}
+                      {unescoLabel(locale, item.area)}{item.subarea ? ` · ${unescoLabel(locale, item.subarea)}` : ""}
                     </span>
                   </div>
                 ))}
                 {specialties.length > 5 && (
                   <span style={{ fontFamily: SANS, fontSize: 12, color: D.faint, marginTop: 4 }}>
-                    +{specialties.length - 5} más
+                    +{specialties.length - 5} {t(locale, "más")}
                   </span>
                 )}
               </div>

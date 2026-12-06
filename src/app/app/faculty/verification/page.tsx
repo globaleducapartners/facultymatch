@@ -11,12 +11,14 @@ import { Progress } from "@/components/ui/progress";
 import { CVUpload } from "@/components/profile/CVUpload";
 import { revalidatePath } from "next/cache";
 import { notifyAdminProfileNeedsReview } from "@/lib/admin-alerts";
+import { t, userLocale } from "@/lib/i18n";
 
 export default async function VerificationPage() {
   const supabase = await createClient();
   const user = await getCurrentUser();
 
   if (!user) return null;
+  const locale = userLocale(user);
 
   const { data: facultyProfile } = await supabase
     .from("faculty_profiles")
@@ -47,49 +49,49 @@ export default async function VerificationPage() {
   const steps = [
     {
       id: 1,
-      label: "Titular académico",
+      label: t(locale, "Titular académico"),
       completed: !!facultyProfile?.headline,
       icon: FileText,
       href: "/app/faculty/profile?tab=basic",
     },
     {
       id: 2,
-      label: "Localización definida",
+      label: t(locale, "Localización definida"),
       completed: !!(facultyProfile?.location || (facultyProfile?.city && facultyProfile?.country)),
       icon: MapPin,
       href: "/app/faculty/profile?tab=basic",
     },
     {
       id: 3,
-      label: "Experiencia docente (años)",
+      label: t(locale, "Experiencia docente (años)"),
       completed: (facultyProfile?.years_experience ?? 0) > 0,
       icon: GraduationCap,
       href: "/app/faculty/profile?tab=experience",
     },
     {
       id: 4,
-      label: "Idiomas indicados",
+      label: t(locale, "Idiomas indicados"),
       completed: hasLanguages,
       icon: Languages,
       href: "/app/faculty/profile?tab=idiomas",
     },
     {
       id: 5,
-      label: "Área de especialidad",
+      label: t(locale, "Área de especialidad"),
       completed: hasAreas,
       icon: GraduationCap,
       href: "/app/faculty/specialties",
     },
     {
       id: 6,
-      label: "Documento de identidad",
+      label: t(locale, "Documento de identidad"),
       completed: !!hasIdDocument,
       icon: Upload,
       href: "#documents",
     },
     {
       id: 7,
-      label: "Perfil público",
+      label: t(locale, "Perfil público"),
       completed: facultyProfile?.visibility === "public",
       icon: Eye,
       href: "/app/faculty/privacy",
@@ -152,21 +154,21 @@ export default async function VerificationPage() {
     // Verificado usa el dorado de marca — es la misma señal de confianza
     // que el resto de la web. En_revision es un estado de espera, no una
     // señal de marca, así que se queda en el ámbar semántico habitual.
-    verificado: { label: "Verificado", cls: "bg-fm-gold text-white border-fm-gold" },
-    en_revision: { label: "En revisión", cls: "bg-amber-50 text-amber-600 border-amber-200" },
-    incompleto: { label: "Incompleto", cls: "bg-blue-50 text-fm-blue border-fm-blue/30" },
-    rechazado: { label: "Rechazado", cls: "bg-red-50 text-red-600 border-red-200" },
+    verificado: { label: t(locale, "Verificado"), cls: "bg-fm-gold text-white border-fm-gold" },
+    en_revision: { label: t(locale, "En revisión"), cls: "bg-amber-50 text-amber-600 border-amber-200" },
+    incompleto: { label: t(locale, "Incompleto"), cls: "bg-blue-50 text-fm-blue border-fm-blue/30" },
+    rechazado: { label: t(locale, "Rechazado"), cls: "bg-red-50 text-red-600 border-red-200" },
   };
 
-  const statusBadge = badges[verificationStatus as string] ?? { label: "Sin verificar", cls: "bg-gray-50 text-gray-500 border-gray-100" };
+  const statusBadge = badges[verificationStatus as string] ?? { label: t(locale, "Sin verificar"), cls: "bg-gray-50 text-gray-500 border-gray-100" };
 
   return (
     <div className="space-y-8 duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-fm-navy">Verificación académica</h1>
+          <h1 className="text-3xl font-bold text-fm-navy">{t(locale, "Verificación académica")}</h1>
           <p className="text-gray-500 font-medium">
-            Eleva tu credibilidad institucional con el sello Verificado de FacultyMatch.
+            {t(locale, "Eleva tu credibilidad institucional con el sello Verificado de FacultyMatch.")}
           </p>
         </div>
         <Badge
@@ -181,7 +183,7 @@ export default async function VerificationPage() {
         <div className="bg-white border border-fm-border rounded-2xl p-4 flex items-start gap-3">
           <AlertCircle size={18} className="text-fm-blue shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-blue-900 text-sm">Información requerida</p>
+            <p className="font-bold text-blue-900 text-sm">{t(locale, "Información requerida")}</p>
             <p className="text-sm text-blue-700 mt-1">{verificationNotes}</p>
           </div>
         </div>
@@ -191,15 +193,15 @@ export default async function VerificationPage() {
         <div className="lg:col-span-8 space-y-8">
           <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
             <CardHeader className="pb-4">
-              <CardTitle className="text-xl font-bold text-fm-navy">Checklist de requisitos</CardTitle>
+              <CardTitle className="text-xl font-bold text-fm-navy">{t(locale, "Checklist de requisitos")}</CardTitle>
               <CardDescription className="font-medium">
-                Debes cumplir estos puntos para solicitar la verificación oficial.
+                {t(locale, "Debes cumplir estos puntos para solicitar la verificación oficial.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-bold text-gray-500 mb-2">
-                  <span>Progreso de verificación</span>
+                  <span>{t(locale, "Progreso de verificación")}</span>
                   <span>{progress}%</span>
                 </div>
                 <Progress value={progress} className="h-2 bg-gray-100" />
@@ -240,7 +242,7 @@ export default async function VerificationPage() {
                         href={step.href}
                         className="flex items-center gap-1 text-fm-blue hover:text-blue-700 font-bold text-xs transition-colors"
                       >
-                        Completar <ArrowRight size={14} />
+                        {t(locale, "Completar")} <ArrowRight size={14} />
                       </Link>
                     )}
                   </div>
@@ -251,18 +253,17 @@ export default async function VerificationPage() {
                 {verificationStatus === "en_revision" && completedCount > 0 ? (
                   <div className="p-6 rounded-2xl bg-white border border-fm-border flex flex-col items-center text-center space-y-3">
                     <Loader2 className="animate-spin text-amber-600" size={24} />
-                    <h4 className="text-sm font-bold text-fm-navy">Tu solicitud está en revisión</h4>
+                    <h4 className="text-sm font-bold text-fm-navy">{t(locale, "Tu solicitud está en revisión")}</h4>
                     <p className="text-xs text-gray-500 font-medium max-w-sm">
-                      Nuestro equipo académico está validando tus documentos. Recibirás una
-                      notificación en un plazo de 48-72 horas.
+                      {t(locale, "Nuestro equipo académico está validando tus documentos. Recibirás una notificación en un plazo de 48-72 horas.")}
                     </p>
                   </div>
                 ) : verificationStatus === "verificado" ? (
                   <div className="p-6 rounded-2xl bg-white border border-fm-border flex flex-col items-center text-center space-y-4">
                     <ShieldCheck className="text-fm-blue" size={32} />
-                    <h4 className="text-sm font-bold text-fm-navy">¡Eres un docente Verificado!</h4>
+                    <h4 className="text-sm font-bold text-fm-navy">{t(locale, "¡Eres un docente Verificado!")}</h4>
                     <p className="text-xs text-gray-500 font-medium max-w-sm">
-                      Tu perfil ahora goza de máxima visibilidad y confianza institucional.
+                      {t(locale, "Tu perfil ahora goza de máxima visibilidad y confianza institucional.")}
                     </p>
                     <a
                       href="/api/perfil-pdf"
@@ -270,7 +271,7 @@ export default async function VerificationPage() {
                       className="inline-flex items-center gap-2 bg-fm-blue hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-colors mt-2"
                     >
                       <Download size={16} />
-                      Descargar perfil verificado (PDF)
+                      {t(locale, "Descargar perfil verificado (PDF)")}
                     </a>
                   </div>
                 ) : (
@@ -284,11 +285,11 @@ export default async function VerificationPage() {
  : "bg-gray-100 text-gray-500 cursor-not-allowed shadow-none"
  }`}
                     >
-                      Solicitar verificación oficial
+                      {t(locale, "Solicitar verificación oficial")}
                     </Button>
                     {progress < 100 && (
                       <p className="text-center text-[11px] text-gray-500 font-medium mt-3">
-                        Necesitas el 100% para habilitar la solicitud.
+                        {t(locale, "Necesitas el 100% para habilitar la solicitud.")}
                       </p>
                     )}
                   </form>
@@ -304,10 +305,10 @@ export default async function VerificationPage() {
             <CardHeader>
               <CardTitle className="text-xl font-bold flex items-center gap-2">
                 <Upload size={22} className="text-[#9DB8FF]" />
-                Subir documentos
+                {t(locale, "Subir documentos")}
               </CardTitle>
               <CardDescription className="text-gray-400 font-medium">
-                Sube tu CV y documento de identidad para la validación.
+                {t(locale, "Sube tu CV y documento de identidad para la validación.")}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -318,14 +319,14 @@ export default async function VerificationPage() {
           <div className="p-6 rounded-2xl bg-white border border-fm-border space-y-4">
             <div className="flex items-center gap-2 text-fm-blue">
               <ShieldCheck size={20} />
-              <h4 className="text-sm font-bold">¿Por qué verificarse?</h4>
+              <h4 className="text-sm font-bold">{t(locale, "¿Por qué verificarse?")}</h4>
             </div>
             <ul className="space-y-3">
               {[
-                "Aumenta x5 tus contactos",
-                "Certifica tu grado de PhD",
-                "Badge exclusivo de confianza",
-                "Prioridad en resultados",
+                t(locale, "Aumenta x5 tus contactos"),
+                t(locale, "Certifica tu grado de PhD"),
+                t(locale, "Badge exclusivo de confianza"),
+                t(locale, "Prioridad en resultados"),
               ].map((item, idx) => (
                 <li key={idx} className="flex items-center gap-2 text-xs text-gray-600 font-medium">
                   <div className="w-1.5 h-1.5 rounded-full bg-[#9DB8FF]" />
