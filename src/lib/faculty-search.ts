@@ -2,7 +2,7 @@ import { createAdminClient } from "@/lib/supabase-server";
 import { escapeOrValue } from "@/lib/postgrest-filter";
 import { calcFacultyCompleteness, completenessInputFromRows } from "@/lib/faculty-completeness";
 import { resolvePlaceByCode, countryCodeFromName } from "@/lib/geo";
-import { languageVariants } from "@/lib/language-variants";
+import { languageVariants, countryVariants } from "@/lib/language-variants";
 import { t, type Locale, type Phrase } from "@/lib/i18n";
 
 // Lógica de búsqueda/filtrado compartida entre las dos entradas al mismo
@@ -364,7 +364,7 @@ export async function searchFacultyProfiles(
     }
 
     if (country) {
-      query_ = query_.ilike("location", `%${country}%`);
+      query_ = query_.or(countryVariants(country).map((v) => `location.ilike.%${escapeOrValue(v)}%`).join(","));
     }
 
     if (geoWithin && filters.strict === "1") {

@@ -13,3 +13,13 @@ const GROUPS: Record<string, string[]> = {
 export function languageVariants(language: string): string[] {
   return GROUPS[language] ?? [language];
 }
+
+// Igual para el filtro de país: la opción "USA" del desplegable debe encontrar
+// también a quien escribió "Estados Unidos" (la ubicación es texto libre).
+const COUNTRY_GROUPS: Record<string, string[]> = {
+  "USA": ["USA", "Estados Unidos", "EE.UU", "EEUU", "United States"],
+};
+
+export function countryVariants(country: string): string[] {
+  return COUNTRY_GROUPS[country] ?? [country];
+}
