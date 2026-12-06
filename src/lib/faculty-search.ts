@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase-server";
 import { escapeOrValue } from "@/lib/postgrest-filter";
 import { calcFacultyCompleteness, completenessInputFromRows } from "@/lib/faculty-completeness";
 import { resolvePlaceByCode, countryCodeFromName } from "@/lib/geo";
+import { languageVariants } from "@/lib/language-variants";
 import { t, type Locale, type Phrase } from "@/lib/i18n";
 
 // Lógica de búsqueda/filtrado compartida entre las dos entradas al mismo
@@ -389,9 +390,12 @@ export async function searchFacultyProfiles(
       query_ = query_.ilike("aneca_accreditation", `%${aneca}%`);
     }
 
-    // Language — JSONB containment: check if languages array contains {lang: "Inglés"}
+    // Language — JSONB containment: la lista languages contiene {lang: "Inglés"}
+    // (o una de sus variantes: "inglés", "English"…, ver language-variants.ts).
     if (language) {
-      query_ = query_.filter("languages", "cs", JSON.stringify([{ lang: language }]));
+      query_ = query_.or(
+        languageVariants(language).map((v) => `languages.cs.${JSON.stringify([{ lang: v }])}`).join(",")
+      );
     }
 
     // Modality → columna modalities (jsonb, p. ej. ["Online","Presencial","Híbrida"]).
