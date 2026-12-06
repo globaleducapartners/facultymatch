@@ -205,7 +205,8 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
     setSaving(true);
     setSaveError("");
     try {
-      await saveWizardStep(buildStepPayload(step, step + 1) as any);
+      const saved = await saveWizardStep(buildStepPayload(step, step + 1) as any);
+      if (!saved.ok) throw new Error(saved.error);
       setStep(prev => prev + 1);
     } catch (e) {
       console.error("Error saving step:", e);
@@ -221,7 +222,8 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
     setSaveError("");
     try {
       // Guarda el paso actual con lo que haya escrito (el paso no avanza)
-      await saveWizardStep(buildStepPayload(Math.min(step, 3), step) as any);
+      const saved = await saveWizardStep(buildStepPayload(Math.min(step, 3), step) as any);
+      if (!saved.ok) throw new Error(saved.error);
       window.location.href = "/app/faculty";
     } catch (e) {
       const msg = e instanceof Error ? e.message : t("Error al guardar. Inténtalo de nuevo.");
@@ -235,7 +237,7 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
     setSaveError("");
     try {
       // Save final step state first
-      await saveWizardStep({
+      const saved = await saveWizardStep({
         onboarding_step: 5,
         career_type: data.careerType,
         languages: data.languages,
@@ -245,7 +247,9 @@ export function ProfileWizardClient({ user, userMeta, profile, facultyProfile }:
         current_institution: data.currentInstitution,
         modalities: data.modalities,
       } as any);
-      await publishProfile();
+      if (!saved.ok) throw new Error(saved.error);
+      const pub = await publishProfile();
+      if (!pub.ok) throw new Error(pub.error);
       setPublished(true);
     } catch (e) {
       const msg = e instanceof Error ? e.message : t("Error al publicar. Inténtalo de nuevo.");

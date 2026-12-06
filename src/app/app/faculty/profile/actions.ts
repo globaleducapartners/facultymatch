@@ -6,6 +6,7 @@ import { checkReVerification } from "@/lib/re-verification";
 import { revalidatePublicProfile } from "@/lib/profile-slug";
 import { refreshFacultyCompleteness } from "@/lib/faculty-completeness";
 import { refreshFacultyGeo } from "@/lib/geo";
+import { t, userLocale } from "@/lib/i18n";
 import type { CvSuggestionPayload } from "@/lib/cv-profile-diff";
 
 interface OrcidSavePayload {
@@ -27,10 +28,12 @@ interface OrcidSavePayload {
   degreesChoice: "import" | "existing" | "merge";
 }
 
-export async function saveOrcidImport(payload: OrcidSavePayload) {
+// Devuelve el error (no lo lanza): en producción Next.js oculta el texto de un error lanzado.
+export async function saveOrcidImport(payload: OrcidSavePayload): Promise<{ ok: true } | { ok: false; error: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("No autenticado");
+  const locale = userLocale(user);
+  if (!user) return { ok: false, error: t(locale, "No autenticado") };
 
   const { data: existingProfile } = await supabase
     .from("faculty_profiles")
@@ -112,7 +115,7 @@ export async function saveOrcidImport(payload: OrcidSavePayload) {
 
   if (error) {
     console.error("[saveOrcidImport]", error);
-    throw new Error("Error al guardar los datos: " + error.message);
+    return { ok: false, error: t(locale, "Error al guardar. Inténtalo de nuevo.") };
   }
 
   // Re-verification: orcid_id always changes here, plus institution/degrees
@@ -121,6 +124,7 @@ export async function saveOrcidImport(payload: OrcidSavePayload) {
 
   revalidatePath("/app/faculty/profile");
   revalidatePath("/app/faculty");
+  return { ok: true };
 }
 
 // Aplica las sugerencias de la IA que el docente ha aceptado. El servidor no se

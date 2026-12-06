@@ -5,6 +5,11 @@ import { revalidatePath } from "next/cache";
 import { notifyAdminProfileNeedsReview } from "@/lib/admin-alerts";
 import { refreshFacultyCompleteness } from "@/lib/faculty-completeness";
 import { refreshFacultyGeo } from "@/lib/geo";
+import { t, userLocale } from "@/lib/i18n";
+
+// Los errores se DEVUELVEN (no se lanzan): Next.js oculta el texto de un error
+// lanzado en producción, y así el asistente puede mostrarlo en el idioma de la cuenta.
+export type ActionResult = { ok: true } | { ok: false; error: string };
 
 interface WizardData {
   onboarding_step: number;
@@ -43,10 +48,11 @@ interface WizardData {
   degrees?: any[];
 }
 
-export async function saveWizardStep(data: WizardData) {
+export async function saveWizardStep(data: WizardData): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("No autenticado");
+  const locale = userLocale(user);
+  if (!user) return { ok: false, error: t(locale, "No autenticado") };
 
   const admin = createAdminClient();
 
@@ -154,7 +160,7 @@ export async function saveWizardStep(data: WizardData) {
 
   if (error) {
     console.error("[saveWizardStep]", error);
-    throw new Error("Error al guardar: " + error.message);
+    return { ok: false, error: t(locale, "Error al guardar. Inténtalo de nuevo.") };
   }
 
   // Búsqueda geográfica: ubicar la(s) ciudad(es) del docente (no bloquea el guardado).
@@ -168,12 +174,14 @@ export async function saveWizardStep(data: WizardData) {
   await refreshFacultyCompleteness(admin, user.id);
 
   revalidatePath("/app/faculty/onboarding");
+  return { ok: true };
 }
 
-export async function publishProfile() {
+export async function publishProfile(): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("No autenticado");
+  const locale = userLocale(user);
+  if (!user) return { ok: false, error: t(locale, "No autenticado") };
 
   const admin = createAdminClient();
   const { error } = await admin
@@ -187,7 +195,7 @@ export async function publishProfile() {
 
   if (error) {
     console.error("[publishProfile]", error);
-    throw new Error("Error al publicar: " + error.message);
+    return { ok: false, error: t(locale, "Error al publicar. Inténtalo de nuevo.") };
   }
 
   // Sync the specialty collected in step 3 of the wizard into
@@ -234,6 +242,7 @@ export async function publishProfile() {
   revalidatePath("/app/faculty/onboarding");
   revalidatePath("/app/faculty/profile");
   revalidatePath("/app/faculty");
+  return { ok: true };
 }
 
 export async function saveOrcidImportFromWizard(payload: {
@@ -253,10 +262,11 @@ export async function saveOrcidImportFromWizard(payload: {
   };
   institutionChoice: "import" | "existing" | "merge";
   degreesChoice: "import" | "existing" | "merge";
-}) {
+}): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("No autenticado");
+  const locale = userLocale(user);
+  if (!user) return { ok: false, error: t(locale, "No autenticado") };
 
   const admin = createAdminClient();
 
@@ -348,8 +358,9 @@ export async function saveOrcidImportFromWizard(payload: {
 
   if (error) {
     console.error("[saveOrcidImportFromWizard]", error);
-    throw new Error("Error al guardar: " + error.message);
+    return { ok: false, error: t(locale, "Error al guardar. Inténtalo de nuevo.") };
   }
 
   revalidatePath("/app/faculty/onboarding");
+  return { ok: true };
 }

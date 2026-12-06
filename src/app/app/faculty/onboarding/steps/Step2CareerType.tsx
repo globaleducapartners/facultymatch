@@ -87,7 +87,8 @@ export function Step2CareerType({ data, updateData, user, facultyProfile }: Prop
   const [orcidOpen, setOrcidOpen] = useState(false);
 
   const handleSaveOrcid = async (payload: any) => {
-    await saveOrcidImportFromWizard(payload);
+    const saved = await saveOrcidImportFromWizard(payload);
+    if (!saved.ok) throw new Error(saved.error);
     updateData({ careerType: "academica" });
   };
 

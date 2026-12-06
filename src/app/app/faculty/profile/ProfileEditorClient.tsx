@@ -1323,7 +1323,10 @@ export function ProfileEditorClient({
           user={{ id: user.id }}
           facultyProfile={facultyProfile}
           onClose={() => setOrcidImportOpen(false)}
-          onSave={saveOrcidImport}
+          onSave={async (payload) => {
+            const saved = await saveOrcidImport(payload);
+            if (!saved.ok) throw new Error(saved.error);
+          }}
         />
       )}
     </div>
