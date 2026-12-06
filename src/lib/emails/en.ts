@@ -73,7 +73,7 @@ const social = (href: string, label: string) =>
 export const facultyWelcomeSubject = (name: string) => `Welcome to FacultyMatch, ${name}: how it works and how to make the most of it`;
 export const facultyWelcomeEmail = (name: string) => baseTemplate(`
   <div class="greeting">Welcome to FacultyMatch, ${name}</div>
-  <p class="body-text">Your account is now active. FacultyMatch is the talent directory for higher education where a person on our team reviews every profile. That way institutions find who they're really looking for, and you show up with a badge that stands out.</p>
+  <p class="body-text">Your account is now active. FacultyMatch is the talent network for higher education where a person on our team reviews every profile. That way institutions find who they're really looking for, and you show up with a badge that stands out.</p>
   <div class="cta-box">
     <div class="cta-label">Next step</div>
     <p style="font-size:14px;color:#475569;margin:0 0 18px;">Complete your profile in a few minutes. You can upload your résumé or fill it in yourself.</p>
@@ -86,7 +86,7 @@ export const facultyWelcomeEmail = (name: string) => baseTemplate(`
   </div>
   <div class="divider"></div>
   <p class="greeting" style="font-size:18px;margin-bottom:8px;">Join the community</p>
-  <p class="body-text">The more verified faculty and experts we are, the more valuable the directory is for everyone. Follow us for news, opportunities and content for people who teach and people who hire faculty.</p>
+  <p class="body-text">The more verified faculty and experts we are, the more valuable the network is for everyone. Follow us for news, opportunities and content for people who teach and people who hire faculty.</p>
   <div style="text-align:center;margin:8px 0 22px;">
     ${social("https://www.linkedin.com/company/facultymatch", "Follow us on LinkedIn")}
     ${social("https://www.instagram.com/facultymatch.app/", "Follow us on Instagram")}
@@ -108,7 +108,7 @@ export const institutionWelcomeEmail = (name: string, institution: string) => ba
   </div>
   <div class="steps">
     ${step(1, "Complete your institution profile", "Add your institution's name, logo and contact details.")}
-    ${step(2, "Search and filter talent", "Browse the full directory with filters by field, language and teaching format.")}
+    ${step(2, "Search and filter talent", "Browse the full network with filters by field, language and teaching format.")}
     ${step(3, "Get in touch directly", "Send collaboration requests and save your favorite profiles.")}
   </div>
   <p class="body-text" style="margin-top:24px;">Thank you for trusting FacultyMatch to build an outstanding faculty at your institution.</p>
@@ -165,12 +165,12 @@ export const institutionApprovedEmail = (name: string) => card(
   box(boxTitle("What does this mean?") + list([
     "You can search for and contact verified faculty right away",
     "Your institution profile is now visible to faculty",
-    "You have full access to the academic talent directory",
+    "You have full access to the academic talent network",
   ], "#1e40af")) +
   button(`${SITE}/app/institution`, "Go to the institution dashboard", ORANGE) +
   boxTitle("Recommended next steps", NAVY) + list([
     "Complete your institution profile to 100%",
-    "Explore the directory of verified faculty",
+    "Explore the network of verified faculty",
     "Create your first candidate shortlist",
   ]) +
   help(),
@@ -277,10 +277,10 @@ export const profileReminderEmail = (name: string, completeness: number) => card
   note("Institutions can only contact faculty with a complete, verified profile."),
 );
 
-export const institutionIdleSubject = (name?: string | null) => `${name || "Hello"}, your faculty directory is waiting for you`;
+export const institutionIdleSubject = (name?: string | null) => `${name || "Hello"}, your faculty network is waiting for you`;
 export const institutionIdleEmail = (name?: string | null) => card(
   title(`${name || "Hello"}, you haven't run your first search yet`) +
-  para("Your institutional account on FacultyMatch is ready, but you haven't searched for any profile yet. The directory already has verified faculty and experts ready to be contacted — filter by field, language, teaching format and availability.") +
+  para("Your institutional account on FacultyMatch is ready, but you haven't searched for any profile yet. The network already has verified faculty and experts ready to be contacted — filter by field, language, teaching format and availability.") +
   button(`${SITE}/app/institution/search`, "Run my first search") +
   note("Any questions about how it works? Reply to this email and we'll help you."),
 );
@@ -317,7 +317,7 @@ export function digestEmail(name: string, views: number, contacts: number, favor
 export const unansweredSubject = (name: string) => `${name}, you have a proposal waiting for a reply`;
 export const unansweredEmail = (name: string, institution: string) => card(
   title(`${name}, ${institution} is still waiting for your reply`) +
-  para("A few days ago you received a collaboration proposal through FacultyMatch and haven't replied yet. Even if you're not interested, answering (even just to decline) helps institutions keep trusting the directory.") +
+  para("A few days ago you received a collaboration proposal through FacultyMatch and haven't replied yet. Even if you're not interested, answering (even just to decline) helps institutions keep trusting the network.") +
   button(`${SITE}/app/faculty/requests`, "View the proposal"),
 );
 

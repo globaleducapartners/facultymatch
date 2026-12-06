@@ -8,7 +8,7 @@ export const EN_APP = {
   "Mi perfil": "My profile",
   "Especialidades": "Specialties",
   "Visibilidad": "Visibility",
-  "Directorio": "Directory",
+  "Directorio": "Network",
   "Solicitudes": "Requests",
   "Verificación": "Verification",
   "Invita y Gana": "Invite & earn",
@@ -98,7 +98,7 @@ export const EN_APP = {
   "Perfil oculto": "Hidden profile",
   "Perfil privado": "Private profile",
   "Cambiar": "Change",
-  "Ninguna institución podrá encontrarte en el buscador ni en el directorio.": "No institution will be able to find you in search or in the directory.",
+  "Ninguna institución podrá encontrarte en el buscador ni en el directorio.": "No institution will be able to find you in search or in the network.",
   "Tu enlace público aún no funciona. Cámbialo a público cuando quieras que las instituciones puedan verlo.":
     "Your public link isn't live yet. Switch your profile to public when you want institutions to see it.",
   "Renovación": "Renewal",

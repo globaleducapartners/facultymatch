@@ -54,7 +54,7 @@ export const EN = {
   "Rechazar": "Decline",
   "Institución": "Institution",
   "Correo corporativo": "Work email",
-  "Acceder al directorio": "Get access to the directory",
+  "Acceder al directorio": "Get access to the network",
   "Área de conocimiento": "Field of expertise",
   "Acreditación": "Accreditation",
   "Docentes que encajan con tu programa": "Faculty who match your program",
@@ -79,7 +79,7 @@ export const EN = {
   "Estrategia empresarial · Spain": "Business strategy · Spain",
   "Marketing y Publicidad · Valencia": "Marketing & Advertising · Valencia",
   "Derecho mercantil · Madrid": "Commercial law · Madrid",
-  "Directorio académico verificado": "A verified directory of teaching talent",
+  "Directorio académico verificado": "A verified network of teaching talent",
   "En la era de la IA, la experiencia": "In the age of AI,",
   "real": "real",
   "marca la diferencia.": "experience makes all the difference.",
@@ -88,7 +88,7 @@ export const EN = {
   "Publicar mi perfil →": "Create my profile →",
   "Buscar docentes": "Find faculty",
   "Docentes y expertos en el aula, vídeo de presentación de FacultyMatch": "Faculty and experts in the classroom, FacultyMatch introduction video",
-  "FacultyMatch, directorio de docentes y expertos verificados": "FacultyMatch, a directory of verified faculty and experts",
+  "FacultyMatch, directorio de docentes y expertos verificados": "FacultyMatch, a network of verified faculty and experts",
   "Universidades y escuelas de negocio de habla hispana": "Universities and business schools across the Spanish-speaking world",
   "Marketing estratégico, MBA…": "Strategic marketing, MBA…",
   "Área ▾": "Field ▾",
@@ -121,9 +121,9 @@ export const EN = {
     "The best people are active in their fields: running hospitals, leading teams, doing research. FacultyMatch makes them accessible, verified and one message away.",
   "Área de conocimiento, acreditación ANECA e idioma de impartición": "Field of expertise, ANECA accreditation and teaching language",
   "Modalidad, disponibilidad real y tipo de perfil": "Teaching format, real availability and profile type",
-  "Acceder al directorio →": "Get access to the directory →",
+  "Acceder al directorio →": "Get access to the network →",
   "Cómo filtran las instituciones": "How institutions search",
-  "Todo el directorio": "Entire directory",
+  "Todo el directorio": "Entire network",
   "+ Área: Salud": "+ Field: Health",
   "+ Idioma de impartición: inglés": "+ Teaching language: English",
   "+ Disponibilidad inmediata": "+ Available now",
@@ -132,7 +132,7 @@ export const EN = {
   "Puedes bloquear instituciones específicas por nombre, incluido tu empleador actual. Tu perfil es visible únicamente para quien tú decidas.":
     "You can block specific institutions by name, including your current employer. Your profile is visible only to the people you choose.",
   "Gestionar mi privacidad →": "Manage my privacy →",
-  "Visible en el directorio": "Visible in the directory",
+  "Visible en el directorio": "Visible in the network",
   "Instituciones bloqueadas": "Blocked institutions",
   "Quitar": "Remove",
   "+ Bloquear otra institución": "+ Block another institution",
@@ -160,7 +160,7 @@ export const EN = {
   // ─── Para docentes ───────────────────────────────────────────────────────
   "¿Qué es FacultyMatch?": "What is FacultyMatch?",
   "FacultyMatch es un directorio de docentes, investigadores y expertos con perfil verificado. Las universidades y escuelas de negocio buscan por área de conocimiento y contactan directamente con quien encaja, sin intermediarios.":
-    "FacultyMatch is a directory of faculty, researchers and experts with verified profiles. Universities and business schools search by field of expertise and contact the right people directly, with no middlemen.",
+    "FacultyMatch is a network of faculty, researchers and experts with verified profiles. Universities and business schools search by field of expertise and contact the right people directly, with no middlemen.",
   "¿Qué perfiles pueden registrarse?": "Who can sign up?",
   "Docentes universitarios, investigadores y profesionales con experiencia que quieren dar clase o colaborar con instituciones: médicos, abogados, directivos, ingenieros, comunicadores y más.":
     "University faculty, researchers and experienced professionals who want to teach or collaborate with institutions: physicians, lawyers, executives, engineers, communicators and more.",
@@ -172,7 +172,7 @@ export const EN = {
     "When you publish your profile, the FacultyMatch team reviews your degrees, your experience and your academic profiles. If everything checks out, you get the Verified badge, a public page with your own link and a verifiable PDF. If you change sensitive information, such as your degrees or current institution, it is reviewed again.",
   "¿Quién puede ver mi perfil?": "Who can see my profile?",
   "Tú decides. Puedes mantenerlo privado o hacerlo público para que aparezca en el directorio y en buscadores, y puedes bloquear instituciones concretas. Estas opciones de privacidad están disponibles en todos los planes, incluido el gratuito.":
-    "You decide. You can keep it private or make it public so it appears in the directory and in search engines, and you can block specific institutions. These privacy options are available on every plan, including the free one.",
+    "You decide. You can keep it private or make it public so it appears in the network and in search engines, and you can block specific institutions. These privacy options are available on every plan, including the free one.",
   "Docente universitario": "University faculty",
   "Profesores titulares, investigadores y doctores que quieren ampliar su docencia en otras instituciones sin abandonar su puesto actual. Tu acreditación ANECA o ORCID te da prioridad en búsquedas.":
     "Tenured professors, researchers and PhD holders who want to teach at other institutions without leaving their current position. Your ANECA accreditation or ORCID gives you priority in searches.",
@@ -223,7 +223,7 @@ export const EN = {
   "Plan Basic": "Basic",
   "0 €": "€0",
   "siempre gratuito": "free forever",
-  "Perfil en el directorio": "Profile in the directory",
+  "Perfil en el directorio": "Profile in the network",
   "Recepción de solicitudes de instituciones": "Receive requests from institutions",
   "Control de disponibilidad": "Control your availability",
   "Visibilidad pública básica": "Basic public visibility",
@@ -246,7 +246,7 @@ export const EN = {
   // ─── Para instituciones ──────────────────────────────────────────────────
   "¿Qué es FacultyMatch para instituciones?": "What is FacultyMatch for institutions?",
   "Un directorio de docentes, investigadores y expertos verificados para universidades y escuelas de negocio. Buscas por área de conocimiento, revisas el perfil y contactas directamente con el docente.":
-    "A directory of verified faculty, researchers and experts for universities and business schools. You search by field of expertise, review the profile and contact the instructor directly.",
+    "A network of verified faculty, researchers and experts for universities and business schools. You search by field of expertise, review the profile and contact the instructor directly.",
   "¿Cómo sé que los perfiles son fiables?": "How do I know the profiles are reliable?",
   "Cada perfil con el distintivo Verificado ha sido revisado por el equipo de FacultyMatch: titulación, trayectoria y perfiles académicos. Si el docente cambia datos sensibles, el perfil se vuelve a revisar.":
     "Every profile with the Verified badge has been reviewed by the FacultyMatch team: degrees, experience and academic profiles. If the instructor changes sensitive information, the profile is reviewed again.",
@@ -272,7 +272,7 @@ export const EN = {
   "Dirección de RR. HH.": "Head of HR",
   "Registra tu institución": "Create your institution account",
   "Acceso al directorio completo desde el primer día. Sin proceso de aprobación previo. En cinco minutos estás dentro.":
-    "Full directory access from day one, with no approval wait. You're in within five minutes.",
+    "Full network access from day one, with no approval wait. You're in within five minutes.",
   "Busca con filtros reales": "Find the right faculty",
   "Por área de conocimiento, acreditación, idioma y disponibilidad. Los resultados son exactamente lo que necesitas para tu programa.":
     "By field of expertise, accreditation, language and availability. Results match what your program actually needs.",
@@ -300,7 +300,7 @@ export const EN = {
   "Tres pasos. Sin proceso de selección previo.": "Three steps. No screening process.",
   "Búsqueda pensada para quien contrata, no para quien busca trabajo.": "Search built for the people who hire faculty.",
   "No hay keywords que interpretar ni CVs confusos. El directorio está estructurado exactamente con los criterios que usan los directores de programa al seleccionar profesorado.":
-    "No keywords to decode, no messy CVs. The directory is organized around the exact criteria program directors use when selecting faculty.",
+    "No keywords to decode, no messy CVs. The network is organized around the exact criteria program directors use when selecting faculty.",
   "Área de conocimiento, de Salud y Tecnología a Negocios y Derecho": "Field of expertise, from Health and Technology to Business and Law",
   "Acreditación: ANECA, ORCID, titulación doctoral": "Accreditation: ANECA, ORCID, doctoral degree",
   "Idioma, modalidad y disponibilidad": "Language, teaching format and availability",
@@ -312,7 +312,7 @@ export const EN = {
   "Red generalista": "General network",
   "Empieza gratis. Escala cuando lo necesites.": "Start free. Upgrade when you need more.",
   "Sin comisiones por contratación. Pagas por acceso al directorio, no por cada perfil que encuentres.":
-    "No hiring fees. You pay for access to the directory, not for each profile you find.",
+    "No hiring fees. You pay for access to the network, not for each profile you find.",
   "Plan Essential": "Essential",
   "para empezar": "to get started",
   "Registro gratuito": "Free sign-up",

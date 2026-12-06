@@ -3,7 +3,7 @@ import { languageAlternates, localizedHref } from "@/lib/i18n";
 
 /** Metadatos de una página en inglés: título, descripción, hreflang y tarjeta al compartir. */
 export function englishMetadata(path: string, title: string, description: string, keywords?: string): Metadata {
-  const image = { url: "/og-image-en.png", width: 1200, height: 630, alt: "FacultyMatch, a directory of verified faculty and experts for higher education" };
+  const image = { url: "/og-image-en.png", width: 1200, height: 630, alt: "FacultyMatch, a network of verified faculty and experts for higher education" };
   return {
     title,
     description,

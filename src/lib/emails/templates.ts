@@ -48,7 +48,7 @@ export const baseTemplate = (content: string, locale: "es" | "en" = "es") => `
     <div class="header">
       <img src="https://www.facultymatch.app/icon-192.png" width="30" height="30" alt="" class="logo-mark">
       <span class="logo-text">facultymatch</span>
-      <div class="tagline">${locale === "en" ? "Verified academic directory" : "Directorio académico verificado"}</div>
+      <div class="tagline">${locale === "en" ? "Verified academic network" : "Directorio académico verificado"}</div>
     </div>
     <div class="content">
       ${content}
