@@ -12,11 +12,11 @@ const SANS = `var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif`;
 
 export function Navbar() {
   const pathname = usePathname();
-  const { locale, t, href } = useI18n();
+  const { t, href } = useI18n();
   const NAV_LINKS = [
     { name: t("Para docentes"),      href: href("/faculty") },
     { name: t("Para instituciones"), href: href("/institutions") },
-    { name: t("Recursos"),           href: "/resources", spanishOnly: true },
+    { name: t("Recursos"),           href: href("/resources") },
   ];
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -114,7 +114,6 @@ export function Navbar() {
                 transition: "color 0.15s, border-color 0.15s",
               }}>
                 {l.name}
-                {locale === "en" && l.spanishOnly && <sup style={{ marginLeft: 2, fontSize: 9, fontWeight: 700 }}>ES</sup>}
               </Link>
             ))}
           </div>
@@ -185,7 +184,6 @@ export function Navbar() {
               borderBottom: `1px solid ${D.border}`,
             }}>
               {l.name}
-              {locale === "en" && l.spanishOnly && <sup style={{ marginLeft: 2, fontSize: 10, fontWeight: 700 }}>ES</sup>}
             </Link>
           ))}
           <div style={{ marginTop: 14 }} onClick={() => setMenuOpen(false)}>

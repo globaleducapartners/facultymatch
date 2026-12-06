@@ -85,7 +85,7 @@ export const EN_APP = {
   "Aún no tienes solicitudes": "No requests yet",
   "Cuando una institución quiera contactarte, aparecerá aquí. Completa tu perfil para aparecer primero.":
     "When an institution wants to contact you, it will show up here. Complete your profile to appear first.",
-  "Recursos para docentes": "Resources for faculty (in Spanish)",
+  "Recursos para docentes": "Resources for faculty",
   "Ver todos": "View all",
   "Tendencias": "Trends",
   "Estructura": "Structure",

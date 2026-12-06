@@ -20,25 +20,29 @@ export const generateMetadata = appTitle("Inicio", "Home");
 
 // Estos slugs deben existir en src/app/resources/*/ — antes 3 de los 4
 // apuntaban a artículos que no existían (404) y uno tenía "2025" en el título.
-const RESOURCES: { slug: string; title: string; category: Phrase }[] = [
+const RESOURCES: { slug: string; title: string; titleEn: string; category: Phrase }[] = [
   {
     slug: "optimiza-perfil-docente",
     title: "Cómo optimizar tu perfil docente para conseguir más oportunidades",
+    titleEn: "How to optimize your faculty profile to get more opportunities",
     category: "Perfil",
   },
   {
     slug: "estandares-verificacion",
     title: "Estándares de verificación: cómo validamos cada perfil",
+    titleEn: "Verification standards: how we validate every profile",
     category: "Verificación",
   },
   {
     slug: "docencia-online-microcredenciales",
     title: "El futuro de la docencia online y las microcredenciales",
+    titleEn: "The future of online teaching and microcredentials",
     category: "Tendencias",
   },
   {
     slug: "taxonomia-academica",
     title: "Cómo clasificamos el conocimiento para que te encuentren",
+    titleEn: "How we classify knowledge so you can be found",
     category: "Estructura",
   },
 ];
@@ -308,7 +312,7 @@ export default async function EducatorDashboard() {
           <div className={cardCls}>
             <div className="flex items-center justify-between px-6 pb-2 pt-5">
               <h2 className="text-base font-bold tracking-[-0.02em] text-fm-ink">{t(locale, "Recursos para docentes")}</h2>
-              <a href="/resources" target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-fm-blue hover:underline">
+              <a href={locale === "en" ? "/en/resources" : "/resources"} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-fm-blue hover:underline">
                 {t(locale, "Ver todos")}
               </a>
             </div>
@@ -316,13 +320,13 @@ export default async function EducatorDashboard() {
               {RESOURCES.map((r) => (
                 <li key={r.slug} className="border-t border-fm-border">
                   <a
-                    href={`/resources/${r.slug}`}
+                    href={`${locale === "en" ? "/en" : ""}/resources/${r.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-between gap-4 px-6 py-3.5 transition-colors hover:bg-fm-surface"
                   >
                     <span className="min-w-0">
-                      <span className="block text-sm font-semibold leading-snug text-fm-ink">{r.title}</span>
+                      <span className="block text-sm font-semibold leading-snug text-fm-ink">{locale === "en" ? r.titleEn : r.title}</span>
                       <span className="mt-0.5 block text-xs text-[#5E6F8E]">{t(locale, r.category)}</span>
                     </span>
                     <ArrowRight size={15} className="shrink-0 text-[#5E6F8E]" />

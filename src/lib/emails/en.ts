@@ -92,7 +92,7 @@ export const facultyWelcomeEmail = (name: string) => baseTemplate(`
     ${social("https://www.instagram.com/facultymatch.app/", "Follow us on Instagram")}
     ${social(`${SITE}/resources#newsletter`, "Newsletter (in Spanish)")}
   </div>
-  <div class="step" style="display:block;"><div class="step-text"><span class="step-title">Resources for faculty</span><br>Guides, standards and analysis on academic hiring, in Spanish: <a href="${SITE}/resources" style="color:${COLORS.blue};font-weight:700;">see resources</a>.</div></div>
+  <div class="step" style="display:block;"><div class="step-text"><span class="step-title">Resources for faculty</span><br>Guides, standards and analysis on academic hiring: <a href="${SITE}/en/resources" style="color:${COLORS.blue};font-weight:700;">see resources</a>.</div></div>
   <div class="step" style="display:block;"><div class="step-text"><span class="step-title">Invite colleagues</span><br>If you know faculty who would be a good fit, invite them from your dashboard: <a href="${SITE}/app/faculty/referrals" style="color:${COLORS.blue};font-weight:700;">invite and earn</a>.</div></div>
   <p class="body-text" style="margin-top:24px;">Questions? Reply to this email or write to support@facultymatch.app. We'll be happy to help.</p>
 `, "en");

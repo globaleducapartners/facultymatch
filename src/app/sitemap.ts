@@ -31,12 +31,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const LEGAL_NOTICE_UPDATED = new Date("2026-11-08");
   const newest = (ds: (Date | undefined)[]) => ds.filter(Boolean).sort((a, b) => b!.getTime() - a!.getTime())[0];
 
-  const articleUrls: MetadataRoute.Sitemap = ARTICLES.map((a) => ({
-    url: `${BASE}/resources/${a.slug}`,
-    lastModified: new Date(a.modified),
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
+  // Artículos: cada uno existe en español y en inglés (misma fecha: es el mismo contenido).
+  const articleUrls: MetadataRoute.Sitemap = ARTICLES.flatMap((a) => {
+    const es = `${BASE}/resources/${a.slug}`;
+    const en = `${BASE}${localizedHref(`/resources/${a.slug}`, "en")}`;
+    const alternates = { languages: { es, en } };
+    return [
+      { url: es, lastModified: new Date(a.modified), changeFrequency: "monthly" as const, priority: 0.7, alternates },
+      { url: en, lastModified: new Date(a.modified), changeFrequency: "monthly" as const, priority: 0.7, alternates },
+    ];
+  });
   const directoryUpdated =
     newest((profiles || []).map((p) => (p.updated_at ? new Date(p.updated_at) : undefined))) || SITE_UPDATED;
 
@@ -57,7 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...bilingual("/faculty", "weekly", 0.9),
     ...bilingual("/institutions", "weekly", 0.9),
     { url: `${BASE}/docentes`,     lastModified: directoryUpdated, changeFrequency: "daily", priority: 0.9 },
-    { url: `${BASE}/resources`,    lastModified: SITE_UPDATED, changeFrequency: "weekly",  priority: 0.7 },
+    ...bilingual("/resources", "weekly", 0.7),
     ...articleUrls,
     ...bilingual("/help", "monthly", 0.4),
     { url: `${BASE}/legal`,        lastModified: LEGAL_NOTICE_UPDATED, changeFrequency: "yearly", priority: 0.3 },

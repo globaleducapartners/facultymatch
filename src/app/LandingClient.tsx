@@ -50,11 +50,11 @@ function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const { locale, t, href } = useI18n();
+  const { t, href } = useI18n();
   const links = [
     { label: t("Para docentes"), href: href("/faculty") },
     { label: t("Para instituciones"), href: href("/institutions") },
-    { label: t("Recursos"), href: "/resources", spanishOnly: true },
+    { label: t("Recursos"), href: href("/resources") },
   ];
 
   return (
@@ -84,7 +84,6 @@ function Nav() {
                 className="whitespace-nowrap text-sm font-medium text-[#4B5A7A] transition-colors hover:text-fm-ink"
               >
                 {l.label}
-                {locale === "en" && l.spanishOnly && <sup className="ml-0.5 text-[9px] font-bold">ES</sup>}
               </Link>
             ))}
           </div>
@@ -128,7 +127,6 @@ function Nav() {
               className="border-b border-fm-border py-3 text-base font-medium text-fm-ink no-underline"
             >
               {l.label}
-              {locale === "en" && l.spanishOnly && <sup className="ml-0.5 text-[10px] font-bold">ES</sup>}
             </Link>
           ))}
           <div className="mt-3 min-[560px]:hidden" onClick={() => setMenuOpen(false)}><LanguageSwitch /></div>

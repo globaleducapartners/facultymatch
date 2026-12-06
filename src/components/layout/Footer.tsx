@@ -173,14 +173,13 @@ export function Footer() {
                 { label: t("Para docentes"),      href: href("/faculty") },
                 { label: t("Para instituciones"), href: href("/institutions") },
                 { label: t("Precios"),            href: href("/faculty#precios") },
-                { label: t("Recursos"),           href: "/resources", spanishOnly: true },
+                { label: t("Recursos"),           href: href("/resources") },
               ].map((l) => (
                 <Link key={l.href} href={l.href} style={{
                   fontFamily: SANS, fontSize: 13, color: D.text,
                   textDecoration: "none",
                 }}>
                   {l.label}
-                  {locale === "en" && l.spanishOnly && <sup style={{ marginLeft: 2, fontSize: 9, fontWeight: 700 }}>ES</sup>}
                 </Link>
               ))}
             </div>
