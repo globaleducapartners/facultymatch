@@ -2,6 +2,7 @@
 // siempre en español (así funcionan buscador, filtros y fichas); solo cambia
 // cómo se muestran.
 import type { Locale } from "./i18n";
+import { UNESCO_FIELDS } from "./unesco-fields";
 
 const UNESCO_EN: Record<string, string> = {
   // Áreas
@@ -108,4 +109,31 @@ const UNESCO_EN: Record<string, string> = {
 export function unescoLabel(locale: Locale, es: string | null | undefined): string {
   if (!es) return "";
   return locale === "en" ? (UNESCO_EN[es] ?? es) : es;
+}
+
+const EN_STOPWORDS = new Set(["and", "the", "of", "for", "in"]);
+function enWords(s: string): string[] {
+  return s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 2 && !EN_STOPWORDS.has(w));
+}
+
+/**
+ * Búsqueda de texto en inglés: devuelve las áreas/subáreas UNESCO (en español,
+ * como se guardan) cuyo nombre en inglés contiene TODAS las palabras buscadas
+ * ("law" → el área "Negocios, Administración y Derecho" y sus subáreas de Derecho),
+ * igual que en español la palabra "Derecho" coincide con el nombre del área.
+ */
+export function unescoMatchesForEnglishQuery(query: string): { areas: string[]; subareas: string[] } {
+  const words = enWords(query);
+  if (words.length === 0) return { areas: [], subareas: [] };
+  const has = (en: string) => {
+    const labelWords = new Set(enWords(en));
+    return words.every((w) => labelWords.has(w));
+  };
+  const areas: string[] = [];
+  const subareas: string[] = [];
+  for (const f of UNESCO_FIELDS) {
+    if (UNESCO_EN[f.label] && has(UNESCO_EN[f.label])) areas.push(f.label);
+    for (const s of f.subareas) if (UNESCO_EN[s] && has(UNESCO_EN[s])) subareas.push(s);
+  }
+  return { areas, subareas };
 }

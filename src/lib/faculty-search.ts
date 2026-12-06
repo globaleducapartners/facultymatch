@@ -3,6 +3,7 @@ import { escapeOrValue } from "@/lib/postgrest-filter";
 import { calcFacultyCompleteness, completenessInputFromRows } from "@/lib/faculty-completeness";
 import { resolvePlaceByCode, countryCodeFromName } from "@/lib/geo";
 import { languageVariants, countryVariants } from "@/lib/language-variants";
+import { unescoMatchesForEnglishQuery } from "@/lib/unesco-en";
 import { t, type Locale, type Phrase } from "@/lib/i18n";
 
 // Lógica de búsqueda/filtrado compartida entre las dos entradas al mismo
@@ -259,6 +260,20 @@ export async function searchFacultyProfiles(
     const { data: ftData, error: ftError } = await admin.rpc("search_faculty", { p_query: query, p_limit: 100 });
     if (!ftError && Array.isArray(ftData)) {
       fullTextRank = new Map(ftData.map((r: any) => [r.faculty_id as string, Number(r.rank) || 0]));
+      // Búsqueda en inglés: "Law" también encuentra a quien tiene el área/subárea
+      // "Derecho…" (los nombres UNESCO se guardan en español). Se suman al final.
+      if (locale === "en") {
+        const m = unescoMatchesForEnglishQuery(query);
+        if (m.areas.length > 0 || m.subareas.length > 0) {
+          const [byArea, bySub] = await Promise.all([
+            m.areas.length > 0 ? admin.from("faculty_expertise").select("faculty_id").in("area", m.areas) : null,
+            m.subareas.length > 0 ? admin.from("faculty_expertise").select("faculty_id").in("subarea", m.subareas) : null,
+          ]);
+          for (const e of [...(byArea?.data || []), ...(bySub?.data || [])]) {
+            if (!fullTextRank.has((e as any).faculty_id)) fullTextRank.set((e as any).faculty_id, 0.0001);
+          }
+        }
+      }
     } else if (ftError) {
       console.error(`${logPrefix} search_faculty failed (migration not applied yet?):`, ftError);
     }
