@@ -262,6 +262,112 @@ export async function runActivationReminder(admin: Admin) {
   return { sent, errors };
 }
 
+// ── Alta con Google sin elegir rol ──────────────────────────────────────────
+// Quien entra con Google tiene que elegir en /auth/completar-registro si es
+// docente o institución. Si cierra la pestaña antes, se queda como
+// 'pendiente_verificacion' sin que nada se lo recuerde. Se le escribe UNA sola
+// vez (se deja constancia en email_logs antes de enviar para no repetir nunca).
+const GOOGLE_ROLE_TEMPLATE = "google_role_reminder";
+
+export async function runGoogleRoleReminder(admin: Admin) {
+  const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+
+  const { data: pending, error } = await admin
+    .from("faculty_profiles")
+    .select("user_id")
+    .eq("estado_perfil", "pendiente_verificacion")
+    .limit(200);
+  if (error) return { sent: 0, errors: [error.message] };
+  if (!pending || pending.length === 0) return { sent: 0, errors: [] };
+
+  let sent = 0;
+  const errors: string[] = [];
+
+  for (const row of pending) {
+    if (sent >= 20) break;
+    try {
+      const { data: authUser } = await admin.auth.admin.getUserById(row.user_id);
+      const user = authUser?.user;
+      const email = user?.email;
+      if (!user || !email) continue;
+
+      // Solo cuentas de Google/Azure que NO han elegido rol todavía. El alta
+      // por email tiene su propio recordatorio (runActivationReminder).
+      const provider = user.app_metadata?.provider;
+      if (!provider || provider === "email") continue;
+      if (user.user_metadata?.sso_role_confirmed) continue;
+      // Margen para quien aún está en medio del registro
+      if (new Date(user.created_at).getTime() > oneDayAgo) continue;
+
+      const { data: already } = await admin
+        .from("email_logs")
+        .select("id")
+        .eq("recipient_id", user.id)
+        .eq("template", GOOGLE_ROLE_TEMPLATE)
+        .limit(1);
+      if (already && already.length > 0) continue;
+
+      const firstName =
+        (user.user_metadata?.full_name as string | undefined)?.split(" ")[0] || email.split("@")[0];
+      const subject = `${firstName}, te falta un último paso para entrar en FacultyMatch`;
+
+      // Constancia ANTES de enviar: si el log falla, no se envía (nunca se duplica).
+      const { data: logRow, error: logError } = await admin
+        .from("email_logs")
+        .insert({
+          recipient_id: user.id,
+          recipient_email: email,
+          template: GOOGLE_ROLE_TEMPLATE,
+          subject,
+          metadata: { automatic: true },
+        })
+        .select("id")
+        .single();
+      if (logError || !logRow) {
+        errors.push(logError?.message || "no se pudo registrar el envío");
+        continue;
+      }
+
+      const { error: sendError } = await resend.emails.send({
+        from: FROM,
+        to: [email],
+        subject,
+        html: emailWrapper(`
+          <h1 style="margin:0 0 16px;color:#0D2240;font-size:24px;font-weight:900;">
+            ${firstName}, te falta un último paso
+          </h1>
+          <p style="margin:0 0 20px;color:#475569;font-size:15px;line-height:1.7;">
+            Entraste en FacultyMatch con Google, pero no llegaste a elegir cómo quieres
+            usarlo: como <strong>docente</strong>, para que las instituciones te encuentren,
+            o como <strong>institución</strong>, para buscar talento docente. Son diez
+            segundos y después puedes crear tu perfil.
+          </p>
+          <div style="text-align:center;margin-bottom:24px;">
+            <a href="${SITE}/login" style="display:inline-block;background:#FF6A1A;color:#fff;padding:16px 36px;border-radius:12px;font-weight:900;font-size:15px;text-decoration:none;">
+              Terminar mi registro →
+            </a>
+          </div>
+          <p style="margin:0;color:#94a3b8;font-size:12px;text-align:center;line-height:1.6;">
+            Pulsa «Continuar con Google» y te llevamos directo al último paso. Solo te
+            escribimos esta vez: si ya no te interesa, no hace falta que hagas nada.
+          </p>
+        `),
+      });
+      if (sendError) {
+        // Sin envío no debe quedar constancia: se reintenta en la próxima ejecución.
+        await admin.from("email_logs").delete().eq("id", logRow.id);
+        errors.push(sendError.message);
+        continue;
+      }
+      sent++;
+    } catch (e: any) {
+      errors.push(e.message);
+    }
+  }
+
+  return { sent, errors };
+}
+
 // ── 6. Resumen semanal de actividad — solo para quien lo activó en ajustes ──
 // Usa el tracking de visualizaciones de la Fase C (page_views +
 // faculty_profiles.view_count). Si un docente no ha tenido ninguna

@@ -6,9 +6,10 @@ import {
   runUnansweredContactReminder,
   runReferralRewardExpiry,
   runActivationReminder,
+  runGoogleRoleReminder,
 } from '@/lib/retention-reminders';
 
-// Single cron entry point running all 3 retention checks in sequence —
+// Single cron entry point running all the retention checks in sequence —
 // kept as one Vercel cron job (not three) since Vercel's free/Hobby plan
 // caps the number of cron jobs on a project; consolidating here avoids
 // bumping into that limit regardless of which plan this project is on.
@@ -20,15 +21,16 @@ export async function GET(req: NextRequest) {
 
   const admin = createAdminClient();
 
-  const [institutionInactivity, reverification, unansweredContact, referralRewardExpiry, activationReminder] = await Promise.all([
+  const [institutionInactivity, reverification, unansweredContact, referralRewardExpiry, activationReminder, googleRoleReminder] = await Promise.all([
     runInstitutionInactivityReminder(admin),
     runReverificationReminder(admin),
     runUnansweredContactReminder(admin),
     runReferralRewardExpiry(admin),
     runActivationReminder(admin),
+    runGoogleRoleReminder(admin),
   ]);
 
-  const result = { institutionInactivity, reverification, unansweredContact, referralRewardExpiry, activationReminder };
+  const result = { institutionInactivity, reverification, unansweredContact, referralRewardExpiry, activationReminder, googleRoleReminder };
   console.log('[retention/daily]', JSON.stringify(result));
 
   return NextResponse.json(result);
