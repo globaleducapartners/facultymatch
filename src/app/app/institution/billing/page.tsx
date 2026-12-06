@@ -4,11 +4,13 @@ import Link from "next/link";
 import { CheckCircle2, Zap, Star } from "lucide-react";
 import { StripeCancelButton } from "@/components/profile/StripeCancelButton";
 import { formatDateTZ } from "@/lib/utils";
+import { t, userLocale } from "@/lib/i18n";
 
 export default async function BillingPage() {
   const supabase = await createClient();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const locale = userLocale(user);
 
   const { data: profile } = await supabase
     .from("user_profiles")
@@ -19,51 +21,51 @@ export default async function BillingPage() {
   const isPro     = profile?.plan === "institution-pro"    && profile?.subscription_status === "active";
 
   const periodEnd = profile?.subscription_current_period_end
-    ? formatDateTZ(profile.subscription_current_period_end, { day: "numeric", month: "long", year: "numeric" })
+    ? formatDateTZ(profile.subscription_current_period_end, { day: "numeric", month: "long", year: "numeric" }, locale)
     : null;
 
   const essentialFeatures = [
-    "5 búsquedas al mes",
-    "5 contactos al mes",
-    "Vista de perfil básica",
-    "1 usuario por cuenta",
-    "Soporte por email",
+    t(locale, "5 búsquedas al mes"),
+    t(locale, "5 contactos al mes"),
+    t(locale, "Vista de perfil básica"),
+    t(locale, "1 usuario por cuenta"),
+    t(locale, "Soporte por email"),
   ];
 
   const proFeatures = [
-    "Búsquedas ilimitadas",
-    "Contactos ilimitados",
-    "Filtros avanzados completos",
-    "Favoritos sin límite",
-    "Hasta 3 usuarios en la misma cuenta",
-    "Soporte prioritario",
+    t(locale, "Búsquedas ilimitadas"),
+    t(locale, "Contactos ilimitados"),
+    t(locale, "Filtros avanzados completos"),
+    t(locale, "Favoritos sin límite"),
+    t(locale, "Hasta 3 usuarios en la misma cuenta"),
+    t(locale, "Soporte prioritario"),
   ];
 
   // ── Active plan card (when subscribed) ───────────────────────────────────
   if (isPro) {
-    const planName     = "Plan Professional";
-    const planPrice    = "99€/mes";
+    const planName     = t(locale, "Plan Professional");
+    const planPrice    = t(locale, "99€/mes");
     const planFeatures = proFeatures;
 
     return (
       <div className="space-y-8 duration-500">
         <div>
-          <h1 className="text-3xl font-bold text-fm-navy">Plan & Facturación</h1>
-          <p className="text-gray-500 font-medium">Gestiona tu suscripción.</p>
+          <h1 className="text-3xl font-bold text-fm-navy">{t(locale, "Plan & Facturación")}</h1>
+          <p className="text-gray-500 font-medium">{t(locale, "Gestiona tu suscripción.")}</p>
         </div>
 
         <div className="max-w-md">
           <div className="relative bg-white rounded-2xl border-2 border-blue-600 p-8 shadow-sm space-y-6">
             <div className="absolute -top-3 left-6">
               <span className="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-md flex items-center gap-1">
-                <Zap size={11} /> Activo
+                <Zap size={11} /> {t(locale, "Activo")}
               </span>
             </div>
             <div>
               <p className="font-extrabold text-fm-navy text-xl">{planName}</p>
               <p className="text-blue-600 font-bold text-sm mt-0.5">{planPrice}</p>
               {periodEnd && (
-                <p className="text-xs text-gray-500 mt-1">Próxima renovación: {periodEnd}</p>
+                <p className="text-xs text-gray-500 mt-1">{t(locale, "Próxima renovación:")} {periodEnd}</p>
               )}
             </div>
             <div className="space-y-3 pt-1">
@@ -87,8 +89,8 @@ export default async function BillingPage() {
   return (
     <div className="space-y-8 duration-500">
       <div>
-        <h1 className="text-3xl font-bold text-fm-navy">Plan & Facturación</h1>
-        <p className="text-gray-500 font-medium">Elige el plan que mejor se adapta a tu institución.</p>
+        <h1 className="text-3xl font-bold text-fm-navy">{t(locale, "Plan & Facturación")}</h1>
+        <p className="text-gray-500 font-medium">{t(locale, "Elige el plan que mejor se adapta a tu institución.")}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl">
@@ -97,13 +99,13 @@ export default async function BillingPage() {
         <div className="relative bg-white rounded-2xl border border-gray-200 p-7 space-y-5 flex flex-col">
           <div className="absolute -top-3 left-5">
             <span className="bg-gray-100 text-gray-600 text-xs font-bold px-3 py-1 rounded-md border border-gray-200">
-              Tu plan actual
+              {t(locale, "Tu plan actual")}
             </span>
           </div>
           <div>
             <p className="font-extrabold text-fm-navy text-lg">Essential</p>
-            <p className="text-gray-500 font-semibold text-sm mt-0.5">0 € / mes</p>
-            <p className="text-xs text-gray-500 mt-1">Para empezar</p>
+            <p className="text-gray-500 font-semibold text-sm mt-0.5">{t(locale, "0 € / mes")}</p>
+            <p className="text-xs text-gray-500 mt-1">{t(locale, "Para empezar")}</p>
           </div>
           <div className="space-y-2.5 flex-1">
             {essentialFeatures.map((f) => (
@@ -117,7 +119,7 @@ export default async function BillingPage() {
             disabled
             className="inline-flex items-center justify-center w-full bg-gray-100 text-gray-500 font-bold py-2.5 rounded-xl text-sm cursor-not-allowed"
           >
-            Plan actual
+            {t(locale, "Plan actual")}
           </button>
         </div>
 
@@ -125,13 +127,13 @@ export default async function BillingPage() {
         <div className="relative bg-white rounded-2xl border-2 border-blue-600 p-7 space-y-5 flex flex-col shadow-sm">
           <div className="absolute -top-3 left-5">
             <span className="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-md flex items-center gap-1">
-              <Star size={10} /> Completo
+              <Star size={10} /> {t(locale, "Completo")}
             </span>
           </div>
           <div>
             <p className="font-extrabold text-fm-navy text-lg">Professional</p>
-            <p className="text-blue-600 font-bold text-sm mt-0.5">99 € / mes</p>
-            <p className="text-xs text-gray-500 mt-1">Sin permanencia</p>
+            <p className="text-blue-600 font-bold text-sm mt-0.5">{t(locale, "99 € / mes")}</p>
+            <p className="text-xs text-gray-500 mt-1">{t(locale, "Sin permanencia")}</p>
           </div>
           <div className="space-y-2.5 flex-1">
             {proFeatures.map((f) => (
@@ -145,23 +147,23 @@ export default async function BillingPage() {
             href="/checkout?plan=institution-pro"
             className="inline-flex items-center justify-center w-full bg-[#1d4ed8] hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors"
           >
-            Activar ahora · 99€/mes
+            {t(locale, "Activar ahora · 99€/mes")}
           </Link>
           <p className="text-[11px] text-gray-500 text-center">
-            o{" "}
+            {t(locale, "o")}{" "}
             <a
-              href="mailto:support@facultymatch.app?subject=Prueba%20Professional%2014%20d%C3%ADas"
+              href={`mailto:support@facultymatch.app?subject=${encodeURIComponent(t(locale, "Prueba Professional 14 días"))}`}
               className="text-blue-500 font-bold"
             >
-              14 días de prueba gratuita
+              {t(locale, "14 días de prueba gratuita")}
             </a>
-            , sin tarjeta
+            {t(locale, ", sin tarjeta")}
           </p>
         </div>
       </div>
 
       <p className="text-xs text-gray-500 max-w-4xl">
-        Sin comisiones por contratación. Sin permanencia. Para soluciones enterprise escríbenos a{" "}
+        {t(locale, "Sin comisiones por contratación. Sin permanencia. Para soluciones enterprise escríbenos a")}{" "}
         <a href="mailto:support@facultymatch.app" className="text-blue-500 hover:underline">
           support@facultymatch.app
         </a>

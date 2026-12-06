@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Mail, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { ContactThread } from "./ContactThread";
+import { t, userLocale, type Phrase } from "@/lib/i18n";
 
-const SUBJECT_LABELS: Record<string, string> = {
+const SUBJECT_LABELS: Record<string, Phrase> = {
   profesor_adjunto: "Profesor Adjunto",
   conferenciante: "Conferenciante",
   tutor_tfm: "Tutor TFM",
@@ -17,6 +18,7 @@ export default async function ContactsPage() {
   const supabase = await createClient();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const locale = userLocale(user);
 
   const { data: institution } = await supabase
     .from("institutions")
@@ -47,7 +49,7 @@ export default async function ContactsPage() {
 
   const facultyMap: Record<string, { full_name: string; avatar_url: string | null; headline: string; contact_whatsapp: string | null }> = {};
   (facultyUsers ?? []).forEach((u: any) => {
-    facultyMap[u.id] = { full_name: u.full_name ?? "Docente", avatar_url: u.avatar_url ?? null, headline: "", contact_whatsapp: null };
+    facultyMap[u.id] = { full_name: u.full_name ?? t(locale, "Docente"), avatar_url: u.avatar_url ?? null, headline: "", contact_whatsapp: null };
   });
   (facultyProfiles ?? []).forEach((fp: any) => {
     if (facultyMap[fp.id]) {
@@ -63,8 +65,8 @@ export default async function ContactsPage() {
           <Link href="/app/institution/home"><ChevronLeft size={24} /></Link>
         </Button>
         <div>
-          <h1 className="text-3xl font-bold text-fm-navy">Conversaciones</h1>
-          <p className="text-gray-500 font-medium">Tus propuestas y respuestas de docentes.</p>
+          <h1 className="text-3xl font-bold text-fm-navy">{t(locale, "Conversaciones")}</h1>
+          <p className="text-gray-500 font-medium">{t(locale, "Tus propuestas y respuestas de docentes.")}</p>
         </div>
       </div>
 
@@ -76,9 +78,9 @@ export default async function ContactsPage() {
               <ContactThread
                 key={contact.id}
                 contact={contact}
-                faculty={faculty ?? { full_name: "Docente", avatar_url: null, headline: "", contact_whatsapp: null }}
-                institutionName={institution?.name ?? "Tu institución"}
-                subjectLabel={SUBJECT_LABELS[contact.subject] ?? contact.subject ?? ""}
+                faculty={faculty ?? { full_name: t(locale, "Docente"), avatar_url: null, headline: "", contact_whatsapp: null }}
+                institutionName={institution?.name ?? t(locale, "Tu institución")}
+                subjectLabel={SUBJECT_LABELS[contact.subject] ? t(locale, SUBJECT_LABELS[contact.subject]) : contact.subject ?? ""}
               />
             );
           })}
@@ -86,12 +88,12 @@ export default async function ContactsPage() {
       ) : (
         <div className="bg-white p-20 rounded-2xl border border-gray-200 flex flex-col items-center text-center">
           <div className="bg-white p-6 rounded-full text-fm-blue mb-6"><Mail size={48} /></div>
-          <h3 className="text-xl font-bold text-fm-navy mb-2">No has iniciado conversaciones aún</h3>
+          <h3 className="text-xl font-bold text-fm-navy mb-2">{t(locale, "No has iniciado conversaciones aún")}</h3>
           <p className="text-gray-500 max-w-xs mx-auto font-medium">
-            Cuando encuentres un docente que encaje con tu programa, podrás contactarle directamente desde el directorio.
+            {t(locale, "Cuando encuentres un docente que encaje con tu programa, podrás contactarle directamente desde el directorio.")}
           </p>
           <Button asChild className="mt-8 bg-fm-blue hover:bg-blue-700 text-white font-bold h-12 rounded-xl px-8">
-            <Link href="/app/institution/search">Buscar docentes</Link>
+            <Link href="/app/institution/search">{t(locale, "Buscar docentes")}</Link>
           </Button>
         </div>
       )}

@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { Building2, Camera, Loader2, X } from "lucide-react";
 import { createBrowserClient } from "@supabase/ssr";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Props {
   institutionId: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function InstitutionLogoUpload({ institutionId, currentLogoUrl, onUpdate }: Props) {
+  const { t } = useI18n();
   const [logoUrl, setLogoUrl] = useState(currentLogoUrl || null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,11 +23,11 @@ export function InstitutionLogoUpload({ institutionId, currentLogoUrl, onUpdate 
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setError("Solo se permiten imágenes (JPG, PNG, WebP).");
+      setError(t("Solo se permiten imágenes (JPG, PNG, WebP)."));
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      setError("El archivo no puede superar 2 MB.");
+      setError(t("El archivo no puede superar 2 MB."));
       return;
     }
 
@@ -61,12 +63,12 @@ export function InstitutionLogoUpload({ institutionId, currentLogoUrl, onUpdate 
         body: JSON.stringify({ logo_url: publicUrl }),
       });
 
-      if (!res.ok) throw new Error("No se pudo guardar la URL del logo.");
+      if (!res.ok) throw new Error(t("No se pudo guardar la URL del logo."));
 
       setLogoUrl(urlWithBust);
       onUpdate?.(publicUrl);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error al subir la imagen.");
+      setError(err instanceof Error ? err.message : t("Error al subir la imagen."));
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -79,10 +81,10 @@ export function InstitutionLogoUpload({ institutionId, currentLogoUrl, onUpdate 
       const res = await fetch("/api/institution/logo", {
         method: "DELETE",
       });
-      if (!res.ok) throw new Error("No se pudo eliminar el logo.");
+      if (!res.ok) throw new Error(t("No se pudo eliminar el logo."));
       setLogoUrl(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error al eliminar.");
+      setError(err instanceof Error ? err.message : t("Error al eliminar."));
     } finally {
       setUploading(false);
     }
@@ -93,7 +95,7 @@ export function InstitutionLogoUpload({ institutionId, currentLogoUrl, onUpdate 
       <div className="w-16 h-16 rounded-2xl bg-fm-navy flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden">
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logoUrl} alt="Logo institucional" className="w-full h-full object-cover" />
+          <img src={logoUrl} alt={t("Logo institucional")} className="w-full h-full object-cover" />
         ) : (
           <Building2 size={28} className="text-white" />
         )}
@@ -104,7 +106,7 @@ export function InstitutionLogoUpload({ institutionId, currentLogoUrl, onUpdate 
             type="button"
             onClick={() => inputRef.current?.click()}
             className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"
-            title="Cambiar logo"
+            title={t("Cambiar logo")}
           >
             <Camera size={18} className="text-white" />
           </button>
@@ -123,7 +125,7 @@ export function InstitutionLogoUpload({ institutionId, currentLogoUrl, onUpdate 
           type="button"
           onClick={removeLogo}
           className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
-          title="Eliminar logo"
+          title={t("Eliminar logo")}
         >
           <X size={10} />
         </button>

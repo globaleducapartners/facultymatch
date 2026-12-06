@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { BecomeInstitutionClient } from "./BecomeInstitutionClient";
 import { extractDomainFromWebsite, extractDomainFromEmail } from "@/lib/domain";
 import { refreshInstitutionGeo } from "@/lib/geo";
+import { t, userLocale } from "@/lib/i18n";
 
 export default async function BecomeInstitutionPage() {
   const supabase = await createClient();
@@ -29,7 +30,8 @@ export default async function BecomeInstitutionPage() {
     const supabase = await createClient();
     const admin = createAdminClient();
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return { error: "No autenticado. Vuelve a iniciar sesión." };
+    const locale = userLocale(user);
+    if (!user) return { error: t(locale, "No autenticado. Vuelve a iniciar sesión.") };
 
     const name         = (formData.get("name")         as string)?.trim();
     const type         = (formData.get("type")         as string)?.trim();
@@ -38,12 +40,12 @@ export default async function BecomeInstitutionPage() {
     const contactEmail = (formData.get("contactEmail") as string)?.trim().toLowerCase();
     const city         = (formData.get("city")         as string)?.trim() || null;
 
-    if (!name)         return { error: "El nombre de la institución es obligatorio." };
-    if (!type)         return { error: "Selecciona el tipo de institución." };
-    if (!country)      return { error: "Selecciona el país." };
-    if (!contactEmail) return { error: "El email institucional es obligatorio." };
-    if (!/\S+@\S+\.\S+/.test(contactEmail)) return { error: "Email no válido." };
-    if (!website)      return { error: "La web institucional es obligatoria. Debe tener el mismo dominio que tu correo electrónico." };
+    if (!name)         return { error: t(locale, "El nombre de la institución es obligatorio.") };
+    if (!type)         return { error: t(locale, "Selecciona el tipo de institución.") };
+    if (!country)      return { error: t(locale, "Selecciona el país.") };
+    if (!contactEmail) return { error: t(locale, "El email institucional es obligatorio.") };
+    if (!/\S+@\S+\.\S+/.test(contactEmail)) return { error: t(locale, "Email no válido.") };
+    if (!website)      return { error: t(locale, "La web institucional es obligatoria. Debe tener el mismo dominio que tu correo electrónico.") };
 
     // Domain validation: the institution account email must belong to the institution's domain
     const websiteDomain = extractDomainFromWebsite(website);
@@ -55,12 +57,14 @@ export default async function BecomeInstitutionPage() {
         emailDomainLower.endsWith("." + websiteDomainLower);
       if (!isValidDomain) {
         return {
-          error: `El email institucional debe pertenecer al dominio de la institución (${websiteDomain}). Ejemplo: contacto@${websiteDomain}`,
+          error: locale === "en"
+            ? `The institutional email must belong to the institution's domain (${websiteDomain}). Example: contact@${websiteDomain}`
+            : `El email institucional debe pertenecer al dominio de la institución (${websiteDomain}). Ejemplo: contacto@${websiteDomain}`,
         };
       }
     }
     if (!websiteDomain) {
-      return { error: "La URL de la web institucional no es válida. Asegúrate de incluir el dominio completo (ej: https://www.universidad.es)." };
+      return { error: t(locale, "La URL de la web institucional no es válida. Asegúrate de incluir el dominio completo (ej: https://www.universidad.es).") };
     }
 
     const location = [city, country].filter(Boolean).join(", ");

@@ -19,7 +19,7 @@ import { SecuritySettingsSection } from "@/components/settings/SecuritySettingsS
 import { DeleteAccountButton } from "@/components/settings/DeleteAccountButton";
 import { InstitutionSaveButton } from "@/components/dashboard/InstitutionSaveButton";
 import { SignupConversionPixel } from "@/components/SignupConversionPixel";
-import { userLocale } from "@/lib/i18n";
+import { t, tv, userLocale, type Phrase } from "@/lib/i18n";
 
 export default async function InstitutionDashboardPage({
   searchParams,
@@ -30,6 +30,7 @@ export default async function InstitutionDashboardPage({
   const supabase = await createClient();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const locale = userLocale(user);
 
   const { data: userProfile } = await supabase
     .from("user_profiles")
@@ -170,7 +171,7 @@ export default async function InstitutionDashboardPage({
   const isBlocked = (institution as any)?.status === "blocked";
   const isVerified = ["active", "approved"].includes((institution as any)?.status);
 
-  const instTypeLabel: Record<string, string> = {
+  const instTypeLabel: Record<string, Phrase> = {
     university: "Universidad pública", private_university: "Universidad privada",
     business_school: "Business School", polytechnic: "Escuela Politécnica",
     online: "Universidad online", research: "Centro de investigación", other: "Centro educativo",
@@ -188,7 +189,7 @@ export default async function InstitutionDashboardPage({
   };
   const rawInstType = (institution as any)?.institution_type as string | null | undefined;
   const normalizedInstType = rawInstType ? (legacyTypeMap[rawInstType] ?? rawInstType) : "university";
-  const typeLabel = instTypeLabel[normalizedInstType] || rawInstType || "Institución";
+  const typeLabel = instTypeLabel[normalizedInstType] ? t(locale, instTypeLabel[normalizedInstType]) : rawInstType || t(locale, "Institución");
 
   return (
     <div className="space-y-6 duration-500">
@@ -203,24 +204,24 @@ export default async function InstitutionDashboardPage({
               <Search size={18} className="text-white" />
             </div>
             <div>
-              <p className="text-white/70 text-[11px] font-bold">Directorio de docentes</p>
-              <h2 className="text-white text-base font-bold leading-tight">Buscar profesorado</h2>
+              <p className="text-white/70 text-[11px] font-bold">{t(locale, "Directorio de docentes")}</p>
+              <h2 className="text-white text-base font-bold leading-tight">{t(locale, "Buscar profesorado")}</h2>
             </div>
           </div>
           <span className="relative inline-flex items-center gap-2 bg-white text-[#1B4FD8] font-bold px-4 py-2 rounded-xl text-sm group-hover:bg-blue-50 transition-colors flex-shrink-0">
-            Buscar ahora <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            {t(locale, "Buscar ahora")} <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
           </span>
         </div>
       </Link>
 
       {errorParam === "domain-mismatch" && (
         <div className="bg-red-50 border border-red-200 rounded-2xl px-5 py-4 flex items-center gap-3 text-red-700 font-bold text-sm">
-           El dominio de la web debe coincidir con el dominio de tu correo electrónico institucional.
+           {t(locale, "El dominio de la web debe coincidir con el dominio de tu correo electrónico institucional.")}
         </div>
       )}
       {errorParam === "invalid-website" && (
         <div className="bg-red-50 border border-red-200 rounded-2xl px-5 py-4 flex items-center gap-3 text-red-700 font-bold text-sm">
-           La URL de la web institucional no es válida. Asegúrate de incluir el dominio completo.
+           {t(locale, "La URL de la web institucional no es válida. Asegúrate de incluir el dominio completo.")}
         </div>
       )}
 
@@ -231,9 +232,9 @@ export default async function InstitutionDashboardPage({
             <AlertTriangle size={16} className="text-red-600" />
           </div>
           <div>
-            <p className="text-sm font-bold text-red-800">Cuenta bloqueada</p>
+            <p className="text-sm font-bold text-red-800">{t(locale, "Cuenta bloqueada")}</p>
             <p className="text-xs text-red-600 font-medium mt-0.5">
-              Tu cuenta ha sido bloqueada por nuestro equipo. Contacta con soporte para más información.
+              {t(locale, "Tu cuenta ha sido bloqueada por nuestro equipo. Contacta con soporte para más información.")}
             </p>
           </div>
         </div>
@@ -264,7 +265,7 @@ export default async function InstitutionDashboardPage({
                 <div className="flex items-center gap-2 pb-1">
                   {isBlocked && (
                     <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 text-xs font-bold px-3 py-1 rounded-md border border-red-100">
-                      <AlertTriangle size={10} /> Bloqueada
+                      <AlertTriangle size={10} /> {t(locale, "Bloqueada")}
                     </span>
                   )}
                 </div>
@@ -272,17 +273,17 @@ export default async function InstitutionDashboardPage({
               {/* Name + meta */}
               <div className="mt-3">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-2xl font-extrabold text-[#0C1018] leading-tight">{institution?.name || "Mi Institución"}</h1>
+                  <h1 className="text-2xl font-extrabold text-[#0C1018] leading-tight">{institution?.name || t(locale, "Mi institución")}</h1>
                   {isVerified && (
                     <span className="inline-flex items-center gap-1.5 bg-[#F7E8C8] border border-[#E9C77A] text-[#B4791E] text-[11px] font-bold px-2.5 py-1 rounded-md">
-                      <ShieldCheck size={11} /> Institución verificada
+                      <ShieldCheck size={11} /> {t(locale, "Institución verificada")}
                     </span>
                   )}
                 </div>
                 <p className="text-sm text-fm-muted font-medium mt-0.5">
-                  {typeLabel || "Institución"}{[institution?.city, institution?.country].filter(Boolean).length > 0 && " · "}
+                  {typeLabel || t(locale, "Institución")}{[institution?.city, institution?.country].filter(Boolean).length > 0 && " · "}
                   {[institution?.city, institution?.country].filter(Boolean).join(", ")}
-                  {(institution as any)?.modality && ` · ${(institution as any).modality}`}
+                  {(institution as any)?.modality && ` · ${tv(locale, (institution as any).modality)}`}
                 </p>
                 {(institution as any)?.website && (
                   <a href={(institution as any).website} target="_blank" rel="noopener noreferrer"
@@ -300,48 +301,48 @@ export default async function InstitutionDashboardPage({
         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="text-xl font-bold text-fm-navy flex items-center gap-2">
-              <Building2 size={18} className="text-fm-blue" /> Identidad institucional
+              <Building2 size={18} className="text-fm-blue" /> {t(locale, "Identidad institucional")}
             </CardTitle>
-            <CardDescription>Información principal de tu institución.</CardDescription>
+            <CardDescription>{t(locale, "Información principal de tu institución.")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="grid md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint">Nombre de la institución <span className="text-red-500">*</span></label>
+                <label className="text-xs font-bold text-fm-faint">{t(locale, "Nombre de la institución")} <span className="text-red-500">*</span></label>
                 <input name="name" defaultValue={institution?.name ?? ''} required
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium"
-                  placeholder="Universidad / Escuela de Negocios / Centro..." />
+                  placeholder={t(locale, "Universidad / Escuela de Negocios / Centro...")} />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint">Tipo de institución</label>
+                <label className="text-xs font-bold text-fm-faint">{t(locale, "Tipo de institución")}</label>
                 <select name="institutionType" defaultValue={normalizedInstType}
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium appearance-none">
-                  <option value="university">Universidad pública</option>
-                  <option value="private_university">Universidad privada</option>
-                  <option value="business_school">Business School / MBA</option>
-                  <option value="polytechnic">Escuela Politécnica</option>
-                  <option value="online">Universidad online</option>
-                  <option value="research">Centro de investigación</option>
-                  <option value="other">Otro centro educativo</option>
+                  <option value="university">{t(locale, "Universidad pública")}</option>
+                  <option value="private_university">{t(locale, "Universidad privada")}</option>
+                  <option value="business_school">{t(locale, "Business School / MBA")}</option>
+                  <option value="polytechnic">{t(locale, "Escuela Politécnica")}</option>
+                  <option value="online">{t(locale, "Universidad online")}</option>
+                  <option value="research">{t(locale, "Centro de investigación")}</option>
+                  <option value="other">{t(locale, "Otro centro educativo")}</option>
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint">Modalidad de estudios</label>
+                <label className="text-xs font-bold text-fm-faint">{t(locale, "Modalidad de estudios")}</label>
                 <select name="modality" defaultValue={(institution as any)?.modality || ""}
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium appearance-none">
-                  <option value="">Sin especificar</option>
-                  <option value="Presencial">Presencial</option>
-                  <option value="Online">Online</option>
-                  <option value="Híbrida">Híbrida</option>
-                  <option value="A distancia">A distancia</option>
+                  <option value="">{t(locale, "Sin especificar")}</option>
+                  <option value="Presencial">{t(locale, "Presencial")}</option>
+                  <option value="Online">{t(locale, "Online")}</option>
+                  <option value="Híbrida">{t(locale, "Híbrida")}</option>
+                  <option value="A distancia">{t(locale, "A distancia")}</option>
                 </select>
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fm-faint">Descripción de la institución</label>
+              <label className="text-xs font-bold text-fm-faint">{t(locale, "Descripción de la institución")}</label>
               <textarea name="description" defaultValue={(institution as any)?.description ?? ''} rows={4}
                 className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium resize-none"
-                placeholder="Describe brevemente tu institución, misión y programas principales..." />
+                placeholder={t(locale, "Describe brevemente tu institución, misión y programas principales...")} />
             </div>
           </CardContent>
         </Card>
@@ -350,19 +351,19 @@ export default async function InstitutionDashboardPage({
         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="text-xl font-bold text-fm-navy flex items-center gap-2">
-              <MapPin size={18} className="text-fm-blue" /> Ubicación
+              <MapPin size={18} className="text-fm-blue" /> {t(locale, "Ubicación")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="grid md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Globe size={11} /> País</label>
+                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Globe size={11} /> {t(locale, "País")}</label>
                 <input name="country" defaultValue={institution?.country ?? ''}
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium"
-                  placeholder="España" />
+                  placeholder={t(locale, "España")} />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><MapPin size={11} /> Ciudad</label>
+                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><MapPin size={11} /> {t(locale, "Ciudad")}</label>
                 <input name="city" defaultValue={(institution as any)?.city ?? ''}
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium"
                   placeholder="Madrid" />
@@ -375,25 +376,25 @@ export default async function InstitutionDashboardPage({
         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="text-xl font-bold text-fm-navy flex items-center gap-2">
-              <Phone size={18} className="text-fm-blue" /> Contacto y presencia digital
+              <Phone size={18} className="text-fm-blue" /> {t(locale, "Contacto y presencia digital")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="grid md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Mail size={11} /> Email de contacto</label>
+                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Mail size={11} /> {t(locale, "Email de contacto")}</label>
                 <input name="contactEmail" type="email" defaultValue={(institution as any)?.contact_email || user.email}
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium"
                   placeholder="rrhh@universidad.edu" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Phone size={11} /> Teléfono</label>
+                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Phone size={11} /> {t(locale, "Teléfono")}</label>
                 <input name="phone" defaultValue={(institution as any)?.phone ?? ''}
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium"
                   placeholder="+34 91 000 0000" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Globe size={11} /> Web oficial</label>
+                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Globe size={11} /> {t(locale, "Web oficial")}</label>
                 <input name="website" defaultValue={institution?.website ?? ''}
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium"
                   placeholder="https://www.universidad.edu" />
@@ -412,27 +413,27 @@ export default async function InstitutionDashboardPage({
         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="text-xl font-bold text-fm-navy flex items-center gap-2">
-              <Users size={18} className="text-fm-blue" /> Datos adicionales
+              <Users size={18} className="text-fm-blue" /> {t(locale, "Datos adicionales")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="grid md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Calendar size={11} /> Año de fundación</label>
+                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Calendar size={11} /> {t(locale, "Año de fundación")}</label>
                 <input name="foundedYear" type="number" defaultValue={(institution as any)?.founded_year ?? ''}
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium"
                   placeholder="1960" min="1800" max="2030" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Users size={11} /> Número de estudiantes</label>
+                <label className="text-xs font-bold text-fm-faint flex items-center gap-1"><Users size={11} /> {t(locale, "Número de estudiantes")}</label>
                 <select name="numStudents" defaultValue={(institution as any)?.num_students || ""}
                   className="w-full px-5 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none transition-all font-medium appearance-none">
-                  <option value="">Seleccionar...</option>
-                  <option value="<500">Menos de 500</option>
-                  <option value="500-2000">500 – 2.000</option>
-                  <option value="2000-10000">2.000 – 10.000</option>
-                  <option value="10000-30000">10.000 – 30.000</option>
-                  <option value=">30000">Más de 30.000</option>
+                  <option value="">{t(locale, "Seleccionar...")}</option>
+                  <option value="<500">{t(locale, "Menos de 500")}</option>
+                  <option value="500-2000">{t(locale, "500 – 2.000")}</option>
+                  <option value="2000-10000">{t(locale, "2.000 – 10.000")}</option>
+                  <option value="10000-30000">{t(locale, "10.000 – 30.000")}</option>
+                  <option value=">30000">{t(locale, "Más de 30.000")}</option>
                 </select>
               </div>
             </div>
@@ -452,10 +453,10 @@ export default async function InstitutionDashboardPage({
           {/* Progress card */}
           <Card className="border-none shadow-sm rounded-2xl">
             <CardContent className="pt-5 pb-5">
-              <p className="text-sm font-bold text-[#0C1018] mb-3">Progreso del perfil</p>
+              <p className="text-sm font-bold text-[#0C1018] mb-3">{t(locale, "Progreso del perfil")}</p>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs text-fm-faint">
-                  {profileCompletion < 60 ? "Empieza a completar tu perfil" : profileCompletion < 80 ? "Casi completo" : "Perfil completo"}
+                  {profileCompletion < 60 ? t(locale, "Empieza a completar tu perfil") : profileCompletion < 80 ? t(locale, "Casi completo") : t(locale, "Perfil completo")}
                 </span>
                 <span className="text-xl font-extrabold" style={{ color: profileCompletion >= 80 ? "#059669" : "#1B4FD8" }}>
                   {profileCompletion}%
@@ -471,19 +472,19 @@ export default async function InstitutionDashboardPage({
           {/* Quick access */}
           <Card className="border-none shadow-sm rounded-2xl">
             <CardContent className="pt-5 pb-5">
-              <p className="text-sm font-bold text-[#0C1018] mb-3">Accesos rápidos</p>
+              <p className="text-sm font-bold text-[#0C1018] mb-3">{t(locale, "Accesos rápidos")}</p>
               <div className="space-y-2">
                 <Link href="/app/institution/search" className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#F2F6FC] transition-colors group">
                   <Search size={15} className="text-[#1B4FD8] flex-shrink-0" />
-                  <span className="text-sm font-semibold text-fm-ink group-hover:text-[#0D2240]">Buscar docentes</span>
+                  <span className="text-sm font-semibold text-fm-ink group-hover:text-[#0D2240]">{t(locale, "Buscar docentes")}</span>
                 </Link>
                 <Link href="/app/institution/favorites" className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#F2F6FC] transition-colors group">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="#E9A030" stroke="#E9A030" strokeWidth="1.5" strokeLinejoin="round" aria-hidden><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
-                  <span className="text-sm font-semibold text-fm-ink group-hover:text-[#0D2240]">Mis favoritos</span>
+                  <span className="text-sm font-semibold text-fm-ink group-hover:text-[#0D2240]">{t(locale, "Mis favoritos")}</span>
                 </Link>
                 <Link href="/app/institution/contacts" className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#F2F6FC] transition-colors group">
                   <Mail size={15} className="text-[#1B4FD8] flex-shrink-0" />
-                  <span className="text-sm font-semibold text-fm-ink group-hover:text-[#0D2240]">Contactos enviados</span>
+                  <span className="text-sm font-semibold text-fm-ink group-hover:text-[#0D2240]">{t(locale, "Contactos enviados")}</span>
                 </Link>
               </div>
             </CardContent>
@@ -493,13 +494,13 @@ export default async function InstitutionDashboardPage({
           {profileCompletion < 100 && (
             <Card className="border-none shadow-sm rounded-2xl">
               <CardContent className="pt-5 pb-5">
-                <p className="text-sm font-bold text-[#0C1018] mb-3">Mejora tu visibilidad</p>
+                <p className="text-sm font-bold text-[#0C1018] mb-3">{t(locale, "Mejora tu visibilidad")}</p>
                 <div className="space-y-2.5">
-                  {!institution?.name && <Tip text="Añade el nombre de tu institución" />}
-                  {!(institution as any)?.description && <Tip text="Escribe una descripción de la institución" />}
-                  {!institution?.website && <Tip text="Añade tu web oficial" />}
-                  {!(institution as any)?.contact_email && <Tip text="Añade un email de contacto" />}
-                  {!institution?.country && <Tip text="Indica el país y ciudad" />}
+                  {!institution?.name && <Tip text={t(locale, "Añade el nombre de tu institución")} />}
+                  {!(institution as any)?.description && <Tip text={t(locale, "Escribe una descripción de la institución")} />}
+                  {!institution?.website && <Tip text={t(locale, "Añade tu web oficial")} />}
+                  {!(institution as any)?.contact_email && <Tip text={t(locale, "Añade un email de contacto")} />}
+                  {!institution?.country && <Tip text={t(locale, "Indica el país y ciudad")} />}
                 </div>
               </CardContent>
             </Card>
@@ -510,16 +511,16 @@ export default async function InstitutionDashboardPage({
 
       {/* Settings section */}
       <div className="pt-4 border-t border-gray-100">
-        <h2 className="text-2xl font-bold text-fm-navy mb-1">Configuración de cuenta</h2>
-        <p className="text-fm-muted font-medium mb-6">Gestiona la seguridad y tus datos.</p>
+        <h2 className="text-2xl font-bold text-fm-navy mb-1">{t(locale, "Configuración de cuenta")}</h2>
+        <p className="text-fm-muted font-medium mb-6">{t(locale, "Gestiona la seguridad y tus datos.")}</p>
 
         {/* Security */}
         <Card className="border-none shadow-sm rounded-2xl overflow-hidden mb-6">
           <CardHeader>
             <CardTitle className="text-xl font-bold text-fm-navy flex items-center gap-2">
-              <ShieldCheck size={18} className="text-fm-blue" /> Seguridad & Acceso
+              <ShieldCheck size={18} className="text-fm-blue" /> {t(locale, "Seguridad & Acceso")}
             </CardTitle>
-            <CardDescription className="font-medium">Gestiona cómo accedes a tu cuenta.</CardDescription>
+            <CardDescription className="font-medium">{t(locale, "Gestiona cómo accedes a tu cuenta.")}</CardDescription>
           </CardHeader>
           <CardContent>
             <SecuritySettingsSection currentEmail={user.email!} />
@@ -530,10 +531,10 @@ export default async function InstitutionDashboardPage({
         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="text-xl font-bold text-fm-navy flex items-center gap-2">
-              <Download size={18} className="text-fm-blue" /> Tus datos (GDPR)
+              <Download size={18} className="text-fm-blue" /> {t(locale, "Tus datos (GDPR)")}
             </CardTitle>
             <CardDescription className="font-medium">
-              Tienes derecho a exportar o eliminar tus datos en cualquier momento.
+              {t(locale, "Tienes derecho a exportar o eliminar tus datos en cualquier momento.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -542,16 +543,16 @@ export default async function InstitutionDashboardPage({
                 href={`/api/institution/export-data`}
                 className="flex-1 w-full border border-gray-200 hover:bg-gray-50 text-fm-navy font-bold rounded-xl h-12 flex items-center justify-center gap-2 text-sm transition-colors"
               >
-                <Download size={18} /> Exportar mis datos
+                <Download size={18} /> {t(locale, "Exportar mis datos")}
               </a>
             </div>
             <div className="p-5 rounded-2xl bg-red-50/50 border border-red-100">
               <div className="flex items-center gap-2 mb-3">
                 <AlertTriangle size={16} className="text-red-500" />
-                <h4 className="text-sm font-bold text-red-700">Eliminar cuenta</h4>
+                <h4 className="text-sm font-bold text-red-700">{t(locale, "Eliminar cuenta")}</h4>
               </div>
               <p className="text-xs text-red-600 font-medium mb-4 leading-relaxed">
-                Si eliminas tu cuenta, todos los datos de tu institución se perderán permanentemente. Esta acción no se puede deshacer.
+                {t(locale, "Si eliminas tu cuenta, todos los datos de tu institución se perderán permanentemente. Esta acción no se puede deshacer.")}
               </p>
               <DeleteAccountButton role="institution" />
             </div>

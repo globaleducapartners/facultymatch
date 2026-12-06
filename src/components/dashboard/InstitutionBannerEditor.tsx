@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { BannerUpload } from "@/components/profile/BannerUpload";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Props {
   institutionId: string;
@@ -13,6 +14,7 @@ interface Props {
 // BannerUpload, con target="institution"): degradado por defecto, foto
 // propia o preset temático si la institución lo elige.
 export function InstitutionBannerEditor({ institutionId, currentBannerUrl }: Props) {
+  const { t } = useI18n();
   const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
@@ -35,7 +37,7 @@ export function InstitutionBannerEditor({ institutionId, currentBannerUrl }: Pro
         onClick={() => setPickerOpen(true)}
         className="absolute z-[2] top-3.5 right-3.5 flex items-center gap-1.5 bg-black/40 border border-white/35 rounded-lg px-3 py-1.5 text-white text-xs font-semibold backdrop-blur-sm hover:bg-black/55 transition-colors"
       >
-        <Pencil size={12} /> Banner
+        <Pencil size={12} /> {t("Banner")}
       </button>
 
       {pickerOpen && (

@@ -3,6 +3,8 @@
 import { useState, useTransition, useRef, useEffect } from "react";
 import Link from "next/link";
 import { createBrowserClient } from "@supabase/ssr";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
 
 // ─── Design tokens ─────────────────────────────────────────────────────────
 const SANS = `var(--font-sans, system-ui, -apple-system, sans-serif)`;
@@ -23,7 +25,7 @@ const D = {
   warnBr: "#FCD34D",
 };
 
-const INSTITUTION_TYPES = [
+const INSTITUTION_TYPES: Phrase[] = [
   "Universidad pública",
   "Universidad privada",
   "Business School",
@@ -84,6 +86,7 @@ export function BecomeInstitutionClient({
   userEmail: string;
   registerAction: (formData: FormData) => Promise<{ error: string } | void>;
 }) {
+  const { t, tv, locale } = useI18n();
   const [step, setStep] = useState(1);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState("");
@@ -163,10 +166,10 @@ export function BecomeInstitutionClient({
 
   function validateStep1() {
     const e: Record<string, string> = {};
-    if (!instName.trim()) e.instName = "El nombre es obligatorio.";
-    if (!instType)         e.instType = "Selecciona el tipo de institución.";
-    if (!country)          e.country  = "Selecciona el país.";
-    if (!website.trim())   e.website  = "La web institucional es obligatoria.";
+    if (!instName.trim()) e.instName = t("El nombre es obligatorio.");
+    if (!instType)         e.instType = t("Selecciona el tipo de institución.");
+    if (!country)          e.country  = t("Selecciona el país.");
+    if (!website.trim())   e.website  = t("La web institucional es obligatoria.");
     setFieldErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -174,8 +177,8 @@ export function BecomeInstitutionClient({
   function validateStep2() {
     const e: Record<string, string> = {};
     if (!contactEmail.trim() || !/\S+@\S+\.\S+/.test(contactEmail))
-      e.contactEmail = "Email no válido.";
-    if (!terms) e.terms = "Debes aceptar los términos para continuar.";
+      e.contactEmail = t("Email no válido.");
+    if (!terms) e.terms = t("Debes aceptar los términos para continuar.");
     setFieldErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -226,17 +229,17 @@ export function BecomeInstitutionClient({
           borderRadius: 20, padding: "4px 12px", marginBottom: 12,
         }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: D.blue }}>
-            Paso {step} de 2
+            {locale === "en" ? `Step ${step} of 2` : `Paso ${step} de 2`}
           </span>
         </div>
 
         <h1 style={{ fontSize: 28, fontWeight: 900, color: D.ink, margin: "0 0 6px", letterSpacing: "-0.04em" }}>
-          {step === 1 ? "Registra tu institución" : "Email institucional y acceso"}
+          {step === 1 ? t("Registra tu institución|alta") : t("Email institucional y acceso")}
         </h1>
         <p style={{ fontSize: 14, color: D.muted, margin: 0 }}>
           {step === 1
-            ? "Busca tu universidad o añade una nueva institución."
-            : "Confirma el email de contacto y acepta las condiciones."}
+            ? t("Busca tu universidad o añade una nueva institución.")
+            : t("Confirma el email de contacto y acepta las condiciones.")}
         </p>
       </div>
 
@@ -266,10 +269,10 @@ export function BecomeInstitutionClient({
             {/* Institution name with autocomplete */}
             <div ref={dropdownRef} style={{ position: "relative" }}>
               <label style={lbl}>
-                Nombre de la institución <span style={{ color: D.error }}>*</span>
+                {t("Nombre de la institución")} <span style={{ color: D.error }}>*</span>
               </label>
               <p style={{ fontFamily: SANS, fontSize: 12, color: D.faint, margin: "0 0 8px" }}>
-                Escribe para buscar entre las universidades registradas, o introduce una nueva.
+                {t("Escribe para buscar entre las universidades registradas, o introduce una nueva.")}
               </p>
               <div style={{ position: "relative" }}>
                 <input
@@ -277,12 +280,12 @@ export function BecomeInstitutionClient({
                   value={instName}
                   onChange={e => handleInstNameChange(e.target.value)}
                   onFocus={() => suggestions.length > 0 && setShowDropdown(true)}
-                  placeholder="Ej: Universidad Complutense de Madrid..."
+                  placeholder={t("Ej: Universidad Complutense de Madrid...")}
                   autoComplete="off"
                 />
                 {isSearching && (
                   <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 12, color: D.faint }}>
-                    Buscando…
+                    {t("Buscando…")}
                   </span>
                 )}
                 {selectedFromList && (
@@ -336,7 +339,7 @@ export function BecomeInstitutionClient({
                       fontFamily: SANS, fontSize: 12, color: D.muted, fontWeight: 600,
                     }}
                   >
-                    + Añadir «{instName}» como nueva institución
+                    {locale === "en" ? `+ Add “${instName}” as a new institution` : `+ Añadir «${instName}» como nueva institución`}
                   </button>
                 </div>
               )}
@@ -347,10 +350,10 @@ export function BecomeInstitutionClient({
             </div>
 
             <div>
-              <label style={lbl}>Tipo de institución <span style={{ color: D.error }}>*</span></label>
+              <label style={lbl}>{t("Tipo de institución")} <span style={{ color: D.error }}>*</span></label>
               <select style={inp(!!fieldErrors.instType)} value={instType} onChange={e => setInstType(e.target.value)}>
-                <option value="">Selecciona el tipo...</option>
-                {INSTITUTION_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                <option value="">{t("Selecciona el tipo...")}</option>
+                {INSTITUTION_TYPES.map(ty => <option key={ty} value={ty}>{t(ty)}</option>)}
               </select>
               {fieldErrors.instType && (
                 <p style={{ fontFamily: SANS, fontSize: 12, color: D.error, marginTop: 4 }}>{fieldErrors.instType}</p>
@@ -359,17 +362,17 @@ export function BecomeInstitutionClient({
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
               <div>
-                <label style={lbl}>País <span style={{ color: D.error }}>*</span></label>
+                <label style={lbl}>{t("País")} <span style={{ color: D.error }}>*</span></label>
                 <select style={inp(!!fieldErrors.country)} value={country} onChange={e => setCountry(e.target.value)}>
-                  <option value="">Selecciona país...</option>
-                  {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  <option value="">{t("Selecciona país...")}</option>
+                  {COUNTRIES.map(c => <option key={c} value={c}>{tv(c)}</option>)}
                 </select>
                 {fieldErrors.country && (
                   <p style={{ fontFamily: SANS, fontSize: 12, color: D.error, marginTop: 4 }}>{fieldErrors.country}</p>
                 )}
               </div>
               <div>
-                <label style={lbl}>Ciudad <span style={{ fontWeight: 400, color: D.faint }}>(opcional)</span></label>
+                <label style={lbl}>{t("Ciudad")} <span style={{ fontWeight: 400, color: D.faint }}>{t("(opcional)")}</span></label>
                 <input
                   style={inp()}
                   value={city}
@@ -380,9 +383,9 @@ export function BecomeInstitutionClient({
             </div>
 
             <div>
-              <label style={lbl}>Web institucional <span style={{ color: D.error }}>*</span></label>
+              <label style={lbl}>{t("Web institucional")} <span style={{ color: D.error }}>*</span></label>
               <p style={{ fontFamily: SANS, fontSize: 12, color: D.faint, margin: "0 0 8px" }}>
-                Es obligatoria. Debe coincidir con el dominio de tu correo (ej: universidad.es).
+                {t("Es obligatoria. Debe coincidir con el dominio de tu correo (ej: universidad.es).")}
               </p>
               <input
                 style={inp(!!fieldErrors.website)}
@@ -410,10 +413,10 @@ export function BecomeInstitutionClient({
             }}>
               <div>
                 <p style={{ fontFamily: SANS, fontSize: 11, fontWeight: 700, color: D.faint, margin: "0 0 2px" }}>
-                  Institución
+                  {t("Institución")}
                 </p>
                 <p style={{ fontFamily: SANS, fontSize: 15, fontWeight: 700, color: D.ink, margin: 0 }}>{instName}</p>
-                <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, margin: "2px 0 0" }}>{instType} · {country}</p>
+                <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, margin: "2px 0 0" }}>{t(instType as Phrase)} · {tv(country)}</p>
               </div>
               <button
                 type="button"
@@ -424,17 +427,17 @@ export function BecomeInstitutionClient({
                   borderRadius: 6, flexShrink: 0,
                 }}
               >
-                Editar
+                {t("Editar")}
               </button>
             </div>
 
             {/* Email */}
             <div>
               <label style={lbl}>
-                Email de contacto institucional <span style={{ color: D.error }}>*</span>
+                {t("Email de contacto institucional")} <span style={{ color: D.error }}>*</span>
               </label>
               <p style={{ fontFamily: SANS, fontSize: 12, color: D.faint, margin: "0 0 8px" }}>
-                Usa el email de tu dominio corporativo (p. ej. tu@universidad.es).
+                {t("Usa el email de tu dominio corporativo (p. ej. tu@universidad.es).")}
               </p>
               <input
                 type="email"
@@ -454,7 +457,7 @@ export function BecomeInstitutionClient({
                 }}>
                   <span style={{ fontSize: 15, flexShrink: 0 }}></span>
                   <p style={{ fontFamily: SANS, fontSize: 12, color: D.warn, margin: 0, lineHeight: 1.5 }}>
-                    Este parece un email personal. Te recomendamos usar el email corporativo de tu institución para más credibilidad.
+                    {t("Este parece un email personal. Te recomendamos usar el email corporativo de tu institución para más credibilidad.")}
                   </p>
                 </div>
               )}
@@ -466,16 +469,16 @@ export function BecomeInstitutionClient({
               borderRadius: 10, padding: "14px 16px",
             }}>
               <p style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: D.blue, margin: "0 0 6px" }}>
-                Plan Esencial · Gratis
+                {t("Plan Esencial · Gratis")}
               </p>
               <ul style={{ margin: 0, padding: "0 0 0 16px" }}>
-                {[
+                {([
                   "5 búsquedas por mes incluidas",
                   "Acceso al directorio completo de docentes",
                   "Filtros por área, idioma, país y acreditación",
                   "Actualiza a Pro para búsquedas ilimitadas",
-                ].map(t => (
-                  <li key={t} style={{ fontFamily: SANS, fontSize: 12, color: D.muted, lineHeight: 1.6 }}>{t}</li>
+                ] as Phrase[]).map(line => (
+                  <li key={line} style={{ fontFamily: SANS, fontSize: 12, color: D.muted, lineHeight: 1.6 }}>{t(line)}</li>
                 ))}
               </ul>
             </div>
@@ -490,10 +493,10 @@ export function BecomeInstitutionClient({
                   style={{ width: 16, height: 16, accentColor: D.blue, marginTop: 2, flexShrink: 0 }}
                 />
                 <span style={{ fontFamily: SANS, fontSize: 13, color: D.muted, lineHeight: 1.6 }}>
-                  He leído y acepto los{" "}
-                  <Link href="/terms" target="_blank" style={{ color: D.blue }}>Términos y condiciones</Link>
-                  {" "}y la{" "}
-                  <Link href="/privacy" target="_blank" style={{ color: D.blue }}>Política de privacidad</Link>
+                  {t("He leído y acepto los")}{" "}
+                  <Link href="/terms" target="_blank" style={{ color: D.blue }}>{t("Términos y condiciones")}</Link>
+                  {" "}{t("y la")}{" "}
+                  <Link href="/privacy" target="_blank" style={{ color: D.blue }}>{t("Política de privacidad")}</Link>
                 </span>
               </label>
               {fieldErrors.terms && (
@@ -516,7 +519,7 @@ export function BecomeInstitutionClient({
               borderRadius: 8, fontSize: 14, cursor: "pointer",
             }}
           >
-            ← Atrás
+            {t("← Atrás")}
           </button>
         )}
 
@@ -530,7 +533,7 @@ export function BecomeInstitutionClient({
               fontSize: 14, fontWeight: 700, cursor: "pointer", letterSpacing: "-0.01em",
             }}
           >
-            Continuar →
+            {t("Continuar →")}
           </button>
         ) : (
           <button
@@ -545,14 +548,14 @@ export function BecomeInstitutionClient({
               cursor: isPending ? "default" : "pointer", letterSpacing: "-0.01em",
             }}
           >
-            {isPending ? "Registrando institución..." : "Registrar institución y acceder →"}
+            {isPending ? t("Registrando institución...") : t("Registrar institución y acceder →")}
           </button>
         )}
       </div>
 
       <p style={{ fontFamily: SANS, fontSize: 12, color: D.faint, textAlign: "center", marginTop: 16 }}>
-        ¿Quieres permanecer solo como docente?{" "}
-        <Link href="/app/faculty" style={{ color: D.blue, fontWeight: 500 }}>Volver al panel</Link>
+        {t("¿Quieres permanecer solo como docente?")}{" "}
+        <Link href="/app/faculty" style={{ color: D.blue, fontWeight: 500 }}>{t("Volver al panel")}</Link>
       </p>
     </div>
   );

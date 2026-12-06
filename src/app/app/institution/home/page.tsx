@@ -3,11 +3,13 @@ import { redirect } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { formatDateTZ } from "@/lib/utils";
+import { t, userLocale } from "@/lib/i18n";
 
 export default async function InstitutionHomePage() {
   const supabase = await createClient();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const locale = userLocale(user);
 
   const admin = createAdminClient();
 
@@ -68,21 +70,21 @@ export default async function InstitutionHomePage() {
 
   const cardCls = "rounded-xl border border-fm-border bg-white";
   const figures = [
-    { label: "Contactos totales", value: totalContacts ?? 0, href: "/app/institution/contacts" },
-    { label: "Contactos este mes", value: monthlyContacts ?? 0, href: "/app/institution/contacts" },
-    { label: "Favoritos", value: favoritesCount ?? 0, href: "/app/institution/favorites" },
+    { label: t(locale, "Contactos totales"), value: totalContacts ?? 0, href: "/app/institution/contacts" },
+    { label: t(locale, "Contactos este mes"), value: monthlyContacts ?? 0, href: "/app/institution/contacts" },
+    { label: t(locale, "Favoritos"), value: favoritesCount ?? 0, href: "/app/institution/favorites" },
     {
-      label: searchMonthlyLimit === null ? "Búsquedas ilimitadas" : "Búsquedas este mes",
+      label: searchMonthlyLimit === null ? t(locale, "Búsquedas ilimitadas") : t(locale, "Búsquedas este mes"),
       value: searchMonthlyLimit === null ? "∞" : `${searchesUsed}/${searchMonthlyLimit}`,
       href: "/app/institution/search",
     },
   ];
   const checklist = [
-    { label: "Nombre", done: !!institution.name },
-    { label: "Tipo de institución", done: !!(institution as any).type },
-    { label: "País y ciudad", done: !!institution.country },
-    { label: "Descripción", done: !!institution.description },
-    { label: "Web oficial", done: !!institution.website },
+    { label: t(locale, "Nombre|institución"), done: !!institution.name },
+    { label: t(locale, "Tipo de institución"), done: !!(institution as any).type },
+    { label: t(locale, "País y ciudad"), done: !!institution.country },
+    { label: t(locale, "Descripción"), done: !!institution.description },
+    { label: t(locale, "Web oficial"), done: !!institution.website },
   ];
 
   return (
@@ -92,17 +94,17 @@ export default async function InstitutionHomePage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[1.75rem] font-extrabold tracking-[-0.035em] text-fm-ink">
-            {institution.name || "Mi institución"}
+            {institution.name || t(locale, "Mi institución")}
           </h1>
           <p className="mt-1 text-[#5B6B85]">
-            {[institution.city, institution.country].filter(Boolean).join(", ") || "Completa tu perfil para aparecer mejor"}
+            {[institution.city, institution.country].filter(Boolean).join(", ") || t(locale, "Completa tu perfil para aparecer mejor")}
           </p>
         </div>
         <Link
           href="/app/institution/search"
           className="inline-flex h-11 items-center justify-center rounded-[10px] bg-fm-blue px-6 text-sm font-bold text-white transition-all duration-150 hover:opacity-90 active:scale-[0.97]"
         >
-          Buscar docentes
+          {t(locale, "Buscar docentes")}
         </Link>
       </div>
 
@@ -111,10 +113,10 @@ export default async function InstitutionHomePage() {
         <div className={`${cardCls} p-5`}>
           <p className="flex items-center gap-2.5 text-[15px] font-semibold text-fm-ink">
             <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden />
-            Cuenta en revisión
+            {t(locale, "Cuenta en revisión")}
           </p>
           <p className="mt-1.5 text-sm text-[#5B6B85]">
-            Nuestro equipo revisará tu cuenta en 24-48 horas hábiles. Mientras tanto puedes completar tu perfil.
+            {t(locale, "Nuestro equipo revisará tu cuenta en 24-48 horas hábiles. Mientras tanto puedes completar tu perfil.")}
           </p>
         </div>
       )}
@@ -122,9 +124,9 @@ export default async function InstitutionHomePage() {
         <div className={`${cardCls} p-5`}>
           <p className="flex items-center gap-2.5 text-[15px] font-semibold text-fm-ink">
             <span className="h-2 w-2 shrink-0 rounded-full bg-red-600" aria-hidden />
-            Cuenta suspendida
+            {t(locale, "Cuenta suspendida")}
           </p>
-          <p className="mt-1.5 text-sm text-[#5B6B85]">Contacta con soporte para más información: support@facultymatch.app</p>
+          <p className="mt-1.5 text-sm text-[#5B6B85]">{t(locale, "Contacta con soporte para más información: support@facultymatch.app")}</p>
         </div>
       )}
 
@@ -147,26 +149,26 @@ export default async function InstitutionHomePage() {
         {/* ── Contactos recientes ── */}
         <div className={`${cardCls} min-w-0 self-start`}>
           <div className="flex items-center justify-between px-6 pb-2 pt-5">
-            <h2 className="text-base font-bold tracking-[-0.02em] text-fm-ink">Contactos recientes</h2>
-            <Link href="/app/institution/contacts" className="text-sm font-bold text-fm-blue hover:underline">Ver todos</Link>
+            <h2 className="text-base font-bold tracking-[-0.02em] text-fm-ink">{t(locale, "Contactos recientes")}</h2>
+            <Link href="/app/institution/contacts" className="text-sm font-bold text-fm-blue hover:underline">{t(locale, "Ver todos")}</Link>
           </div>
           {recentContacts && recentContacts.length > 0 ? (
             <ul>
               {recentContacts.map((contact: any) => {
                 const fp = contact.faculty;
                 const userObj = Array.isArray(fp?.user) ? fp?.user[0] : fp?.user;
-                const name = userObj?.full_name || "Docente";
+                const name = userObj?.full_name || t(locale, "Docente");
 
                 // Último mensaje del hilo, para el "último seguimiento"
                 let lastMsgText = contact.message;
-                let lastMsgSender = "Tú";
+                let lastMsgSender = t(locale, "Tú");
                 let lastMsgDate = contact.created_at;
 
                 const rawFollowUps = contact.follow_ups;
                 if (Array.isArray(rawFollowUps) && rawFollowUps.length > 0) {
                   const lastFu = rawFollowUps[rawFollowUps.length - 1];
                   lastMsgText = lastFu.message;
-                  lastMsgSender = lastFu.sender === "institution" ? "Tú" : name;
+                  lastMsgSender = lastFu.sender === "institution" ? t(locale, "Tú") : name;
                   lastMsgDate = lastFu.created_at || contact.created_at;
                 } else if (contact.reply_message) {
                   lastMsgText = contact.reply_message;
@@ -183,9 +185,9 @@ export default async function InstitutionHomePage() {
                       <p className="truncate text-sm font-bold text-fm-ink">{name}</p>
                       <span className="flex shrink-0 items-center gap-2 text-xs text-[#5E6F8E]">
                         <span className={`font-semibold ${isReplied ? "text-fm-ink" : isSent ? "text-fm-blue" : ""}`}>
-                          {isReplied ? "Respondida" : isSent ? "Enviada" : "Archivada"}
+                          {isReplied ? t(locale, "Respondida") : isSent ? t(locale, "Enviada") : t(locale, "Archivada")}
                         </span>
-                        {formatDateTZ(lastMsgDate)}
+                        {formatDateTZ(lastMsgDate, undefined, locale)}
                       </span>
                     </div>
                     <p className="mt-0.5 truncate text-[13px] text-[#5E6F8E]">
@@ -197,15 +199,15 @@ export default async function InstitutionHomePage() {
             </ul>
           ) : (
             <div className="border-t border-fm-border px-6 py-8">
-              <p className="text-sm font-bold text-fm-ink">Aún no has contactado docentes</p>
+              <p className="text-sm font-bold text-fm-ink">{t(locale, "Aún no has contactado docentes")}</p>
               <p className="mt-1 max-w-[46ch] text-sm text-[#5B6B85]">
-                Busca en el directorio y envía propuestas a los profesores que encajen con tus programas.
+                {t(locale, "Busca en el directorio y envía propuestas a los profesores que encajen con tus programas.")}
               </p>
               <Link
                 href="/app/institution/search"
                 className="mt-4 inline-flex h-11 items-center justify-center rounded-[10px] border border-fm-border bg-white px-6 text-sm font-semibold text-fm-navy transition-colors hover:border-fm-blue"
               >
-                Explorar directorio
+                {t(locale, "Explorar directorio")}
               </Link>
             </div>
           )}
@@ -216,10 +218,10 @@ export default async function InstitutionHomePage() {
 
           <div className={`${cardCls} p-5`}>
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold tracking-[-0.02em] text-fm-ink">Perfil de institución</h3>
+              <h3 className="text-base font-bold tracking-[-0.02em] text-fm-ink">{t(locale, "Perfil de institución")}</h3>
               <span className="text-sm font-extrabold tabular-nums text-fm-ink">{profileCompletion}%</span>
             </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E6ECF7]" role="img" aria-label={`Perfil completado al ${profileCompletion}%`}>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E6ECF7]" role="img" aria-label={`${t(locale, "Perfil completado al")} ${profileCompletion}%`}>
               <div className="h-full rounded-full bg-fm-blue transition-[width] duration-500" style={{ width: `${profileCompletion}%` }} />
             </div>
             <ul className="mt-4 space-y-2 text-sm">
@@ -235,36 +237,36 @@ export default async function InstitutionHomePage() {
               ))}
             </ul>
             <Link href="/app/institution" className="mt-4 inline-block text-sm font-bold text-fm-blue hover:underline">
-              Editar perfil
+              {t(locale, "Editar perfil")}
             </Link>
           </div>
 
           {isPro ? (
             <div className="rounded-xl bg-fm-navy p-5 text-white">
-              <h3 className="text-base font-bold tracking-[-0.02em]">Plan Professional</h3>
+              <h3 className="text-base font-bold tracking-[-0.02em]">{t(locale, "Plan Professional|plan")}</h3>
               <p className="mt-2 text-sm leading-relaxed text-white/75">
-                Búsquedas ilimitadas, contactos ilimitados y acceso completo al directorio.
+                {t(locale, "Búsquedas ilimitadas, contactos ilimitados y acceso completo al directorio.")}
               </p>
-              <p className="mt-3 text-sm font-semibold text-white/90">Activo</p>
+              <p className="mt-3 text-sm font-semibold text-white/90">{t(locale, "Activo")}</p>
             </div>
           ) : (
             <div className={`${cardCls} p-5`}>
-              <h3 className="text-base font-bold tracking-[-0.02em] text-fm-ink">Plan Professional</h3>
+              <h3 className="text-base font-bold tracking-[-0.02em] text-fm-ink">{t(locale, "Plan Professional|plan")}</h3>
               <p className="mt-2 text-sm leading-relaxed text-[#5B6B85]">
-                Búsquedas y contactos ilimitados. Encuentra el profesorado ideal para todos tus programas.
+                {t(locale, "Búsquedas y contactos ilimitados. Encuentra el profesorado ideal para todos tus programas.")}
               </p>
               <p className="mt-3 text-[1.4rem] font-extrabold tracking-[-0.03em] text-fm-ink">
-                99 € <span className="text-sm font-medium text-[#5B6B85]">/ mes</span>
+                99 € <span className="text-sm font-medium text-[#5B6B85]">{t(locale, "/ mes")}</span>
               </p>
               <Link
                 href="/app/institution/billing"
                 className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-[10px] bg-fm-blue text-sm font-bold text-white transition-all duration-150 hover:opacity-90 active:scale-[0.97]"
               >
-                Activar plan Professional
+                {t(locale, "Activar plan Professional")}
               </Link>
               {searchesUsed >= 5 && (
                 <p className="mt-3 text-[13px] font-semibold text-red-600">
-                  Has alcanzado el límite de búsquedas gratuitas este mes.
+                  {t(locale, "Has alcanzado el límite de búsquedas gratuitas este mes.")}
                 </p>
               )}
             </div>

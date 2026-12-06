@@ -11,6 +11,14 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { sendFollowUp } from "./actions";
+import { useI18n } from "@/lib/i18n/useI18n";
+import type { Phrase } from "@/lib/i18n";
+
+const MODALITY_LABELS: Record<string, Phrase> = {
+  online: "Online",
+  presencial: "Presencial",
+  hibrida: "Híbrida",
+};
 
 interface Faculty {
   full_name: string;
@@ -41,6 +49,7 @@ interface Props {
 }
 
 export function ContactThread({ contact, faculty, institutionName, subjectLabel }: Props) {
+  const { t, locale } = useI18n();
   const [expanded, setExpanded] = useState(contact.status === "replied" || contact.status === "sent" || contact.status === "pending");
   const [showFollowUp, setShowFollowUp] = useState(false);
   const [followUpMsg, setFollowUpMsg] = useState("");
@@ -107,11 +116,11 @@ export function ContactThread({ contact, faculty, institutionName, subjectLabel 
  isSent ? "bg-blue-50 text-fm-blue" :
  "bg-gray-100 text-gray-500"
  }`}>
-              {isReplied ? <><CheckCircle2 size={10} className="inline mr-1" />Respondida</> :
-               isSent ? <><Clock size={10} className="inline mr-1" />Enviada</> : "Archivada"}
+              {isReplied ? <><CheckCircle2 size={10} className="inline mr-1" />{t("Respondida")}</> :
+               isSent ? <><Clock size={10} className="inline mr-1" />{t("Enviada")}</> : t("Archivada")}
             </Badge>
             <p className="text-[11px] text-gray-500 font-medium mt-1">
-              {formatDateTZ(contact.created_at)}
+              {formatDateTZ(contact.created_at, undefined, locale)}
             </p>
           </div>
           {expanded ? <ChevronUp size={16} className="text-gray-500" /> : <ChevronDown size={16} className="text-gray-500" />}
@@ -169,7 +178,7 @@ export function ContactThread({ contact, faculty, institutionName, subjectLabel 
                     )}
                     <span>{isInst ? institutionName : faculty.full_name}</span>
                     <span>·</span>
-                    <span>{formatDateTimeTZ(msg.created_at)}</span>
+                    <span>{formatDateTimeTZ(msg.created_at, locale)}</span>
                   </div>
                   <div className={`max-w-[80%] p-4 rounded-2xl ${isInst ? "bg-fm-blue text-white rounded-tr-sm" : "bg-gray-100 text-fm-navy rounded-tl-sm"}`}>
                     {/* Meta tags only for first institution message */}
@@ -182,7 +191,7 @@ export function ContactThread({ contact, faculty, institutionName, subjectLabel 
                         )}
                         {contact.modality && (
                           <span className="flex items-center gap-1 text-[11px] font-bold bg-white/20 px-2 py-0.5 rounded-md">
-                            <MapPin size={9} /> {contact.modality}
+                            <MapPin size={9} /> {MODALITY_LABELS[contact.modality] ? t(MODALITY_LABELS[contact.modality]) : contact.modality}
                           </span>
                         )}
                         {contact.dates && (
@@ -202,7 +211,7 @@ export function ContactThread({ contact, faculty, institutionName, subjectLabel 
             {isSent && !sent && (
               <div className="flex items-center gap-2 py-2 px-4 bg-white rounded-xl text-xs font-medium text-fm-blue">
                 <Clock size={13} />
-                Esperando respuesta del docente...
+                {t("Esperando respuesta del docente...")}
               </div>
             )}
 
@@ -210,7 +219,7 @@ export function ContactThread({ contact, faculty, institutionName, subjectLabel 
             {sent && (
               <div className="flex items-center gap-2 py-2 px-4 bg-white rounded-xl text-xs font-bold text-green-700">
                 <CheckCircle2 size={13} />
-                Mensaje de seguimiento enviado correctamente.
+                {t("Mensaje de seguimiento enviado correctamente.")}
               </div>
             )}
 
@@ -223,7 +232,7 @@ export function ContactThread({ contact, faculty, institutionName, subjectLabel 
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 text-xs font-bold text-fm-blue hover:underline"
                 >
-                  <ExternalLink size={12} /> Ver perfil completo
+                  <ExternalLink size={12} /> {t("Ver perfil completo")}
                 </Link>
 
                 {faculty.contact_whatsapp && (
@@ -242,7 +251,7 @@ export function ContactThread({ contact, faculty, institutionName, subjectLabel 
                     onClick={() => setShowFollowUp(true)}
                     className="ml-auto flex items-center gap-1.5 bg-fm-navy text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-blue-900 transition-colors"
                   >
-                    <Send size={12} /> Enviar seguimiento
+                    <Send size={12} /> {t("Enviar seguimiento")}
                   </button>
                 )}
               </div>
@@ -251,20 +260,20 @@ export function ContactThread({ contact, faculty, institutionName, subjectLabel 
             {/* Follow-up compose */}
             {showFollowUp && (
               <div className="space-y-3 pt-2 border-t border-gray-100">
-                <p className="text-xs font-bold text-gray-500">Mensaje de seguimiento</p>
+                <p className="text-xs font-bold text-gray-500">{t("Mensaje de seguimiento")}</p>
                 <textarea
                   value={followUpMsg}
                   onChange={e => setFollowUpMsg(e.target.value)}
                   rows={3}
                   className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-fm-blue outline-none text-sm font-medium resize-none"
-                  placeholder="Escribe tu mensaje de seguimiento..."
+                  placeholder={t("Escribe tu mensaje de seguimiento...")}
                 />
                 {followUpError && (
                   <p className="text-xs font-bold text-red-600">{followUpError}</p>
                 )}
                 <div className="flex gap-2 justify-end">
                   <Button variant="ghost" size="sm" onClick={() => setShowFollowUp(false)} className="rounded-xl font-bold">
-                    Cancelar
+                    {t("Cancelar")}
                   </Button>
                   <Button
                     size="sm"
@@ -272,7 +281,7 @@ export function ContactThread({ contact, faculty, institutionName, subjectLabel 
                     onClick={handleFollowUp}
                     className="bg-fm-blue hover:bg-blue-700 text-white font-bold rounded-xl"
                   >
-                    {sending ? <Loader2 size={14} className="animate-spin" /> : <><Send size={12} className="mr-1.5" />Enviar</>}
+                    {sending ? <Loader2 size={14} className="animate-spin" /> : <><Send size={12} className="mr-1.5" />{t("Enviar")}</>}
                   </Button>
                 </div>
               </div>

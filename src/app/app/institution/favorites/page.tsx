@@ -5,11 +5,13 @@ import { EducatorCard } from "@/components/dashboard/EducatorCard";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { t, userLocale } from "@/lib/i18n";
 
 export default async function FavoritesPage() {
   const admin = createAdminClient();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const locale = userLocale(user);
 
   const { data: institution } = await admin
     .from("institutions")
@@ -48,7 +50,7 @@ export default async function FavoritesPage() {
       const u = userMap[fp.id];
       return {
         ...stripPrivateFields(fp),
-        full_name: u?.full_name || fp.full_name || "Docente",
+        full_name: u?.full_name || fp.full_name || t(locale, "Docente"),
         avatar_url: u?.avatar_url || fp.avatar_url || null,
       };
     });
@@ -57,8 +59,8 @@ export default async function FavoritesPage() {
   return (
     <div className="space-y-8 duration-500">
       <div>
-        <h1 className="text-3xl font-bold text-fm-navy">Mis favoritos</h1>
-        <p className="text-gray-500 font-medium">Docentes guardados para futuros programas.</p>
+        <h1 className="text-3xl font-bold text-fm-navy">{t(locale, "Mis favoritos")}</h1>
+        <p className="text-gray-500 font-medium">{t(locale, "Docentes guardados para futuros programas.")}</p>
       </div>
 
       {educators.length > 0 ? (
@@ -77,12 +79,12 @@ export default async function FavoritesPage() {
           <div className="bg-white p-6 rounded-full text-fm-blue mb-6">
             <Star size={48} />
           </div>
-          <h3 className="text-xl font-bold text-fm-navy mb-2">Aún no tienes favoritos</h3>
+          <h3 className="text-xl font-bold text-fm-navy mb-2">{t(locale, "Aún no tienes favoritos")}</h3>
           <p className="text-gray-500 max-w-xs mx-auto font-medium">
-            Explora el directorio y guarda los perfiles que mejor encajen con tu institución.
+            {t(locale, "Explora el directorio y guarda los perfiles que mejor encajen con tu institución.")}
           </p>
           <Button asChild className="mt-8 bg-fm-blue hover:bg-blue-700 text-white font-bold h-12 rounded-xl px-8">
-            <Link href="/app/institution/search">Explorar docentes</Link>
+            <Link href="/app/institution/search">{t(locale, "Explorar docentes")}</Link>
           </Button>
         </div>
       )}

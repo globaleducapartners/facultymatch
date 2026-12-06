@@ -3,8 +3,10 @@
 import { useFormStatus } from "react-dom";
 import { Save, Check, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 export function InstitutionSaveButton() {
+  const { t } = useI18n();
   const { pending } = useFormStatus();
   const [saved, setSaved] = useState(false);
 
@@ -18,8 +20,8 @@ export function InstitutionSaveButton() {
   useEffect(() => {
     if (prevPending && !pending) {
       setSaved(true);
-      const t = setTimeout(() => setSaved(false), 2500);
-      return () => clearTimeout(t);
+      const timer = setTimeout(() => setSaved(false), 2500);
+      return () => clearTimeout(timer);
     }
   }, [pending, prevPending]);
 
@@ -37,11 +39,11 @@ export function InstitutionSaveButton() {
       }}
     >
       {pending ? (
-        <><Loader2 size={16} className="animate-spin" /> Guardando…</>
+        <><Loader2 size={16} className="animate-spin" /> {t("Guardando…")}</>
       ) : saved ? (
-        <><Check size={16} /> ¡Guardado correctamente!</>
+        <><Check size={16} /> {t("¡Guardado correctamente!")}</>
       ) : (
-        <><Save size={16} /> Guardar perfil institucional</>
+        <><Save size={16} /> {t("Guardar perfil institucional")}</>
       )}
     </button>
   );
