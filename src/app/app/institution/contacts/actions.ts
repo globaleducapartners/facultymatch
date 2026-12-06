@@ -4,7 +4,7 @@ import { createClient, createAdminClient } from "@/lib/supabase-server";
 import { Resend } from "resend";
 import { revalidatePath } from "next/cache";
 import * as mailEn from "@/lib/emails/en";
-import { userLocale } from "@/lib/i18n";
+import { t, userLocale } from "@/lib/i18n";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM_EMAIL || "FacultyMatch <noreply@facultymatch.app>";
@@ -12,7 +12,8 @@ const FROM = process.env.RESEND_FROM_EMAIL || "FacultyMatch <noreply@facultymatc
 export async function sendFollowUp(contactId: string, message: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "No autenticado" };
+  const locale = userLocale(user);
+  if (!user) return { error: t(locale, "No autenticado") };
 
   const admin = createAdminClient();
 
@@ -23,10 +24,10 @@ export async function sendFollowUp(contactId: string, message: string) {
     .eq("id", contactId)
     .single();
 
-  if (!contact) return { error: "Contacto no encontrado" };
+  if (!contact) return { error: t(locale, "Contacto no encontrado") };
 
   const inst = contact.institution as any;
-  if (inst?.user_id !== user.id) return { error: "No autorizado" };
+  if (inst?.user_id !== user.id) return { error: t(locale, "No autorizado") };
 
   // Append follow-up atomically (avoids losing messages sent near-simultaneously)
   const newFollowUp = {
@@ -47,7 +48,7 @@ export async function sendFollowUp(contactId: string, message: string) {
     p_follow_up: newFollowUp,
     p_status: "pending",
   });
-  if (appendError) return { error: "No se pudo enviar el mensaje" };
+  if (appendError) return { error: t(locale, "No se pudo enviar el mensaje") };
 
   // Get faculty email
   const admin2 = createAdminClient();

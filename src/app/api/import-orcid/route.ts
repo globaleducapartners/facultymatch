@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { asLocale, t, type Locale } from "@/lib/i18n";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -40,14 +41,20 @@ function extractYear(dateStr: string | null | undefined): string | null {
 
 // ─── ORCID API ──────────────────────────────────────────────────────────────
 
-async function fetchOrcidRecord(orcid: string) {
+class OrcidNotFoundError extends Error {}
+
+async function fetchOrcidRecord(orcid: string, locale: Locale) {
   const url = `https://pub.orcid.org/v3.0/${orcid}/record`;
   const res = await fetch(url, {
     headers: { Accept: "application/json" },
   });
 
   if (res.status === 404) {
-    throw new Error(`No se encontró ningún perfil público para el ORCID "${orcid}".`);
+    throw new OrcidNotFoundError(
+      locale === "en"
+        ? `No public profile found for ORCID "${orcid}".`
+        : `No se encontró ningún perfil público para el ORCID "${orcid}".`
+    );
   }
 
   if (!res.ok) {
@@ -158,31 +165,32 @@ function parseOpenAlexTopics(data: any): string[] {
 // ─── Route Handler ──────────────────────────────────────────────────────────
 
 export async function POST(request: Request) {
+  let locale: Locale = "es";
   try {
     const body = await request.json();
+    locale = asLocale(body?.locale);
     const orcid = body?.orcid?.trim();
 
     if (!orcid || !validateOrcid(orcid)) {
       return NextResponse.json(
         {
-          error: "ORCID inválido",
-          details:
-            'El formato debe ser "0000-0000-0000-0000".',
+          error: t(locale, "ORCID inválido"),
+          details: t(locale, 'El formato debe ser "0000-0000-0000-0000".'),
         } satisfies ErrorResponse,
         { status: 400 }
       );
     }
 
     // 1. Fetch ORCID record
-    const orcidData = await fetchOrcidRecord(orcid);
+    const orcidData = await fetchOrcidRecord(orcid, locale);
 
     // 2. Parse ORCID data
     const nombreCompleto = parseOrcidName(orcidData);
     if (!nombreCompleto) {
       return NextResponse.json(
         {
-          error: "No hay datos públicos disponibles",
-          details: `El ORCID "${orcid}" no tiene datos públicos de nombre.`,
+          error: t(locale, "No hay datos públicos disponibles"),
+          details: locale === "en" ? `ORCID "${orcid}" has no public name data.` : `El ORCID "${orcid}" no tiene datos públicos de nombre.`,
         } satisfies ErrorResponse,
         { status: 404 }
       );
@@ -212,12 +220,9 @@ export async function POST(request: Request) {
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Error desconocido";
+      error instanceof Error ? error.message : t(locale, "Error desconocido");
 
-    if (
-      message.includes("No se encontró") ||
-      message.includes("no tiene datos públicos")
-    ) {
+    if (error instanceof OrcidNotFoundError) {
       return NextResponse.json(
         { error: message } satisfies ErrorResponse,
         { status: 404 }
@@ -226,7 +231,7 @@ export async function POST(request: Request) {
 
     console.error("[import-orcid]", error);
     return NextResponse.json(
-      { error: "Error interno del servidor", details: message } satisfies ErrorResponse,
+      { error: t(locale, "Error interno del servidor"), details: message } satisfies ErrorResponse,
       { status: 500 }
     );
   }

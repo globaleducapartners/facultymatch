@@ -1,5 +1,6 @@
 import { createClient, createAdminClient } from "@/lib/supabase-server";
 import { NextResponse } from "next/server";
+import { t, userLocale } from "@/lib/i18n";
 import Stripe from "stripe";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
         if (!alreadyGone) {
           console.error("[delete-account] no se pudo cancelar la suscripción:", e);
           return NextResponse.json(
-            { error: "No hemos podido cancelar tu suscripción, así que no hemos eliminado la cuenta. Escribe a support@facultymatch.app y lo resolvemos." },
+            { error: t(userLocale(user), "No hemos podido cancelar tu suscripción, así que no hemos eliminado la cuenta. Escribe a support@facultymatch.app y lo resolvemos.") },
             { status: 502 }
           );
         }
@@ -120,6 +121,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true });
   } catch (e: any) {
     console.error("[delete-account]", e);
-    return NextResponse.json({ error: e.message || "Error eliminando cuenta" }, { status: 500 });
+    return NextResponse.json({ error: e.message || t(userLocale(user), "Error eliminando cuenta") }, { status: 500 });
   }
 }

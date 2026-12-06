@@ -105,7 +105,7 @@ export function OrcidImportModal({ user, facultyProfile, onClose, onSave }: Prop
       const res = await fetch("/api/import-orcid", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orcid: trimmed }),
+        body: JSON.stringify({ orcid: trimmed, locale }),
       });
 
       const data = await res.json();
