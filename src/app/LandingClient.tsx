@@ -10,6 +10,7 @@ import { IMAGES, imageText } from "@/lib/images";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { useI18n } from "@/lib/i18n/useI18n";
 import type { Phrase } from "@/lib/i18n";
+import { HeroNote } from "@/components/sections/HeroNote";
 
 // ─── Mark: birrete con el punto naranja ───────────────────────────────────
 function Mark({ size = 32 }: { size?: number }) {
@@ -164,9 +165,7 @@ function Hero() {
 
         {/* ── Left: copy ── */}
         <div>
-          <span className="mb-4 inline-flex items-center border-l-2 border-[#FF6A1A] py-0.5 pl-3 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-fm-blue">
-            {t("Directorio académico verificado")}
-          </span>
+          <HeroNote seal>{t("Directorio académico verificado")}</HeroNote>
           <h1 className="mb-4 text-[2rem] font-black leading-[1.08] tracking-[-0.035em] text-fm-ink md:text-[clamp(2.1rem,3.4vw,2.9rem)]">
             {t("En la era de la IA, la experiencia")} <span className="text-fm-blue">{t("real")}</span> {t("marca la diferencia.")}
           </h1>

@@ -9,6 +9,7 @@ import { Row, SectionRows, SectionSteps } from "@/components/sections/skeleton";
 import { IMAGES, imageText } from "@/lib/images";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Faq } from "@/components/sections/Faq";
+import { HeroNote } from "@/components/sections/HeroNote";
 
 const INSTITUTION_FAQ = [
   { q: "¿Qué es FacultyMatch para instituciones?", a: "Un directorio de docentes, investigadores y expertos verificados para universidades y escuelas de negocio. Buscas por área de conocimiento, revisas el perfil y contactas directamente con el docente." },
@@ -142,9 +143,7 @@ export default function InstitutionsClient() {
 
         <div className="relative z-[2] mx-auto w-full max-w-[1180px] px-6 py-12 md:px-8 md:py-16">
           <div className="max-w-[520px]">
-            <span className="mb-4 inline-flex items-center border-l-2 border-[#FF6A1A] py-0.5 pl-3 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-[#9DB8FF]">
-              {t("Para universidades y escuelas de negocio")}
-            </span>
+            <HeroNote tone="dark">{t("Para universidades y escuelas de negocio")}</HeroNote>
             <h1 className="mb-4 text-[2rem] font-black leading-[1.08] tracking-[-0.035em] text-white md:text-[clamp(2.1rem,3.4vw,2.9rem)]">
               {t("El directorio que ningún portal de empleo puede tener.")}
             </h1>

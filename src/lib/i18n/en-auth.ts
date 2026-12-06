@@ -18,8 +18,8 @@ export const EN_AUTH = {
   "Email no válido.": "Invalid email address.",
   "Mínimo 8 caracteres.": "At least 8 characters.",
   "Las instituciones te encuentran por tu experiencia.": "Institutions find you for your experience.",
-  "Universidades y escuelas de negocio te buscan por tu conocimiento": "Universities and business schools look for you because of what you know",
-  "Publica tu perfil y que tu experiencia hable por ti": "Publish your profile and let your experience speak for you",
+  "Universidades y escuelas de negocio te buscan por tu conocimiento": "Universities and business schools are looking for what you know",
+  "Publica tu perfil y que tu experiencia hable por ti": "Create your profile and let your experience speak for itself",
   "Tú decides qué instituciones pueden contactarte": "You decide which institutions can contact you",
   "Perfil gratuito, sin comisiones": "Free profile, no commissions",
   "Crea tu cuenta": "Create your account",
@@ -59,7 +59,7 @@ export const EN_AUTH = {
   "¿Olvidaste tu contraseña?": "Forgot your password?",
   "Entrando...": "Logging in...",
   "¿No tienes cuenta?": "Don't have an account?",
-  "Crear perfil gratis": "Create a free profile",
+  "Crear perfil gratis": "Sign up free",
 
   // ─── Google ──────────────────────────────────────────────────────────────
   "Continuar con Google": "Continue with Google",

@@ -59,7 +59,7 @@ export const activationEmail = (name: string, link: string) => baseTemplate(`
   <div class="steps">
     ${step(1, "Confirm your email", "Click the link above to verify your email address.")}
     ${step(2, "Complete your profile", "Add your academic background, experience and preferences in a few minutes.")}
-    ${step(3, "Start receiving offers", "Once verified, your profile is visible to verified institutions around the world.")}
+    ${step(3, "Start getting requests", "Once verified, your profile is visible to verified institutions around the world.")}
   </div>
   <p class="body-text" style="font-size:13px;color:#94a3b8;">This link expires in 24 hours. If you didn't request this account, you can ignore this email.</p>
   <div class="divider"></div>
@@ -97,7 +97,7 @@ export const facultyWelcomeEmail = (name: string) => baseTemplate(`
   <p class="body-text" style="margin-top:24px;">Questions? Reply to this email or write to support@facultymatch.app. We'll be happy to help.</p>
 `, "en");
 
-export const institutionWelcomeSubject = (institution?: string) => `Welcome to FacultyMatch | Institutional account for ${institution}`;
+export const institutionWelcomeSubject = (institution?: string) => `Welcome to FacultyMatch: your institution account is ready`;
 export const institutionWelcomeEmail = (name: string, institution: string) => baseTemplate(`
   <div class="greeting">Welcome to FacultyMatch, ${name}</div>
   <p class="body-text">We've activated the institutional account for <strong>${institution}</strong>. You can start exploring our pool of verified academic talent right away.</p>
