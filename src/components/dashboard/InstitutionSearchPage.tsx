@@ -895,7 +895,7 @@ export function InstitutionSearchPage({
                       <div className="flex items-center gap-2 text-sm font-bold text-fm-muted">
                         <MapPin size={15} className="text-fm-blue flex-shrink-0" />
                         <span className="truncate">
-                          {tv(selectedEducator.country || selectedEducator.location || "España")}
+                          {selectedEducator.country || selectedEducator.location ? tv(selectedEducator.country || selectedEducator.location) : t("Sin país indicado")}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-sm font-bold text-fm-muted">
@@ -905,7 +905,7 @@ export function InstitutionSearchPage({
                             .map((l: any) => (typeof l === "string" ? l : l.lang ?? l.language ?? ""))
                             .filter(Boolean)
                             .map((n: string) => tv(n))
-                            .join(", ") || t("Español")}
+                            .join(", ") || t("Sin idiomas indicados")}
                         </span>
                       </div>
                       {selectedEducator.aneca_accreditation && (

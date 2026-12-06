@@ -294,14 +294,14 @@ export function EducatorCard({ educator, institutionId, isFavorite: initialIsFav
               <div className="flex flex-wrap items-center gap-4 mt-3">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-gray-400">
                   <MapPin size={14} className="text-gray-300" />
-                  {tv(educator.country || "España")}
+                  {educator.country ? tv(educator.country) : t("Sin país indicado")}
                 </span>
                 <span className="flex items-center gap-1.5 text-xs font-bold text-gray-400">
                   <Globe size={14} className="text-gray-300" />
                   {(Array.isArray(educator.languages) ? educator.languages : [])
                     .map((l: any) => (typeof l === "string" ? l : l.lang ?? l.language ?? ""))
                     .filter(Boolean)
-                    .map((n: string) => tv(n)).join(", ") || t("Español")}
+                    .map((n: string) => tv(n)).join(", ") || t("Sin idiomas indicados")}
                 </span>
               </div>
             </div>
