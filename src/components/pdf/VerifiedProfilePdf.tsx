@@ -1,5 +1,6 @@
 import { Document, Page, View, Text, StyleSheet, Svg, Circle, Path } from "@react-pdf/renderer";
 import { buildCredentialId, generateVerificationHash, shortenHash } from "@/lib/verification";
+import { tv, type Locale } from "@/lib/i18n";
 
 // ─── Colores — misma identidad de marca del resto de la web ──────────────────
 const NAVY = "#0D2240";
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
 });
 
 // ─── El sello — círculos concéntricos + el icono "encuentro" de marca ─────────
-function Seal() {
+function Seal({ label }: { label: string }) {
   return (
     <View style={styles.sealWrap}>
       <Svg width={72} height={72} viewBox="0 0 72 72">
@@ -98,7 +99,7 @@ function Seal() {
         <Circle cx={30} cy={38} r={7} fill={NAVY} opacity={0.85} />
         <Circle cx={42} cy={36} r={10.5} fill={GOLD} opacity={0.9} />
       </Svg>
-      <Text style={styles.sealLabel}>Verificado</Text>
+      <Text style={styles.sealLabel}>{label}</Text>
     </View>
   );
 }
@@ -117,6 +118,8 @@ interface VerifiedProfilePdfProps {
   profileSlug?: string | null;
   /** faculty_profiles.verificado_en — NUNCA "ahora": ver src/lib/verification.ts */
   verifiedAt: string;
+  /** Idioma de la cuenta: el certificado se emite en español o en inglés. */
+  locale?: Locale;
 }
 
 export function VerifiedProfilePdf({
@@ -130,8 +133,10 @@ export function VerifiedProfilePdf({
   orcidId,
   profileSlug,
   verifiedAt,
+  locale = "es",
 }: VerifiedProfilePdfProps) {
-  const issuedDate = new Date(verifiedAt).toLocaleDateString("es-ES", {
+  const L = (es: string, en: string) => (locale === "en" ? en : es);
+  const issuedDate = new Date(verifiedAt).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -144,12 +149,12 @@ export function VerifiedProfilePdf({
     : "facultymatch.app";
 
   const facts: string[] = [];
-  if (academicLevel) facts.push(`Nivel académico: ${academicLevel}`);
-  if (isPhd) facts.push("Doctorado confirmado");
-  if (orcidId) facts.push("ORCID vinculado");
-  if (anecaAccreditation) facts.push(`Acreditación ${anecaAccreditation}`);
-  if (currentInstitution) facts.push(`Institución actual: ${currentInstitution}`);
-  if (yearsExperience && yearsExperience > 0) facts.push(`${yearsExperience}+ años de experiencia`);
+  if (academicLevel) facts.push(`${L("Nivel académico", "Academic level")}: ${tv(locale, academicLevel)}`);
+  if (isPhd) facts.push(L("Doctorado confirmado", "Doctorate confirmed"));
+  if (orcidId) facts.push(L("ORCID vinculado", "ORCID linked"));
+  if (anecaAccreditation) facts.push(locale === "en" ? `ANECA accreditation: ${tv(locale, anecaAccreditation)}` : `Acreditación ${anecaAccreditation}`);
+  if (currentInstitution) facts.push(`${L("Institución actual", "Current institution")}: ${currentInstitution}`);
+  if (yearsExperience && yearsExperience > 0) facts.push(L(`${yearsExperience}+ años de experiencia`, `${yearsExperience}+ years of experience`));
 
   return (
     <Document>
@@ -168,7 +173,7 @@ export function VerifiedProfilePdf({
                 <Text style={styles.brandWord}>facultymatch</Text>
               </View>
               <View style={styles.idTag}>
-                <Text style={styles.idTagLabel}>ID DE CREDENCIAL</Text>
+                <Text style={styles.idTagLabel}>{L("ID DE CREDENCIAL", "CREDENTIAL ID")}</Text>
                 <Text style={styles.idTagValue}>{credentialId}</Text>
               </View>
             </View>
@@ -177,18 +182,19 @@ export function VerifiedProfilePdf({
             <View style={styles.body}>
               <View style={styles.eyebrowRow}>
                 <View style={styles.eyebrowLine} />
-                <Text style={styles.eyebrow}>Certificado de verificación</Text>
+                <Text style={styles.eyebrow}>{L("Certificado de verificación", "Verification certificate")}</Text>
                 <View style={styles.eyebrowLine} />
               </View>
 
-              <Text style={styles.certifies}>Este certificado acredita que</Text>
+              <Text style={styles.certifies}>{L("Este certificado acredita que", "This certificate confirms that")}</Text>
               <Text style={styles.name}>{fullName}</Text>
               {headline && <Text style={styles.headline}>{headline}</Text>}
 
               <Text style={styles.lead}>
-                Ha completado y verificado su perfil académico en FacultyMatch. La información
-                aquí recogida ha sido comprobada por nuestro equipo mediante fuentes públicas
-                —incluyendo ORCID— y la documentación aportada por el propio docente.
+                {L(
+                  "Ha completado y verificado su perfil académico en FacultyMatch. La información aquí recogida ha sido comprobada por nuestro equipo mediante fuentes públicas —incluyendo ORCID— y la documentación aportada por el propio docente.",
+                  "They have completed and verified their academic profile on FacultyMatch. The information recorded here has been checked by our team against public sources, including ORCID, and the documentation provided by the faculty member."
+                )}
               </Text>
 
               {facts.length > 0 && (
@@ -207,16 +213,16 @@ export function VerifiedProfilePdf({
             <View style={styles.footer}>
               <View style={styles.sigBlock}>
                 <View style={styles.sigLine} />
-                <Text style={styles.sigLabel}>Fecha de emisión</Text>
+                <Text style={styles.sigLabel}>{L("Fecha de emisión", "Date of issue")}</Text>
                 <Text style={styles.sigValue}>{issuedDate}</Text>
               </View>
 
-              <Seal />
+              <Seal label={L("Verificado", "Verified")} />
 
               <View style={styles.sigBlockRight}>
                 <View style={styles.sigLine} />
-                <Text style={styles.sigLabel}>Verificado por</Text>
-                <Text style={styles.sigValue}>Equipo FacultyMatch</Text>
+                <Text style={styles.sigLabel}>{L("Verificado por", "Verified by")}</Text>
+                <Text style={styles.sigValue}>{L("Equipo FacultyMatch", "FacultyMatch team")}</Text>
               </View>
             </View>
 

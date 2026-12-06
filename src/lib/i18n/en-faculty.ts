@@ -906,4 +906,8 @@ export const EN_FACULTY = {
   "Volver al panel": "Back to dashboard",
   "Registra tu institución|alta": "Register your institution",
   "Para ver los datos de los perfiles del directorio, regístrate con una cuenta de institución.": "To see the details of the profiles in the directory, sign up with an institution account.",
+  "No autorizado": "Not authorized",
+  "Perfil docente no encontrado": "Faculty profile not found",
+  "Tu perfil todavía no está verificado": "Your profile hasn't been verified yet",
+  "Falta la fecha de verificación del perfil": "The profile's verification date is missing",
 } as const;

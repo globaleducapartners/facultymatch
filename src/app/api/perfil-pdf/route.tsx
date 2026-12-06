@@ -2,13 +2,15 @@ import { NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase-server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { VerifiedProfilePdf } from "@/components/pdf/VerifiedProfilePdf";
+import { t, userLocale } from "@/lib/i18n";
 
 export async function GET() {
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
+    const locale = userLocale(user);
     if (!user) {
-      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+      return NextResponse.json({ error: t(locale, "No autorizado") }, { status: 401 });
     }
 
     const admin = createAdminClient();
@@ -29,7 +31,7 @@ export async function GET() {
 
     if (!facultyProfile) {
       return NextResponse.json(
-        { error: "Perfil docente no encontrado" },
+        { error: t(locale, "Perfil docente no encontrado") },
         { status: 404 }
       );
     }
@@ -41,7 +43,7 @@ export async function GET() {
     // perfil que no lo está.
     if (facultyProfile.estado_perfil !== "verificado") {
       return NextResponse.json(
-        { error: "Tu perfil todavía no está verificado" },
+        { error: t(locale, "Tu perfil todavía no está verificado") },
         { status: 403 }
       );
     }
@@ -51,14 +53,14 @@ export async function GET() {
     // no tendría nada fijo que representar.
     if (!facultyProfile.verificado_en) {
       return NextResponse.json(
-        { error: "Falta la fecha de verificación del perfil" },
+        { error: t(locale, "Falta la fecha de verificación del perfil") },
         { status: 500 }
       );
     }
 
     const pdfBuffer = await renderToBuffer(
       <VerifiedProfilePdf
-        fullName={profile?.full_name || user.email?.split("@")[0] || "Docente"}
+        fullName={profile?.full_name || user.email?.split("@")[0] || t(locale, "Docente")}
         headline={facultyProfile.headline}
         currentInstitution={facultyProfile.current_institution}
         academicLevel={facultyProfile.academic_level}
@@ -68,13 +70,14 @@ export async function GET() {
         orcidId={facultyProfile.orcid_id}
         profileSlug={facultyProfile.profile_slug}
         verifiedAt={facultyProfile.verificado_en}
+        locale={locale}
       />
     );
 
-    const fileName = `perfil-verificado-facultymatch-${
+    const fileName = `${locale === "en" ? "verified-profile-facultymatch" : "perfil-verificado-facultymatch"}-${
       profile?.full_name
         ? profile.full_name.toLowerCase().replace(/\s+/g, "-")
-        : "docente"
+        : locale === "en" ? "faculty" : "docente"
     }.pdf`;
 
     return new NextResponse(pdfBuffer, {
