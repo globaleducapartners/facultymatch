@@ -98,25 +98,25 @@ export const EN = {
   "Cada perfil, verificado a mano": "Every profile reviewed by our team",
   "Sin intermediarios": "No middlemen",
   "+100 perfiles verificados": "100+ verified profiles",
-  "Publica en 10 minutos": "Build your profile in 10 minutes",
+  "Publica en 10 minutos": "Create your profile in 10 minutes",
   "Sube tu CV o rellénalo tú mismo. Un experto de nuestro equipo revisa y aprueba cada perfil antes de publicarlo.":
     "Upload your CV or fill it in yourself. Someone on our team reviews and approves every profile before it goes live.",
-  "Llegas a quien te busca": "Reach the people looking for you",
+  "Llegas a quien te busca": "Connect with the people looking for you",
   "Las instituciones filtran por área, idioma y disponibilidad real. Apareces cuando alguien necesita justo lo que ofreces.":
     "Institutions filter by field, language and real availability. You show up when someone needs exactly what you teach.",
-  "Tú decides el sí": "You have the final say",
+  "Tú decides el sí": "You decide",
   "La institución contacta directamente. Tú pones las condiciones, el ritmo y el precio. Tú aceptas o rechazas.":
     "Institutions contact you directly. You set the terms, the pace and the rate. You accept or decline.",
   "De la experiencia al aula.": "From experience to the classroom.",
   "Sin intermediarios. Sin comisiones por contratación.": "No middlemen. No hiring fees.",
-  "Lo que sabes hacer tiene demanda en las aulas.": "Your know-how is in demand in the classroom.",
+  "Lo que sabes hacer tiene demanda en las aulas.": "Your know-how is in demand on campus.",
   "Médicos, investigadores, directivos y profesionales con experiencia real. Te hacemos visible ante quien busca justo lo que tú sabes.":
     "Physicians, researchers, executives and professionals with real-world experience. We put you in front of the people looking for exactly what you know.",
   "Perfil verificado y estructurado por área de conocimiento": "A verified profile organized by field of expertise",
   "Las instituciones vienen a ti, sin prospectar": "Institutions come to you, no cold outreach needed",
   "Control total de tu visibilidad y privacidad": "Full control over your visibility and privacy",
   "Ver cómo funciona para docentes →": "See how it works for faculty →",
-  "El docente que buscas está dando clase, no buscando trabajo.": "The instructor you need is busy teaching, not job hunting.",
+  "El docente que buscas está dando clase, no buscando trabajo.": "The instructor you need is busy teaching, not looking for a job.",
   "Los mejores perfiles están en activo: dirigiendo hospitales, liderando equipos, investigando. FacultyMatch los hace accesibles, verificados y directos.":
     "The best people are active in their fields: running hospitals, leading teams, doing research. FacultyMatch makes them accessible, verified and one message away.",
   "Área de conocimiento, acreditación ANECA e idioma de impartición": "Field of expertise, ANECA accreditation and teaching language",
@@ -128,7 +128,7 @@ export const EN = {
   "+ Idioma de impartición: inglés": "+ Teaching language: English",
   "+ Disponibilidad inmediata": "+ Available now",
   "El perfil exacto que necesitas, verificado y en activo.": "Exactly the profile you need, verified and active in the field.",
-  "Tú controlas quién ve tu perfil.": "You control who sees your profile.",
+  "Tú controlas quién ve tu perfil.": "Your privacy, always under your control.",
   "Puedes bloquear instituciones específicas por nombre, incluido tu empleador actual. Tu perfil es visible únicamente para quien tú decidas.":
     "You can block specific institutions by name, including your current employer. Your profile is visible only to the people you choose.",
   "Gestionar mi privacidad →": "Manage my privacy →",
@@ -219,7 +219,7 @@ export const EN = {
     "Selective blocking of institutions is available on every plan, even the free one. Add your current school and no one there will be able to see your profile or contact details.",
   "Publicar con privacidad →": "Publish with privacy controls →",
   "Lo que hace diferente estar en FacultyMatch.": "What makes FacultyMatch different.",
-  "Para docentes y expertos, sin coste de entrada.": "For faculty and experts, free to join.",
+  "Para docentes y expertos, sin coste de entrada.": "For faculty and professionals, free to join.",
   "Plan Basic": "Basic",
   "0 €": "€0",
   "siempre gratuito": "free forever",
@@ -273,10 +273,10 @@ export const EN = {
   "Registra tu institución": "Create your institution account",
   "Acceso al directorio completo desde el primer día. Sin proceso de aprobación previo. En cinco minutos estás dentro.":
     "Full directory access from day one, with no approval wait. You're in within five minutes.",
-  "Busca con filtros reales": "Filter by what actually matters",
+  "Busca con filtros reales": "Find the right faculty",
   "Por área de conocimiento, acreditación, idioma y disponibilidad. Los resultados son exactamente lo que necesitas para tu programa.":
     "By field of expertise, accreditation, language and availability. Results match what your program actually needs.",
-  "Contacta directamente": "Reach out directly",
+  "Contacta directamente": "Connect and decide",
   "Envía una solicitud al docente. Él decide si responde. Sin intermediarios ni comisiones por contratación. Negociáis directamente.":
     "Send the instructor a request. They decide whether to respond. No middlemen and no hiring commissions. You negotiate directly.",
   "Disponibilidad docente": "Teaching availability",
@@ -292,13 +292,13 @@ export const EN = {
   "El proceso manual tiene un coste oculto en horas": "Doing it by hand costs you hours you don't see",
   "0 €, nunca": "€0, always",
   "Para universidades y escuelas de negocio": "For universities and business schools",
-  "El directorio que ningún portal de empleo puede tener.": "The directory no job board can match.",
+  "El directorio que ningún portal de empleo puede tener.": "The network specialized in higher education.",
   "Médicos, investigadores y directivos que nunca publican su CV en portales de empleo. Aquí están disponibles, verificados y con contacto directo.":
-    "Physicians, researchers and executives who never post their CV on job boards. Here they're available, verified and open to direct contact.",
+    "Physicians, researchers and executives who never put their CV out there. Here they're available, verified and open to direct contact.",
   "Enfermería · Gestión sanitaria": "Nursing · Healthcare management",
   "Docente en activo · ES · EN": "Working instructor · ES · EN",
   "Tres pasos. Sin proceso de selección previo.": "Three steps. No screening process.",
-  "Búsqueda pensada para quien contrata, no para quien busca trabajo.": "Built for the people hiring, not the people job hunting.",
+  "Búsqueda pensada para quien contrata, no para quien busca trabajo.": "Search built for the people who hire faculty.",
   "No hay keywords que interpretar ni CVs confusos. El directorio está estructurado exactamente con los criterios que usan los directores de programa al seleccionar profesorado.":
     "No keywords to decode, no messy CVs. The directory is organized around the exact criteria program directors use when selecting faculty.",
   "Área de conocimiento, de Salud y Tecnología a Negocios y Derecho": "Field of expertise, from Health and Technology to Business and Law",
