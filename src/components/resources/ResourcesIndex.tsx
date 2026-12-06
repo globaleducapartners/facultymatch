@@ -23,7 +23,7 @@ const ES_ITEMS: Item[] = [
   {
     tag: "Calidad",
     title: "Estándares de verificación FacultyMatch",
-    desc: "Conoce los criterios y el proceso de auditoría que aplicamos para validar credenciales académicas, títulos de doctorado y experiencia profesional verificada.",
+    desc: "Cómo revisamos cada perfil: qué pedimos, qué comprueba nuestro equipo y qué significa, y qué no, el sello Verificado.",
     readTime: "5 min",
     href: "/resources/estandares-verificacion",
     image: "laboratorio",
@@ -74,7 +74,7 @@ const EN_ITEMS: Item[] = [
   {
     tag: "Quality",
     title: "FacultyMatch verification standards",
-    desc: "The criteria and review process we use to validate academic credentials, doctoral degrees and verified professional experience.",
+    desc: "How we review each profile: what we ask for, what our team checks, and what the Verified seal does and does not mean.",
     readTime: "5 min",
     href: "/en/resources/estandares-verificacion",
     image: "laboratorio",

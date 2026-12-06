@@ -37,13 +37,13 @@ export const ARTICLES: Article[] = [
     slug: "estandares-verificacion",
     title: "Estándares de Verificación FacultyMatch | Cómo validamos los perfiles",
     headline: "Estándares de Verificación FacultyMatch",
-    description: "Conoce en detalle los criterios y el proceso de auditoría que aplicamos para validar credenciales académicas.",
-    lead: "Conoce en detalle los criterios y el proceso de auditoría que aplicamos para validar credenciales académicas, títulos de doctorado y experiencia profesional verificada.",
+    description: "Cómo revisamos cada perfil: qué pedimos, qué comprueba nuestro equipo y qué significa el sello Verificado.",
+    lead: "Cómo revisamos cada perfil: qué pedimos, qué comprueba nuestro equipo y qué significa, y qué no, el sello Verificado.",
     category: "Calidad",
     readMinutes: 5,
     image: "laboratorio",
     published: "2026-03-22",
-    modified: "2026-09-10",
+    modified: "2026-12-06",
   },
   {
     slug: "docencia-online-microcredenciales",
@@ -108,8 +108,8 @@ const ARTICLES_EN: Record<string, Pick<Article, "title" | "headline" | "descript
   "estandares-verificacion": {
     title: "FacultyMatch Verification Standards | How we verify profiles",
     headline: "FacultyMatch verification standards",
-    description: "The criteria and review process we use to validate academic credentials, in detail.",
-    lead: "The criteria and review process we use to validate academic credentials, doctoral degrees and verified professional experience, in detail.",
+    description: "How we review each profile: what we ask for, what our team checks and what the Verified seal means.",
+    lead: "How we review each profile: what we ask for, what our team checks, and what the Verified seal does and does not mean.",
     category: "Quality",
   },
   "docencia-online-microcredenciales": {

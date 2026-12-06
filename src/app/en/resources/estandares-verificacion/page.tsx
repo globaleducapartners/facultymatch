@@ -8,47 +8,60 @@ export default function ArticleVerificationEn() {
   return (
     <ArticleShellEn slug="estandares-verificacion">
       <ArticleLead>
-        FacultyMatch's credibility depends directly on the quality and authenticity of the profiles it hosts. That is why we have developed a rigorous, transparent and ongoing verification process that assures institutions that every instructor they find on our platform has been through a real quality filter.
+        FacultyMatch's credibility depends on the quality and authenticity of the profiles it hosts. That is why a person on our team reviews every profile before it appears in the network. Here we explain what we ask for, what we check and what the <strong>Verified</strong> seal means, with no embellishment.
       </ArticleLead>
 
-      <ArticleH2>Principles of our verification process</ArticleH2>
+      <ArticleH2>Principles of our process</ArticleH2>
       <p>
-        Our verification system rests on four core principles: <strong>authenticity</strong> (the data declared is real), <strong>traceability</strong> (every verification is recorded with its date and source), <strong>proportionality</strong> (the level of verification is adapted to the type of credential) and <strong>confidentiality</strong> (the documents provided are handled with the utmost privacy).
+        It rests on three ideas: <strong>human review</strong> (a person always decides, not an algorithm), <strong>traceability</strong> (every verification is recorded with its date and the person who carried it out) and <strong>transparency</strong> (if we reject a profile, we tell you why and you can correct it).
       </p>
 
-      <ArticleH2>Phase 1: Identity verification</ArticleH2>
+      <ArticleH2>Step 1: An account with a confirmed email</ArticleH2>
       <p>
-        The first step is to confirm that the person creating the profile is who they say they are. For that we ask for:
+        When you sign up, we send you an activation link that is valid for 24 hours. Confirming it shows that you control the email address you registered with. We do not require an institutional email: you can use whichever one you prefer.
+      </p>
+
+      <ArticleH2>Step 2: A complete profile</ArticleH2>
+      <p>
+        To request verification, your profile must have the following:
       </p>
       <CheckList
         items={[
-          "An official identity document (national ID card, passport or equivalent)",
-          "An active institutional email address (university or research center)",
-          "An active LinkedIn or ORCID profile consistent with the CV declared",
+          "An academic headline",
+          "A location",
+          "Years of teaching experience",
+          "Languages",
+          "At least one area of expertise",
+          "A document that supports your background (for example, your CV as a PDF or Word file)",
+          "Your profile set to public",
         ]}
       />
-
-      <ArticleH2>Phase 2: Degree verification</ArticleH2>
       <p>
-        We validate each degree declared by checking official registries where available (such as the Spanish Ministry of Education's degree registry) and/or asking for a copy of the official diploma. For international doctorates, we check the databases of the issuing universities.
-      </p>
-      <p>
-        For ANECA accreditation (the Spanish National Agency for Quality Assessment and Accreditation, which accredits university teaching staff in Spain), we check the accreditation file number directly, and it is shown prominently on the profile.
+        Your professional links (LinkedIn, ORCID, Google Scholar) and, if you have one, your ANECA accreditation (from the Spanish agency that accredits university teaching staff) are optional, but they help the review.
       </p>
 
-      <ArticleH2>Phase 3: Verification of teaching experience</ArticleH2>
+      <ArticleH2>Step 3: Manual review</ArticleH2>
       <p>
-        We contact the institutions listed in the teaching history to confirm the professional relationship. We accept as valid evidence: institutional reference letters, certificates of services rendered, anonymized contracts and direct references from program directors.
+        A person on our team reviews the full profile: the data you have declared, the document you uploaded and the links you provided. They check that the information is <strong>consistent</strong> with itself (degrees, career, institutions, dates) and with your CV, ORCID and LinkedIn, and look for inconsistencies or warning signs.
+      </p>
+      <p>
+        This is not the same as an external audit: <strong>the Verified seal does not guarantee</strong> the accuracy of every piece of data on the profile or the qualities of the instructor. It means that a person has reviewed the profile and found no inconsistencies.
       </p>
 
-      <ArticleH2>Phase 4: Editorial review</ArticleH2>
+      <ArticleH2>Step 4: The outcome</ArticleH2>
+      <CheckList
+        items={[
+          "If it is verified, the profile receives the Verified seal, you can download your PDF certificate and, if you have left it public, your page is published in the network. Only verified profiles appear in institutions' searches.",
+          "If it is rejected, we tell you why, and you can correct the profile and submit it again.",
+        ]}
+      />
       <p>
-        Before publishing any profile, our editorial team carries out a full review of all the information declared, looking for inconsistencies, conflicting data or warning signs. This step ensures that the picture the profile gives is consistent with the documented evidence.
+        We let you know the outcome, usually within 48 to 72 hours.
       </p>
 
-      <ArticleH2>Verification badges</ArticleH2>
+      <ArticleH2>If you change important information</ArticleH2>
       <p>
-        Verified profiles receive specific badges showing the level of validation completed. Institutions can filter their searches by verification level, so they only reach the profiles that meet their quality standards.
+        If you edit a verified profile in any of these fields, it goes back to review and stops appearing in the network until it is verified again: name, academic level, degrees, ANECA accreditation, doctorate, institutions where you have taught, current institution, Google Scholar or ORCID. Changing your bio, photo, languages or your LinkedIn or website links does not affect the seal.
       </p>
 
       <ArticleCta
