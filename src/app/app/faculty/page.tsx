@@ -12,6 +12,9 @@ import DismissNotificationButton from "@/components/profile/DismissNotificationB
 import AiImproveCard from "@/components/profile/AiImproveCard";
 import { formatDateTZ, formatDateTimeTZ } from "@/lib/utils";
 import { t, userLocale, type Phrase } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Inicio", "Home");
 
 // ─── Resource articles ────────────────────────────────────────────────────────
 

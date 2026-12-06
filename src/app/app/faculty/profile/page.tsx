@@ -6,6 +6,9 @@ import { ProfileEditorClient } from "./ProfileEditorClient";
 import { checkReVerification } from "@/lib/re-verification";
 import { refreshFacultyCompleteness } from "@/lib/faculty-completeness";
 import { refreshFacultyGeo } from "@/lib/geo";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Mi perfil", "My profile");
 
 export default async function ProfilePage({
   searchParams,

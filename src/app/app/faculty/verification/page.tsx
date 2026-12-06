@@ -12,6 +12,9 @@ import { CVUpload } from "@/components/profile/CVUpload";
 import { revalidatePath } from "next/cache";
 import { notifyAdminProfileNeedsReview } from "@/lib/admin-alerts";
 import { t, userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Verificación", "Verification");
 
 export default async function VerificationPage() {
   const supabase = await createClient();

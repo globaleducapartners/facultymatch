@@ -4,6 +4,9 @@ import { BecomeInstitutionClient } from "./BecomeInstitutionClient";
 import { extractDomainFromWebsite, extractDomainFromEmail } from "@/lib/domain";
 import { refreshInstitutionGeo } from "@/lib/geo";
 import { t, userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Registrar institución", "Register your institution");
 
 export default async function BecomeInstitutionPage() {
   const supabase = await createClient();

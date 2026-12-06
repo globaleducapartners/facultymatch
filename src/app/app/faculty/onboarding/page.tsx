@@ -2,6 +2,9 @@ import { createClient, getCurrentUser, getCurrentProfile } from "@/lib/supabase-
 import { redirect } from "next/navigation";
 import { ProfileWizardClient } from "./ProfileWizardClient";
 import { SignupConversionPixel } from "@/components/SignupConversionPixel";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Crea tu perfil", "Create your profile");
 
 export default async function OnboardingPage({
   searchParams,

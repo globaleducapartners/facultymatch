@@ -1,6 +1,9 @@
 import { createAdminClient, getCurrentUser } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 import ReferralsClient from "./ReferralsClient";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Invita y Gana", "Invite & earn");
 
 export interface Referral {
   id: string;

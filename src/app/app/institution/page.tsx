@@ -20,6 +20,9 @@ import { DeleteAccountButton } from "@/components/settings/DeleteAccountButton";
 import { InstitutionSaveButton } from "@/components/dashboard/InstitutionSaveButton";
 import { SignupConversionPixel } from "@/components/SignupConversionPixel";
 import { t, tv, userLocale, type Phrase } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Perfil de institución", "Institution profile");
 
 export default async function InstitutionDashboardPage({
   searchParams,

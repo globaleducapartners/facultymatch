@@ -1,5 +1,8 @@
 import { createClient, getCurrentUser } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Inicio", "Home");
 
 export default async function AppPage() {
   const supabase = await createClient();

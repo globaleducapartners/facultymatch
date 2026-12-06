@@ -5,6 +5,9 @@ import { Mail, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { ContactThread } from "./ContactThread";
 import { t, userLocale, type Phrase } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Conversaciones", "Conversations");
 
 const SUBJECT_LABELS: Record<string, Phrase> = {
   profesor_adjunto: "Profesor Adjunto",

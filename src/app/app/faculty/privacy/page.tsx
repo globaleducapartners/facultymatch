@@ -11,6 +11,9 @@ import { redirect } from "next/navigation";
 import { ensureProfileSlug, revalidatePublicProfile } from "@/lib/profile-slug";
 import { extractDomainFromWebsite, extractDomainFromEmail, matchesBlockedDomain } from "@/lib/domain";
 import { t, userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Privacidad", "Privacy");
 
 export default async function PrivacyPage({
   searchParams,

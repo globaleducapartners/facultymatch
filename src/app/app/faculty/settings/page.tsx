@@ -11,6 +11,9 @@ import { DeleteAccountButton } from "@/components/settings/DeleteAccountButton";
 import { NotificationToggles } from "./NotificationToggles";
 import { AppLanguageSwitch } from "@/components/layout/AppLanguageSwitch";
 import { t, userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Ajustes", "Settings");
 
 const NOTIFICATION_COLUMNS = ["notify_new_offers", "notify_messages", "notify_weekly_digest"] as const;
 

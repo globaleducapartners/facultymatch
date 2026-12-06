@@ -19,6 +19,9 @@ import { matchesBlockedDomain, extractDomainFromEmail } from "@/lib/domain";
 import { switchActiveMode } from "@/app/auth/actions";
 import { t, tv, userLocale, type Phrase } from "@/lib/i18n";
 import { unescoLabel } from "@/lib/unesco-en";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Ficha de docente", "Faculty profile");
 
 const AVAIL: Record<string, { label: Phrase; color: string; bg: string }> = {
   open:          { label: "Disponible ahora",     color: "#059669", bg: "#F0FDF4" },

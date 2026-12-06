@@ -1,6 +1,9 @@
 import { createClient, getCurrentUser } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 import { PrintProfileClient } from "./PrintProfileClient";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Imprimir perfil", "Print profile");
 
 export default async function PrintProfilePage() {
   const supabase = await createClient();

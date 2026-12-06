@@ -4,6 +4,9 @@ import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { formatDateTZ } from "@/lib/utils";
 import { t, userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Inicio", "Home");
 
 export default async function InstitutionHomePage() {
   const supabase = await createClient();

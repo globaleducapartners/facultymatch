@@ -6,6 +6,9 @@ import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { t, userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Favoritos", "Favorites");
 
 export default async function FavoritesPage() {
   const admin = createAdminClient();

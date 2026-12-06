@@ -5,6 +5,9 @@ import { CheckCircle2, Zap, Star } from "lucide-react";
 import { StripeCancelButton } from "@/components/profile/StripeCancelButton";
 import { formatDateTZ } from "@/lib/utils";
 import { t, userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Facturación", "Billing");
 
 export default async function BillingPage() {
   const supabase = await createClient();

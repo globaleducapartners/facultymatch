@@ -3,6 +3,9 @@ import { InstitutionSearchPage } from "@/components/dashboard/InstitutionSearchP
 import { redirect } from "next/navigation";
 import { parseFacultySearchParams, searchFacultyProfiles } from "@/lib/faculty-search";
 import { userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Directorio", "Network");
 
 export default async function FacultyDirectoryPage({
   searchParams,

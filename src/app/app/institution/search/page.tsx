@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { matchesBlockedDomain } from "@/lib/domain";
 import { parseFacultySearchParams, searchFacultyProfiles } from "@/lib/faculty-search";
 import { userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Buscar docentes", "Find faculty");
 
 export default async function InstitutionSearchRoute({
   searchParams,

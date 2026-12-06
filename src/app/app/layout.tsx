@@ -5,6 +5,20 @@ import { Topbar } from "@/components/topbar";
 import { I18nProvider } from "@/lib/i18n/context";
 import { HtmlLang } from "@/components/layout/HtmlLang";
 import { userLocale } from "@/lib/i18n";
+import type { Metadata } from "next";
+
+// Título de pestaña en el idioma de la cuenta; cada pantalla pone el suyo
+// (ver lib/i18n/page-title.ts) y aquí se le añade el sufijo.
+export async function generateMetadata(): Promise<Metadata> {
+  const user = await getCurrentUser();
+  const en = userLocale(user) === "en";
+  return {
+    title: {
+      default: en ? "FacultyMatch | Talent network for higher education" : "FacultyMatch | Directorio de talento para la educación superior",
+      template: "%s · FacultyMatch",
+    },
+  };
+}
 
 export default async function DashboardLayout({
   children,

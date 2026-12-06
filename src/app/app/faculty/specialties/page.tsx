@@ -5,6 +5,9 @@ import { SpecialtyForm } from "./SpecialtyForm";
 import { ChevronRight, X, Lightbulb, BookOpen } from "lucide-react";
 import { t, userLocale } from "@/lib/i18n";
 import { unescoLabel } from "@/lib/unesco-en";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Especialidades", "Specialties");
 
 const SANS = `'Inter', system-ui, -apple-system, sans-serif`;
 const D = {

@@ -2,6 +2,9 @@ import { createClient, getCurrentUser } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 import { RequestsClient } from "./RequestsClient";
 import { t, userLocale } from "@/lib/i18n";
+import { appTitle } from "@/lib/i18n/page-title";
+
+export const generateMetadata = appTitle("Solicitudes", "Requests");
 
 export default async function RequestsPage() {
   const supabase = await createClient();
