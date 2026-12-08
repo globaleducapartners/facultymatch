@@ -87,7 +87,7 @@ export default async function VerificationPage() {
     },
     {
       id: 6,
-      label: t(locale, "Documento de identidad"),
+      label: t(locale, "CV subido"),
       completed: !!hasIdDocument,
       icon: Upload,
       href: "#documents",
@@ -311,7 +311,7 @@ export default async function VerificationPage() {
                 {t(locale, "Subir documentos")}
               </CardTitle>
               <CardDescription className="text-gray-400 font-medium">
-                {t(locale, "Sube tu CV y documento de identidad para la validación.")}
+                {t(locale, "Sube tu CV para la validación.")}
               </CardDescription>
             </CardHeader>
             <CardContent>
