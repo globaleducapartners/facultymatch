@@ -18,7 +18,7 @@
 --   UPDATE public.faculty_documents d SET is_public = b.is_public
 --   FROM public._bak_faculty_documents_visibility_20261208 b WHERE b.id = d.id;
 --
--- Aplicada en producción: (pendiente de pegar en el SQL Editor)
+-- Aplicada en producción: 2026-12-08 (verificada: 0 visibles de 30).
 -- ============================================================================
 
 BEGIN;

@@ -14,7 +14,7 @@
 --
 -- No toca ningún dato.
 --
--- Aplicada en producción: (pendiente de pegar en el SQL Editor)
+-- Aplicada en producción: 2026-12-08 (pegada y verificada en el SQL Editor).
 -- ============================================================================
 
 BEGIN;
