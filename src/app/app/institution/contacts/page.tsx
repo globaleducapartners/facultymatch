@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Mail, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { ContactThread } from "./ContactThread";
+import { sharedContact } from "@/lib/faculty-contact";
 import { t, userLocale, type Phrase } from "@/lib/i18n";
 import { appTitle } from "@/lib/i18n/page-title";
 
@@ -41,14 +42,18 @@ export default async function ContactsPage() {
 
   const facultyIds = contacts?.map((c: any) => c.faculty_id).filter(Boolean) ?? [];
 
-  const [{ data: facultyUsers }, { data: facultyProfiles }] = await Promise.all([
+  const [{ data: facultyUsers }, { data: facultyProfiles }, { data: viewerProfile }] = await Promise.all([
     facultyIds.length > 0
       ? admin.from("user_profiles").select("id, full_name, avatar_url").in("id", facultyIds)
       : Promise.resolve({ data: [] as any[] }),
     facultyIds.length > 0
-      ? admin.from("faculty_profiles").select("id, headline, contact_whatsapp").in("id", facultyIds)
+      ? admin.from("faculty_profiles").select("id, headline, contact_whatsapp, preferred_contact_method").in("id", facultyIds)
       : Promise.resolve({ data: [] as any[] }),
+    supabase.from("user_profiles").select("plan, subscription_status").eq("id", user.id).maybeSingle(),
   ]);
+  // El WhatsApp es un dato de contacto directo: solo con plan Professional.
+  const isPro = viewerProfile?.plan === "institution-pro"
+    && (viewerProfile?.subscription_status === "active" || viewerProfile?.subscription_status === "trialing");
 
   const facultyMap: Record<string, { full_name: string; avatar_url: string | null; headline: string; contact_whatsapp: string | null }> = {};
   (facultyUsers ?? []).forEach((u: any) => {
@@ -57,7 +62,7 @@ export default async function ContactsPage() {
   (facultyProfiles ?? []).forEach((fp: any) => {
     if (facultyMap[fp.id]) {
       facultyMap[fp.id].headline = fp.headline ?? "";
-      facultyMap[fp.id].contact_whatsapp = fp.contact_whatsapp ?? null;
+      facultyMap[fp.id].contact_whatsapp = isPro ? sharedContact(fp).whatsapp : null;
     }
   });
 

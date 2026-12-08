@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase-server";
 import { escapeOrValue } from "@/lib/postgrest-filter";
+import { sharedContact } from "@/lib/faculty-contact";
 import { calcFacultyCompleteness, completenessInputFromRows } from "@/lib/faculty-completeness";
 import { resolvePlaceByCode, countryCodeFromName } from "@/lib/geo";
 import { languageVariants, countryVariants } from "@/lib/language-variants";
@@ -99,7 +100,12 @@ const CONTACT_KEYS = ["phone", "contact_email", "contact_whatsapp", "contact_lin
 export function stripPrivateFields<T extends Record<string, any>>(row: T, includeContact = false): T {
   const out: Record<string, any> = { ...row };
   for (const k of PRIVATE_KEYS) delete out[k];
-  if (!includeContact) for (const k of CONTACT_KEYS) delete out[k];
+  for (const k of CONTACT_KEYS) delete out[k];
+  if (includeContact) {
+    // Se calcula sobre la fila original: necesita preferred_contact_method.
+    const c = sharedContact(row);
+    Object.assign(out, { phone: c.phone, contact_email: c.email, contact_whatsapp: c.whatsapp, contact_linkedin: c.linkedin });
+  }
   return out as T;
 }
 

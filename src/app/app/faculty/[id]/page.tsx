@@ -16,6 +16,7 @@ import { FavoriteButton } from "@/components/dashboard/FavoriteButton";
 import { ProfileViewTracker } from "@/components/profile/ProfileViewTracker";
 import { matchesBlockedDomain, extractDomainFromEmail } from "@/lib/domain";
 import { canViewFacultyDocument } from "@/lib/faculty-document-access";
+import { sharedContact } from "@/lib/faculty-contact";
 import { switchActiveMode } from "@/app/auth/actions";
 import { t, tv, userLocale, type Phrase } from "@/lib/i18n";
 import { unescoLabel } from "@/lib/unesco-en";
@@ -101,12 +102,11 @@ export default async function FacultyProfilePage({
   const canSwitchRole = viewerProfile?.can_switch_role === true;
   const activeMode = viewerProfile?.active_mode;
 
-  // Fetch faculty profile user, documents, and auth user details
-  const [facultyUserProfileResult, facultyResult, facultyDocsResult, facultyAuthUserResult] = await Promise.all([
+  // Fetch faculty profile user and documents
+  const [facultyUserProfileResult, facultyResult, facultyDocsResult] = await Promise.all([
     admin.from("user_profiles").select("full_name, avatar_url").eq("id", id).single(),
     admin.from("faculty_profiles").select(`*, expertise:faculty_expertise(*)`).eq("id", id).maybeSingle(),
     admin.from("faculty_documents").select("*").eq("faculty_id", id),
-    admin.auth.admin.getUserById(id).catch(() => ({ data: { user: null } })),
   ]);
 
   const facultyUserProfile = facultyUserProfileResult.data;
@@ -117,15 +117,8 @@ export default async function FacultyProfilePage({
     (facultyDocsResult.data || []).map((doc: any) => canViewFacultyDocument(admin, user, doc)),
   );
   const facultyDocs = (facultyDocsResult.data || []).filter((_: any, i: number) => docAccess[i]);
-  const facultyAuthUser = facultyAuthUserResult?.data?.user;
 
-  const registeredEmail = facultyAuthUser?.email || null;
-  const registeredPhone = facultyAuthUser?.phone || null;
-
-  const emailToShow = faculty?.contact_email || registeredEmail || null;
-  const phoneToShow = faculty?.phone || registeredPhone || null;
-  const whatsappToShow = faculty?.contact_whatsapp || phoneToShow || null;
-  const linkedinToShow = faculty?.contact_linkedin || faculty?.linkedin_url || null;
+  const { email: emailToShow, phone: phoneToShow, whatsapp: whatsappToShow, linkedin: linkedinToShow } = sharedContact(faculty);
 
   if (!facultyUserProfile) {
     return (

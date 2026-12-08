@@ -1051,7 +1051,7 @@ export function ProfileEditorClient({
                 <div style={{ padding: "12px 14px", background: D.surf, borderRadius: 10, border: `1px solid ${D.border}` }}>
                   <div style={{ fontFamily: SANS, fontSize: 11, color: D.faint, marginBottom: 4 }}>{t("Email de contacto")}</div>
                   <div style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: D.ink, overflow: "hidden", textOverflow: "ellipsis" as const, whiteSpace: "nowrap" as const }}>
-                    {facultyProfile?.contact_email || user.email || "—"}
+                    {facultyProfile?.contact_email || t("Sin especificar")}
                   </div>
                 </div>
               </div>
@@ -1067,11 +1067,14 @@ export function ProfileEditorClient({
                     <option value="platform">{t("Solo plataforma")}</option>
                   </select>
                 </Field>
+                <p style={{ fontFamily: SANS, fontSize: 12, color: D.muted, lineHeight: 1.6, margin: "-8px 0 0" }}>
+                  {t("Tu correo de contacto, WhatsApp y teléfono solo los ven las instituciones con plan Professional. Con «Solo plataforma» no los ven: te escriben desde FacultyMatch. Los enlaces de «Presencia digital» siguen visibles en tu perfil.")}
+                </p>
                 <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 16 }}>
                   <Field label="Email de contacto">
                     <input name="contactEmail" type="email" style={inp}
                       placeholder="tu@email.com"
-                      defaultValue={facultyProfile?.contact_email || user.email || ""} />
+                      defaultValue={facultyProfile?.contact_email || ""} />
                   </Field>
                   <Field label="WhatsApp">
                     <input name="contactWhatsapp" style={inp} placeholder="+34 600 000 000"

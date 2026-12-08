@@ -302,6 +302,8 @@ export const EN_FACULTY = {
   "Por WhatsApp": "By WhatsApp",
   "Por LinkedIn": "By LinkedIn",
   "Solo plataforma": "Platform only",
+  "Tu correo de contacto, WhatsApp y teléfono solo los ven las instituciones con plan Professional. Con «Solo plataforma» no los ven: te escriben desde FacultyMatch. Los enlaces de «Presencia digital» siguen visibles en tu perfil.":
+    "Only institutions on the Professional plan see your contact email, WhatsApp and phone. With “Platform only” they don't see them: they write to you through FacultyMatch. The links under “Online presence” remain visible on your profile.",
   "LinkedIn para contacto": "LinkedIn for contact",
   "Guardar preferencias": "Save preferences",
   "Progreso del perfil": "Profile progress",
