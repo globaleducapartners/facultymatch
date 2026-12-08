@@ -1062,7 +1062,7 @@ export function InstitutionSearchPage({
                                 <FileText size={14} />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold text-fm-navy truncate">{doc.name || doc.file_name || t("Documento")}</p>
+                                <p className="text-xs font-bold text-fm-navy truncate">{doc.name || t("Documento")}</p>
                                 <p className="text-[10px] font-semibold text-slate-400">{doc.doc_type || "PDF"}</p>
                               </div>
                               <ExternalLink size={12} className="text-slate-300 group-hover:text-fm-blue" />

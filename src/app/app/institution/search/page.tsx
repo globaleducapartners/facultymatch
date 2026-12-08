@@ -153,6 +153,7 @@ export default async function InstitutionSearchRoute({
     blockedFacultyIds,
     skip: searchLimitReached,
     includeContact: isPro,
+    includeDocuments: true,
     defaultCountry: institution.country,
     logPrefix: "[institution/search]",
     locale: userLocale(user),

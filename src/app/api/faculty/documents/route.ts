@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
 
     const { data, error } = await admin
       .from("faculty_documents")
-      .select("id, name, file_name, file_path, doc_type, is_public, faculty_id, created_at")
+      .select("id, name, file_path, doc_type, is_public, faculty_id, created_at")
       .eq("faculty_id", facultyId)
       .order("created_at", { ascending: false });
 
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     const allowed = [];
     for (const doc of data || []) {
       if (await canViewFacultyDocument(admin, user, doc)) {
-        allowed.push({ id: doc.id, name: doc.name, file_name: doc.file_name, doc_type: doc.doc_type, created_at: doc.created_at });
+        allowed.push({ id: doc.id, name: doc.name, doc_type: doc.doc_type, created_at: doc.created_at });
       }
     }
     return NextResponse.json(allowed);

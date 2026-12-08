@@ -33,7 +33,8 @@
 -- WHERE id = 'faculty_documents'; y recrear las políticas desde la tabla
 -- public._bak_faculty_documents_bucket_20261207 (columna detail).
 --
--- Aplicada en producción: (pendiente de pegar en el SQL Editor)
+-- Aplicada en producción: 2026-12-08 (verificada: bucket privado y direcciones
+-- públicas antiguas cerradas).
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------

@@ -97,6 +97,22 @@ async function grantReferralReward(admin: AdminClient, referrerId: string) {
   const oneYearFromNow = new Date();
   oneYearFromNow.setFullYear(oneYearFromNow.getFullYear() + 1);
 
+  // Quien tiene un plan de institución activo no lo pierde por el premio de
+  // docente: no se toca el plan ni se marca como entregado (queda pendiente).
+  const { data: current, error: currentError } = await admin
+    .from("user_profiles")
+    .select("plan, subscription_status")
+    .eq("id", referrerId)
+    .maybeSingle();
+  if (currentError) {
+    console.error("[grantReferralReward] plan check failed:", currentError);
+    return;
+  }
+  if (current?.plan?.startsWith("institution") && ["active", "trialing"].includes(current.subscription_status ?? "")) {
+    console.warn("[grantReferralReward] reward held, referrer has an institution plan:", referrerId);
+    return;
+  }
+
   const { error } = await admin
     .from("faculty_profiles")
     .update({ referral_reward_granted_at: new Date().toISOString() })

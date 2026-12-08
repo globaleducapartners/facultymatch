@@ -937,8 +937,11 @@ export function ProfileEditorClient({
                         background: D.surf, border: `1px solid ${D.border}`,
                       }}>
                         <FileText size={16} color={D.blue} />
-                        <span style={{ fontFamily: SANS, fontSize: 13, color: D.ink, flex: 1 }}>
-                          {doc.name || doc.file_name || "CV.pdf"}
+                        <span style={{ fontFamily: SANS, fontSize: 13, color: D.ink, flex: 1, minWidth: 0 }}>
+                          {doc.name || "CV.pdf"}
+                          <span style={{ display: "block", fontSize: 11, color: "#64748B" }}>
+                            {doc.is_public ? t("Visible para instituciones") : t("No visible para instituciones")}
+                          </span>
                         </span>
                         <a href={`/api/faculty/documents/${doc.id}/file`} target="_blank" rel="noopener noreferrer"
                           style={{ color: D.blue, display: "flex", alignItems: "center" }}>

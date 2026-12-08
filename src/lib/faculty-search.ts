@@ -68,6 +68,8 @@ export interface FacultySearchOptions {
   lockedPrivateCards?: boolean;
   /** true solo para instituciones con plan que ve datos de contacto (teléfono, WhatsApp…): si no, esos campos nunca salen del servidor. */
   includeContact?: boolean;
+  /** true solo cuando busca una institución: adjunta los documentos que cada docente ha autorizado a mostrar. */
+  includeDocuments?: boolean;
   /** País de quien busca (p. ej. el de la institución): se usa para ubicar la ciudad de "Cerca de" cuando no se elige país. */
   defaultCountry?: string | null;
   /** Uso interno: no añade los resultados «casi coinciden» (evita llamarse a sí mismo). */
@@ -503,11 +505,15 @@ export async function searchFacultyProfiles(
   let hasExpertiseIds = new Set<string>();
   if (educatorIds.length > 0) {
     const [{ data: allDocs }, { data: scopedExpertise }] = await Promise.all([
-      admin
-        .from("faculty_documents")
-        .select("id, name, file_name, doc_type, faculty_id, created_at")
-        .in("faculty_id", educatorIds)
-        .order("created_at", { ascending: false }),
+      // Solo para instituciones y solo lo que el docente ha autorizado (is_public).
+      opts.includeDocuments
+        ? admin
+            .from("faculty_documents")
+            .select("id, name, doc_type, faculty_id, created_at")
+            .in("faculty_id", educatorIds)
+            .eq("is_public", true)
+            .order("created_at", { ascending: false })
+        : Promise.resolve({ data: [] as any[] }),
       admin
         .from("faculty_expertise")
         .select("faculty_id")

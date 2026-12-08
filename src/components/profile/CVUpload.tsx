@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase-client";
 import { FileText, Upload, X, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/useI18n";
 
@@ -18,6 +19,9 @@ export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  // Lo que se acaba de cambiar en el interruptor, hasta que llegan los datos nuevos del servidor.
+  const [visibility, setVisibility] = useState<Record<string, boolean>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
   const supabase = createClient();
   const router = useRouter();
 
@@ -66,7 +70,8 @@ export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
           name: file.name,
           file_path: filePath,
           doc_type: 'cv',
-          is_public: true
+          // Nadie más lo ve hasta que el docente lo autorice con el interruptor.
+          is_public: false
         });
 
       if (dbError) throw dbError;
@@ -83,6 +88,24 @@ export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
       setError(err.message || t("Error al subir el archivo."));
       setUploading(false);
     }
+  };
+
+  const setDocVisibility = async (id: string, visible: boolean) => {
+    setSavingId(id);
+    setError(null);
+    const { data, error: updateError } = await supabase
+      .from('faculty_documents')
+      .update({ is_public: visible })
+      .eq('id', id)
+      .select('id');
+    setSavingId(null);
+    if (updateError || !data?.length) {
+      console.error("Visibility update error:", updateError);
+      setError(t("No se pudo guardar el cambio. Inténtalo de nuevo."));
+      return;
+    }
+    setVisibility((v) => ({ ...v, [id]: visible }));
+    router.refresh();
   };
 
   const removeDoc = async (id: string, filePath: string) => {
@@ -102,27 +125,49 @@ export function CVUpload({ facultyId, existingDocs }: CVUploadProps) {
   return (
     <div className="space-y-6">
       <div className="grid gap-4">
-        {existingDocs.map((doc) => (
-          <div key={doc.id} className="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-2xl shadow-sm group">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white rounded-xl text-fm-blue">
-                <FileText size={20} />
+        {existingDocs.map((doc) => {
+          const visible = visibility[doc.id] ?? !!doc.is_public;
+          return (
+          <div key={doc.id} className="min-w-0 p-4 bg-white border border-gray-100 rounded-2xl shadow-sm group space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2 bg-white rounded-xl text-fm-blue">
+                  <FileText size={20} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-fm-navy truncate">{doc.name}</p>
+                  <p className="text-[10px] text-gray-400 font-medium">
+                    {new Date(doc.created_at).toLocaleDateString(locale === "en" ? "en-US" : "es-ES")}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-bold text-fm-navy">{doc.name}</p>
-                <p className="text-[10px] text-gray-400 font-medium">
-                  {new Date(doc.created_at).toLocaleDateString(locale === "en" ? "en-US" : "es-ES")}
-                </p>
-              </div>
+              <button
+                type="button"
+                onClick={() => removeDoc(doc.id, doc.file_path)}
+                className="p-2 text-gray-300 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
+              >
+                <X size={18} />
+              </button>
             </div>
-            <button 
-              onClick={() => removeDoc(doc.id, doc.file_path)}
-              className="p-2 text-gray-300 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
-            >
-              <X size={18} />
-            </button>
+            <label className="flex items-start gap-3 pt-3 border-t border-gray-100 cursor-pointer">
+              <Switch
+                checked={visible}
+                disabled={savingId === doc.id}
+                onCheckedChange={(checked) => setDocVisibility(doc.id, checked)}
+                className="mt-0.5 data-[state=checked]:bg-fm-blue"
+              />
+              <span className="space-y-0.5">
+                <span className="block text-xs font-bold text-fm-navy">{t("Visible para instituciones")}</span>
+                <span className="block text-xs text-gray-500 font-medium leading-relaxed">
+                  {visible
+                    ? t("Las instituciones que no hayas bloqueado pueden abrirlo y descargarlo cuando tu perfil está verificado.")
+                    : t("Ahora solo lo veis tú y el equipo de FacultyMatch. Si lo activas, las instituciones podrán abrirlo, con los datos de contacto que incluya.")}
+                </span>
+              </span>
+            </label>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {!uploading ? (

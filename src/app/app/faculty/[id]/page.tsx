@@ -15,6 +15,7 @@ import { ContactModalWrapper } from "@/components/dashboard/ContactModalWrapper"
 import { FavoriteButton } from "@/components/dashboard/FavoriteButton";
 import { ProfileViewTracker } from "@/components/profile/ProfileViewTracker";
 import { matchesBlockedDomain, extractDomainFromEmail } from "@/lib/domain";
+import { canViewFacultyDocument } from "@/lib/faculty-document-access";
 import { switchActiveMode } from "@/app/auth/actions";
 import { t, tv, userLocale, type Phrase } from "@/lib/i18n";
 import { unescoLabel } from "@/lib/unesco-en";
@@ -110,7 +111,12 @@ export default async function FacultyProfilePage({
 
   const facultyUserProfile = facultyUserProfileResult.data;
   const faculty = facultyResult.data;
-  const facultyDocs = facultyDocsResult.data;
+  // Los nombres de los archivos solo se listan a quien puede abrirlos
+  // (el propio docente, administración o una institución autorizada).
+  const docAccess = await Promise.all(
+    (facultyDocsResult.data || []).map((doc: any) => canViewFacultyDocument(admin, user, doc)),
+  );
+  const facultyDocs = (facultyDocsResult.data || []).filter((_: any, i: number) => docAccess[i]);
   const facultyAuthUser = facultyAuthUserResult?.data?.user;
 
   const registeredEmail = facultyAuthUser?.email || null;
@@ -575,7 +581,7 @@ export default async function FacultyProfilePage({
                         <FileText size={18} />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-[#0D2240]">{doc.name || doc.file_name || t(locale, "Documento")}</p>
+                        <p className="text-sm font-bold text-[#0D2240]">{doc.name || t(locale, "Documento")}</p>
                         <p className="text-[11px] font-bold text-slate-500">{doc.doc_type || "PDF"}</p>
                       </div>
                     </div>
