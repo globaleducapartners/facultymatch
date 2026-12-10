@@ -33,7 +33,7 @@ export default async function ReferralsPage() {
       .limit(20),
     admin
       .from("faculty_profiles")
-      .select("referral_stats")
+      .select("referral_stats, referral_reward_granted_at")
       .eq("user_id", user.id)
       .maybeSingle(),
   ]);
@@ -53,5 +53,7 @@ export default async function ReferralsPage() {
         : successfulCount,
   };
 
-  return <ReferralsClient userId={user.id} referrals={referrals} stats={stats} />;
+  const rewardGranted = !!fpResult.data?.referral_reward_granted_at;
+
+  return <ReferralsClient userId={user.id} referrals={referrals} stats={stats} rewardGranted={rewardGranted} />;
 }

@@ -39,9 +39,11 @@ interface Props {
   userId: string;
   referrals: Referral[];
   stats: ReferralStats;
+  /** El premio se ha entregado de verdad (plan activado). */
+  rewardGranted: boolean;
 }
 
-export default function ReferralsClient({ userId, referrals, stats }: Props) {
+export default function ReferralsClient({ userId, referrals, stats, rewardGranted }: Props) {
   const router = useRouter();
   const { t, locale } = useI18n();
   const referralLink = `${SITE}/signup?ref=${userId}`;
@@ -54,7 +56,10 @@ export default function ReferralsClient({ userId, referrals, stats }: Props) {
   const [sendSuccess, setSendSuccess] = useState(false);
 
   const progressPct = Math.min(100, (stats.successful_referrals / GOAL) * 100);
-  const hasWon = stats.successful_referrals >= GOAL;
+  // «Ganado» solo cuando el premio se ha entregado: llegar a 10 con el premio
+  // retenido (p. ej. cuenta con plan de institución) no puede decir «activo».
+  const hasWon = rewardGranted;
+  const reachedGoal = !rewardGranted && stats.successful_referrals >= GOAL;
   const canSendMore = stats.invitations_sent < MAX_INVITES;
 
   const copyLink = async () => {
@@ -283,6 +288,19 @@ export default function ReferralsClient({ userId, referrals, stats }: Props) {
                   </div>
                   <p className="text-sm font-medium text-white/80">
                     {t("10 de 10 colegas han verificado su perfil.")}
+                  </p>
+                </>
+              ) : reachedGoal ? (
+                <>
+                  <div className="flex items-center gap-2">
+                    <Gift size={18} className="text-fm-blue" />
+                    <span className="text-xs font-bold text-fm-blue">{t("Meta alcanzada")}</span>
+                  </div>
+                  <p className="text-lg font-extrabold text-fm-navy leading-tight">
+                    {t("Has llegado a 10 colegas verificados. Tu premio está pendiente de activar.")}
+                  </p>
+                  <p className="text-sm font-medium text-gray-600">
+                    {t("Escríbenos a support@facultymatch.app y lo resolvemos contigo.")}
                   </p>
                 </>
               ) : (
