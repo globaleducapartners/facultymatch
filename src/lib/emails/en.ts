@@ -331,7 +331,7 @@ export function planActivatedEmail(name: string, plan: string, periodEnd: string
     (periodEnd ? box(`<p style="margin:0;color:#1d4ed8;font-size:14px;font-weight:700;text-align:center;">Next renewal: <strong>${usDate(periodEnd)}</strong></p><p style="margin:4px 0 0;color:#64748b;font-size:12px;text-align:center;">We'll email you 7 days before.</p>`) : "") +
     box(boxTitle("Features unlocked", NAVY) + list(isFaculty
       ? ["Priority placement in searches", "Advanced statistics on profile views", "Preferred visibility with target institutions", "Priority email support"]
-      : ["Unlimited faculty searches", "Direct contact with verified faculty", "Access to market reports", "Priority support"]), "#f8fafc", "#e2e8f0") +
+      : ["Unlimited faculty searches", "Direct contact with verified faculty", "Priority support"]), "#f8fafc", "#e2e8f0") +
     button(`${SITE}${isFaculty ? "/app/faculty" : "/app/institution"}`, "Go to my dashboard", ORANGE),
   );
 }

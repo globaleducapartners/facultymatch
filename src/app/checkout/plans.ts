@@ -34,7 +34,6 @@ export const PLANS: Record<string, PlanConfig> = {
     features: [
       "Búsquedas ilimitadas de docentes",
       "Contacto directo con docentes verificados",
-      "Acceso a informes de mercado",
       "Soporte prioritario",
     ],
     backHref: "/institutions",

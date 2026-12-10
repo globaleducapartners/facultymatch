@@ -254,8 +254,8 @@ export const EN = {
   "No hay comisiones si contratas. El contacto es directo entre la institución y el docente, sin intermediarios.":
     "There are no fees when you hire. Contact is direct between your institution and the instructor, with no middlemen.",
   "¿Tiene coste registrarse?": "Does it cost anything to sign up?",
-  "El registro es gratuito e incluye 5 búsquedas y 5 contactos al mes. El plan Professional, 99 € al mes, añade búsquedas y contactos ilimitados, contacto directo con los docentes que lo permiten y hasta 3 usuarios.":
-    "Signing up is free and includes 5 searches and 5 contacts per month. The Professional plan, €99 a month, adds unlimited searches and contacts, direct contact with the faculty who allow it and up to 3 users.",
+  "El registro es gratuito e incluye 5 búsquedas y 5 contactos al mes. El plan Professional, 99 € al mes, añade búsquedas y contactos ilimitados y contacto directo con los docentes que lo permiten.":
+    "Signing up is free and includes 5 searches and 5 contacts per month. The Professional plan, €99 a month, adds unlimited searches and contacts and direct contact with the faculty who allow it.",
   "¿Qué privacidad tienen los docentes?": "How is instructor privacy handled?",
   "Cada docente decide si su perfil es público o privado y puede bloquear instituciones concretas. FacultyMatch solo muestra la información que el docente ha elegido publicar.":
     "Each faculty member decides whether their profile is public or private and can block specific institutions. FacultyMatch only shows the information they have chosen to publish.",
@@ -325,7 +325,6 @@ export const EN = {
   "Búsquedas ilimitadas": "Unlimited searches",
   "Contactos ilimitados": "Unlimited contacts",
   "Contacto directo con los docentes que lo permiten": "Direct contact with the faculty who allow it",
-  "Hasta 3 usuarios": "Up to 3 users",
   "Soporte prioritario": "Priority support",
   "o": "or",
   "14 días de prueba gratuita": "start a 14-day free trial",

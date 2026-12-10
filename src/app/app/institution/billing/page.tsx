@@ -39,7 +39,6 @@ export default async function BillingPage() {
     t(locale, "Búsquedas ilimitadas"),
     t(locale, "Contactos ilimitados"),
     t(locale, "Contacto directo con los docentes que lo permiten"),
-    t(locale, "Hasta 3 usuarios en la misma cuenta"),
     t(locale, "Soporte prioritario"),
   ];
 

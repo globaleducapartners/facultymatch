@@ -396,7 +396,6 @@ function buildActivationEmail(name: string, plan: string, periodEnd: string | nu
         <li>Soporte por email prioritario</li>` : `
         <li>Búsquedas ilimitadas de docentes</li>
         <li>Contacto directo con docentes verificados</li>
-        <li>Acceso a informes de mercado</li>
         <li>Soporte prioritario</li>`}
       </ul>
     </div>
