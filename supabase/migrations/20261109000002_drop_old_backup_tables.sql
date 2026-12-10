@@ -28,7 +28,7 @@
 -- DROP TABLE sin CASCADE: si algo dependiera de alguna de estas tablas (vista,
 -- clave foránea), falla y no se borra nada.
 --
--- Aplicada en producción: PENDIENTE (anotar aquí la fecha cuando se aplique).
+-- Aplicada en producción: sí (comprobada el 2026-12-10; fecha exacta sin anotar).
 -- ============================================================================
 
 BEGIN;

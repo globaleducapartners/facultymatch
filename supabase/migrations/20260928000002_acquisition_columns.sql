@@ -11,7 +11,7 @@
 -- No hace falta backfill (los usuarios ya registrados simplemente no
 -- tendrán canal de adquisición, como ahora) ni backup.
 --
--- Estado: PENDIENTE de aplicar (pegar en el SQL Editor de Supabase).
+-- Estado: APLICADA en producción (comprobada el 2026-12-10).
 
 BEGIN;
 

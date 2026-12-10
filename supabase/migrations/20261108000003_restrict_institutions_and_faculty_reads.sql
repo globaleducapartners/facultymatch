@@ -41,7 +41,7 @@
 --   -- SELECT policyname, cmd, roles, qual FROM public._backup_20261108_rls_policies
 --   --   WHERE tablename = 'faculty_profiles';
 --
--- Aplicada en producción: PENDIENTE (anotar aquí la fecha cuando se aplique).
+-- Aplicada en producción: sí (comprobada el 2026-12-10; fecha exacta sin anotar).
 -- ============================================================================
 
 BEGIN;

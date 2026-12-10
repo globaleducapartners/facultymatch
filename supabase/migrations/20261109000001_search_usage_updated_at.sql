@@ -15,7 +15,7 @@
 -- Arreglo: añadir la columna que falta. No cambia ningún dato existente (las
 -- filas actuales reciben la fecha de hoy) ni la función.
 --
--- Aplicada en producción: PENDIENTE (anotar aquí la fecha cuando se aplique).
+-- Aplicada en producción: sí (comprobada el 2026-12-10; fecha exacta sin anotar).
 -- ============================================================================
 
 BEGIN;

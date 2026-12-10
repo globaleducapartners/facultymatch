@@ -25,7 +25,7 @@
 -- columnas nuevas (NULL) y funciones. No hace falta copia de seguridad. El
 -- código desplegado sigue funcionando igual con o sin ella.
 --
--- Aplicada en producción: PENDIENTE (anotar aquí la fecha cuando se aplique).
+-- Aplicada en producción: sí (comprobada el 2026-12-10; fecha exacta sin anotar).
 -- ============================================================================
 
 BEGIN;

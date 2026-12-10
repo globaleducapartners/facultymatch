@@ -11,7 +11,7 @@
 -- de la app "falla abierto" (no bloquea a nadie), así que se puede
 -- desplegar antes o después sin romper el alta.
 --
--- Estado: PENDIENTE de aplicar (pegar en el SQL Editor de Supabase).
+-- Estado: APLICADA en producción (comprobada el 2026-12-10).
 
 BEGIN;
 

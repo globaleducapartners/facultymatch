@@ -28,7 +28,7 @@
 -- a partir de columnas que ya existían. No hace falta copia de seguridad.
 --
 -- Requiere la migración 20261108000001_geolocation_foundation.sql.
--- Aplicada en producción: PENDIENTE (anotar aquí la fecha cuando se aplique).
+-- Aplicada en producción: sí (comprobada el 2026-12-10; fecha exacta sin anotar).
 -- ============================================================================
 
 BEGIN;
