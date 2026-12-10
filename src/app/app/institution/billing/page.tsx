@@ -38,8 +38,7 @@ export default async function BillingPage() {
   const proFeatures = [
     t(locale, "Búsquedas ilimitadas"),
     t(locale, "Contactos ilimitados"),
-    t(locale, "Filtros avanzados completos"),
-    t(locale, "Favoritos sin límite"),
+    t(locale, "Contacto directo con los docentes que lo permiten"),
     t(locale, "Hasta 3 usuarios en la misma cuenta"),
     t(locale, "Soporte prioritario"),
   ];

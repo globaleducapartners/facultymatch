@@ -33,7 +33,6 @@ export const PLANS: Record<string, PlanConfig> = {
     period: "/ mes",
     features: [
       "Búsquedas ilimitadas de docentes",
-      "Filtros avanzados por área y credenciales",
       "Contacto directo con docentes verificados",
       "Acceso a informes de mercado",
       "Soporte prioritario",

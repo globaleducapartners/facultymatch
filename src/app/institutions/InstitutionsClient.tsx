@@ -15,7 +15,7 @@ const INSTITUTION_FAQ = [
   { q: "¿Qué es FacultyMatch para instituciones?", a: "Un directorio de docentes, investigadores y expertos verificados para universidades y escuelas de negocio. Buscas por área de conocimiento, revisas el perfil y contactas directamente con el docente." },
   { q: "¿Cómo sé que los perfiles son fiables?", a: "Cada perfil con el distintivo Verificado ha sido revisado por el equipo de FacultyMatch: titulación, trayectoria y perfiles académicos. Si el docente cambia datos sensibles, el perfil se vuelve a revisar." },
   { q: "¿Cuesta algo contactar con un docente?", a: "No hay comisiones si contratas. El contacto es directo entre la institución y el docente, sin intermediarios." },
-  { q: "¿Tiene coste registrarse?", a: "El registro es gratuito e incluye 5 búsquedas y 5 contactos al mes. El plan Professional, 99 € al mes, añade búsquedas y contactos ilimitados, filtros avanzados, favoritos sin límite y hasta 3 usuarios." },
+  { q: "¿Tiene coste registrarse?", a: "El registro es gratuito e incluye 5 búsquedas y 5 contactos al mes. El plan Professional, 99 € al mes, añade búsquedas y contactos ilimitados, contacto directo con los docentes que lo permiten y hasta 3 usuarios." },
   { q: "¿Qué privacidad tienen los docentes?", a: "Cada docente decide si su perfil es público o privado y puede bloquear instituciones concretas. FacultyMatch solo muestra la información que el docente ha elegido publicar." },
 ] as const;
 
@@ -318,7 +318,7 @@ export default function InstitutionsClient() {
               <div className="mb-1 text-[44px] font-black leading-none tracking-[-0.05em] text-white">{t("99 €")}</div>
               <div className="mb-7 text-[13px] text-white/60">{t("al mes · sin permanencia")}</div>
               <div className="mb-7 flex flex-1 flex-col gap-[11px]">
-                {[t("Búsquedas ilimitadas"), t("Contactos ilimitados"), t("Filtros avanzados completos"), t("Favoritos sin límite"), t("Hasta 3 usuarios"), t("Soporte prioritario")].map((f, i) => (
+                {[t("Búsquedas ilimitadas"), t("Contactos ilimitados"), t("Contacto directo con los docentes que lo permiten"), t("Hasta 3 usuarios"), t("Soporte prioritario")].map((f, i) => (
                   <div key={i} className="flex items-center gap-2.5">
                     <div className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] bg-[#9DB8FF]/15">
                       <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
