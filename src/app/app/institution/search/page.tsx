@@ -98,6 +98,7 @@ export default async function InstitutionSearchRoute({
     supabase.from("contacts").select("*", { count: "exact", head: true }).eq("institution_id", institution.id),
     supabase.from("contacts").select("*", { count: "exact", head: true })
       .eq("institution_id", institution.id)
+      .is("opportunity_id", null)
       .gte("created_at", `${currentMonth}-01`)
       .lt("created_at", nextMonthStr),
     admin.from("visibility_rules").select("faculty_id").eq("institution_id", institution.id).eq("rule", "block"),

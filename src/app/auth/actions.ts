@@ -437,6 +437,8 @@ export async function contactFaculty(formData: FormData) {
   const modality = formData.get("modality") as string;
   const dates = formData.get("dates") as string;
   const contractType = formData.get("contract_type") as string;
+  // Respuesta a un docente que mostró interés en una propuesta: no gasta contacto.
+  const opportunityId = ((formData.get("opportunityId") as string) || "").trim();
 
   if (!institutionId || !facultyId) {
     return { error: 'Datos incompletos para crear el contacto' };
@@ -472,7 +474,18 @@ export async function contactFaculty(formData: FormData) {
     .maybeSingle();
   const contactSubActive = contactPlanProfile?.subscription_status === 'active' || contactPlanProfile?.subscription_status === 'trialing';
   const isContactPro = contactPlanProfile?.plan === 'institution-pro' && contactSubActive;
-  const contactMonthlyLimit = isContactPro ? null : 5;
+  let contactMonthlyLimit: number | null = isContactPro ? null : 5;
+
+  if (opportunityId) {
+    const [{ data: opp }, { data: interest }, { data: previous }] = await Promise.all([
+      supabaseAdmin.from('opportunities').select('id, institution_id').eq('id', opportunityId).maybeSingle(),
+      supabaseAdmin.from('opportunity_interests').select('id').eq('opportunity_id', opportunityId).eq('faculty_id', facultyId).maybeSingle(),
+      supabaseAdmin.from('contacts').select('id').eq('opportunity_id', opportunityId).eq('faculty_id', facultyId).maybeSingle(),
+    ]);
+    if (!opp || opp.institution_id !== institutionId || !interest) return { error: 'No autorizado' };
+    if (previous) return { error: 'Ya has respondido a este docente desde esta propuesta.' };
+    contactMonthlyLimit = null; // gratuito
+  }
 
   if (contactMonthlyLimit !== null) {
     const now = new Date();
@@ -482,6 +495,7 @@ export async function contactFaculty(formData: FormData) {
       .from('contacts')
       .select('*', { count: 'exact', head: true })
       .eq('institution_id', institutionId)
+      .is('opportunity_id', null)
       .gte('created_at', monthStart)
       .lt('created_at', nextMonth);
     if ((contactsThisMonth ?? 0) >= contactMonthlyLimit) {
@@ -497,7 +511,8 @@ export async function contactFaculty(formData: FormData) {
     modality,
     dates,
     contract_type: contractType || null,
-    status: 'pending'
+    status: 'pending',
+    ...(opportunityId ? { opportunity_id: opportunityId } : {}),
   });
 
   if (error) {

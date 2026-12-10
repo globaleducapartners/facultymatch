@@ -7,7 +7,7 @@ import {
   Home, User, Award, ShieldCheck, Mail,
   CheckCircle2, Settings, HelpCircle, Menu, X,
   Search, Star, Building2, CreditCard, Users,
-  FileCheck, Gift,
+  FileCheck, Gift, Briefcase,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -23,6 +23,7 @@ const educatorItems: NavItem[] = [
   { label: "Especialidades", href: "/app/faculty/specialties",  icon: Award,        group: "perfil" },
   { label: "Visibilidad",    href: "/app/faculty/privacy",      icon: ShieldCheck,  group: "perfil" },
   { label: "Directorio",     href: "/app/faculty/directory",    icon: Search,       group: "actividad" },
+  { label: "Propuestas",     href: "/app/faculty/opportunities",icon: Briefcase,    group: "actividad" },
   { label: "Solicitudes",    href: "/app/faculty/requests",     icon: Mail,         group: "actividad" },
   { label: "Verificación",   href: "/app/faculty/verification", icon: CheckCircle2, group: "actividad" },
   { label: "Invita y Gana",  href: "/app/faculty/referrals",    icon: Gift,         group: "mas" },
@@ -51,6 +52,7 @@ const institutionItems: NavItem[] = [
   { label: "Buscar docentes",   href: "/app/institution/search",   icon: Search },
   { label: "Favoritos",         href: "/app/institution/favorites",icon: Star },
   { label: "Contactos",         href: "/app/institution/contacts", icon: Mail },
+  { label: "Propuestas",        href: "/app/institution/opportunities", icon: Briefcase },
   { label: "Plan & facturación",href: "/app/institution/billing",  icon: CreditCard },
 ];
 

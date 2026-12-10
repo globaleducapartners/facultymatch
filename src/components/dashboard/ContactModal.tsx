@@ -22,9 +22,11 @@ interface ContactModalProps {
   facultyName: string;
   institutionId: string;
   onSuccess?: () => void;
+  /** Respuesta a un interesado de «Propuestas»: no gasta contacto del plan. */
+  opportunityId?: string;
 }
 
-export function ContactModal({ isOpen, onClose, facultyId, facultyName, institutionId, onSuccess }: ContactModalProps) {
+export function ContactModal({ isOpen, onClose, facultyId, facultyName, institutionId, onSuccess, opportunityId }: ContactModalProps) {
   const { t, locale } = useI18n();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -44,6 +46,7 @@ export function ContactModal({ isOpen, onClose, facultyId, facultyName, institut
     const formData = new FormData(e.currentTarget);
     formData.append("facultyId", facultyId);
     formData.append("institutionId", institutionId);
+    if (opportunityId) formData.append("opportunityId", opportunityId);
     
     const result = await contactFaculty(formData);
     
@@ -83,6 +86,7 @@ export function ContactModal({ isOpen, onClose, facultyId, facultyName, institut
               <DialogTitle className="text-2xl font-extrabold text-fm-navy">{t("Contactar con")} {facultyName}</DialogTitle>
               <DialogDescription className="text-gray-500 font-medium">
                 {t("Expresa tu interés en una colaboración académica.")}
+                {opportunityId && <span className="block mt-1 font-bold text-green-700">{t("Responder a un interesado no gasta ningún contacto de tu plan.")}</span>}
               </DialogDescription>
             </DialogHeader>
 

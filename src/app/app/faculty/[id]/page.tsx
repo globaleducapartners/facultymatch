@@ -93,6 +93,7 @@ export default async function FacultyProfilePage({
       .from("contacts")
       .select("*", { count: "exact", head: true })
       .eq("institution_id", institution.id)
+      .is("opportunity_id", null)
       .gte("created_at", monthStart)
       .lt("created_at", nextMonth);
     usedContacts = count ?? 0;

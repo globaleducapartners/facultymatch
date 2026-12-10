@@ -50,6 +50,7 @@ export default async function InstitutionHomePage() {
     supabase.from("contacts").select("*", { count: "exact", head: true }).eq("institution_id", institution.id),
     supabase.from("contacts").select("*", { count: "exact", head: true })
       .eq("institution_id", institution.id)
+      .is("opportunity_id", null)
       .gte("created_at", `${currentMonth}-01`)
       .lt("created_at", nextMonthStr),
     supabase.from("favorites").select("*", { count: "exact", head: true }).eq("institution_id", institution.id),

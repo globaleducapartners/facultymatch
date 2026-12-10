@@ -6,8 +6,9 @@ import { EN as EN_PUBLIC } from "./en";
 import { EN_AUTH } from "./en-auth";
 import { EN_APP } from "./en-app";
 import { EN_FACULTY } from "./en-faculty";
+import { EN_OPPORTUNITIES } from "./en-opportunities";
 
-const EN = { ...EN_PUBLIC, ...EN_AUTH, ...EN_APP, ...EN_FACULTY };
+const EN = { ...EN_PUBLIC, ...EN_AUTH, ...EN_APP, ...EN_FACULTY, ...EN_OPPORTUNITIES };
 
 export type Locale = "es" | "en";
 export type Phrase = keyof typeof EN;
