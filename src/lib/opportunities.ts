@@ -4,7 +4,7 @@
 // administración, así que cada pantalla y cada acción comprueba aquí quién es
 // quién antes de leer o escribir.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Phrase } from "@/lib/i18n";
+import { t, tv, type Locale, type Phrase } from "@/lib/i18n";
 import { extractDomainFromEmail, matchesBlockedDomain } from "@/lib/domain";
 
 /** Propuestas publicadas a la vez por institución (evita inundar el panel). */
@@ -19,7 +19,7 @@ export const CONTRACT_TYPES: { value: string; label: Phrase }[] = [
   { value: "asignatura_invitada", label: "Asignatura invitada" },
 ];
 
-export type OpportunityStatus = "draft" | "published" | "closed" | "removed";
+type OpportunityStatus = "draft" | "published" | "closed" | "removed";
 
 export type Opportunity = {
   id: string;
@@ -41,6 +41,29 @@ export type Opportunity = {
   updated_at: string;
 };
 
+/** PostgREST devuelve una relación como objeto o como lista de uno: siempre el objeto. */
+export function one<T>(v: T | T[] | null | undefined): T | null {
+  return Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
+}
+
+const joinDot = (parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(" · ");
+
+/** «Área · modalidad · contrato · ciudad, país» (+ inicio previsto si se pide). */
+export function opportunityMeta(
+  o: Pick<Opportunity, "area" | "modality" | "contract_type" | "city" | "country" | "start_period">,
+  locale: Locale,
+  opts: { contract?: boolean; startPeriod?: boolean; area?: (area: string) => string } = {},
+) {
+  const contract = opts.contract === false ? null : contractLabel(o.contract_type);
+  return joinDot([
+    o.area ? (opts.area ? opts.area(o.area) : o.area) : null,
+    tv(locale, o.modality),
+    contract ? t(locale, contract) : null,
+    [o.city, o.country].filter(Boolean).join(", ") || null,
+    opts.startPeriod ? o.start_period : null,
+  ]);
+}
+
 /** Una institución solo puede publicar si el equipo ya la ha verificado. */
 export function institutionCanPublish(status: string | null | undefined) {
   return status === "active" || status === "approved";
@@ -61,7 +84,7 @@ export function isExpired(opp: Pick<Opportunity, "deadline">) {
 }
 
 /** Áreas del docente: la principal (UNESCO) y las del asistente antiguo. */
-export function facultyAreas(faculty: Record<string, any> | null | undefined): string[] {
+function facultyAreas(faculty: Record<string, any> | null | undefined): string[] {
   if (!faculty) return [];
   const out: string[] = [];
   if (typeof faculty.unesco_area === "string" && faculty.unesco_area.trim()) out.push(faculty.unesco_area.trim());
@@ -118,6 +141,39 @@ export async function institutionsBlockedByFaculty(
     if (hit) blocked.add(inst.id);
   }
   return blocked;
+}
+
+/**
+ * Lo mismo para varios docentes frente a UNA institución (aviso de nueva
+ * propuesta): devuelve los docentes que la tienen bloqueada, con una sola
+ * consulta de reglas y una sola de correo.
+ */
+export async function facultyBlockingInstitution(
+  admin: SupabaseClient,
+  facultyIds: string[],
+  inst: { id: string; user_id: string | null },
+): Promise<Set<string>> {
+  const blockers = new Set<string>();
+  if (facultyIds.length === 0) return blockers;
+  const { data: rules } = await admin
+    .from("visibility_rules")
+    .select("faculty_id, institution_id, domain")
+    .in("faculty_id", facultyIds)
+    .eq("rule", "block");
+  if (!rules || rules.length === 0) return blockers;
+
+  const needsDomain = rules.some((r: any) => r.domain);
+  const { data: owner } = needsDomain && inst.user_id
+    ? await admin.from("user_profiles").select("email").eq("id", inst.user_id).maybeSingle()
+    : { data: null as { email: string | null } | null };
+  const domain = extractDomainFromEmail(owner?.email);
+
+  for (const r of rules as any[]) {
+    if ((r.institution_id && r.institution_id === inst.id) || (r.domain && matchesBlockedDomain(domain, r.domain))) {
+      blockers.add(r.faculty_id);
+    }
+  }
+  return blockers;
 }
 
 /** Institución de la cuenta (o null si no tiene). */

@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifyInstitutionOfInterest } from "@/lib/opportunities-notify";
 import { createAdminClient, getCurrentUser } from "@/lib/supabase-server";
-import { institutionCanPublish, institutionsBlockedByFaculty, isExpired } from "@/lib/opportunities";
+import { institutionCanPublish, institutionsBlockedByFaculty, isExpired, one } from "@/lib/opportunities";
 import type { Phrase } from "@/lib/i18n";
 
 export type InterestState = { error?: Phrase; ok?: boolean } | undefined;
@@ -31,13 +33,15 @@ export async function expressInterest(_prev: InterestState, formData: FormData):
     .select("id, status, deadline, institution:institutions(id, user_id, status)")
     .eq("id", opportunityId)
     .maybeSingle();
-  const inst: any = Array.isArray(opp?.institution) ? opp?.institution[0] : opp?.institution;
-  if (!opp || !inst || opp.status !== "published" || isExpired(opp as any) || !institutionCanPublish(inst.status)) {
+  const inst: any = one(opp?.institution);
+  const blocked = inst ? await institutionsBlockedByFaculty(admin, faculty.id, [{ id: inst.id, user_id: inst.user_id }]) : new Set<string>();
+  if (!opp || !inst || opp.status !== "published" || isExpired(opp) || !institutionCanPublish(inst.status) || blocked.has(inst.id)) {
     return { error: "Esta propuesta ya no está abierta." };
   }
 
-  const blocked = await institutionsBlockedByFaculty(admin, faculty.id, [{ id: inst.id, user_id: inst.user_id }]);
-  if (blocked.has(inst.id)) return { error: "Esta propuesta ya no está abierta." };
+  const { data: already } = await admin
+    .from("opportunity_interests").select("id")
+    .eq("opportunity_id", opp.id).eq("faculty_id", faculty.id).maybeSingle();
 
   const { error } = await admin
     .from("opportunity_interests")
@@ -49,6 +53,9 @@ export async function expressInterest(_prev: InterestState, formData: FormData):
     console.error("[opportunities] interest", error.message);
     return { error: "No hemos podido enviar tu interés. Inténtalo de nuevo." };
   }
+
+  // Solo avisa la primera vez (no si ya estaba y se vuelve a enviar).
+  if (!already) after(() => notifyInstitutionOfInterest(admin, opp.id, faculty.id));
 
   revalidatePath(`/app/faculty/opportunities/${opp.id}`);
   revalidatePath("/app/faculty/opportunities");

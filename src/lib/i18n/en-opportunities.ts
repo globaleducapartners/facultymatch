@@ -86,4 +86,13 @@ export const EN_OPPORTUNITIES = {
   "La institución puede ver tu perfil. Si quieres, puedes retirar tu interés.": "The institution can see your profile. You can withdraw your interest if you wish.",
   "Retirar mi interés": "Withdraw my interest",
   "Solicitar también en la web de la institución": "Also apply on the institution's website",
+  "Publica propuestas docentes y recibe a quienes muestran interés": "Post teaching proposals and hear from faculty who are interested",
+  "Propuestas de instituciones": "Proposals from institutions",
+  "Propuestas abiertas": "Open proposals",
+  "Ver propuestas": "View proposals",
+  "Tus propuestas": "Your proposals",
+  "Publica tu primera propuesta": "Post your first proposal",
+  "Cuéntales a los docentes qué módulos o asignaturas necesitas cubrir y recibe a los que muestran interés.": "Tell faculty which modules or courses you need to cover and hear from those who are interested.",
+  "Gestionar propuestas": "Manage proposals",
+  "Encajan con tu área": "Match your area",
 } as const;

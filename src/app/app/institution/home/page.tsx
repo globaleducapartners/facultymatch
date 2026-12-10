@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatDateTZ } from "@/lib/utils";
 import { t, userLocale } from "@/lib/i18n";
 import { appTitle } from "@/lib/i18n/page-title";
+import { institutionCanPublish } from "@/lib/opportunities";
 
 export const generateMetadata = appTitle("Inicio", "Home");
 
@@ -73,6 +74,24 @@ export default async function InstitutionHomePage() {
   const profileCompletion = Math.round(profileFields.filter(Boolean).length / profileFields.length * 100);
 
   const cardCls = "rounded-xl border border-fm-border bg-white";
+
+  // Resumen de «Propuestas» de esta institución: un solo recorrido de interesados.
+  const { data: myOpps } = await admin.from("opportunities").select("id, status").eq("institution_id", institution.id);
+  const oppIds = (myOpps ?? []).map((o: any) => o.id);
+  const publishedCount = (myOpps ?? []).filter((o: any) => o.status === "published").length;
+  const [{ count: oppViews }, { data: oppInterestRows }] = oppIds.length
+    ? await Promise.all([
+        admin.from("opportunity_views").select("faculty_id", { count: "exact", head: true }).in("opportunity_id", oppIds),
+        admin.from("opportunity_interests").select("seen_at").in("opportunity_id", oppIds),
+      ])
+    : [{ count: 0 }, { data: [] as { seen_at: string | null }[] }];
+  const oppInterests = oppInterestRows?.length ?? 0;
+  const oppNew = (oppInterestRows ?? []).filter((r) => !r.seen_at).length;
+  const proposalsText = publishedCount > 0
+    ? null
+    : institutionCanPublish(institution.status)
+      ? t(locale, "Cuéntales a los docentes qué módulos o asignaturas necesitas cubrir y recibe a los que muestran interés.")
+      : t(locale, "Podrás publicar cuando verifiquemos tu institución.");
   const figures = [
     { label: t(locale, "Contactos totales"), value: totalContacts ?? 0, href: "/app/institution/contacts" },
     { label: t(locale, "Contactos este mes"), value: monthlyContacts ?? 0, href: "/app/institution/contacts" },
@@ -131,6 +150,24 @@ export default async function InstitutionHomePage() {
             {t(locale, "Cuenta suspendida")}
           </p>
           <p className="mt-1.5 text-sm text-[#5B6B85]">{t(locale, "Contacta con soporte para más información: support@facultymatch.app")}</p>
+        </div>
+      )}
+
+      {/* ── Propuestas ── */}
+      {!isBlocked && (
+        <div className={`${cardCls} flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center`}>
+          <div>
+            <p className="text-[15px] font-bold text-fm-ink">
+              {publishedCount > 0 ? t(locale, "Tus propuestas") : t(locale, "Publica tu primera propuesta")}
+            </p>
+            <p className="mt-0.5 max-w-[60ch] text-sm text-[#5B6B85]">
+              {proposalsText ?? <>{t(locale, "Publicadas")}: {publishedCount} · {t(locale, "visualizaciones")}: {oppViews ?? 0} · {t(locale, "interesados")}: {oppInterests}{oppNew > 0 && <> ({oppNew} {t(locale, "nuevos")})</>}</>}
+            </p>
+          </div>
+          <Link href="/app/institution/opportunities"
+            className="inline-flex h-10 items-center justify-center rounded-[10px] bg-fm-blue px-5 text-sm font-bold text-white transition-all duration-150 hover:opacity-90 active:scale-[0.97]">
+            {publishedCount > 0 ? t(locale, "Gestionar propuestas") : t(locale, "Nueva propuesta")}
+          </Link>
         </div>
       )}
 

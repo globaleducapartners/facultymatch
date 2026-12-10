@@ -5,11 +5,11 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { UNESCO_FIELDS } from "@/lib/unesco-fields";
 import { unescoLabel } from "@/lib/unesco-en";
 import { CONTRACT_TYPES, MODALITIES, type Opportunity } from "@/lib/opportunities";
+import { UI } from "@/lib/opportunities-ui";
 import { saveOpportunity, type SaveState } from "./actions";
 
-const field =
-  "w-full px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-100 focus:bg-white focus:ring-2 focus:ring-fm-blue focus:border-transparent outline-none transition-all text-sm font-medium";
-const label = "text-xs font-bold text-gray-500 ml-1";
+const field = UI.input;
+const label = UI.label;
 
 export function OpportunityForm({ opportunity, canPublish }: { opportunity?: Opportunity; canPublish: boolean }) {
   const { t, locale } = useI18n();
@@ -18,7 +18,7 @@ export function OpportunityForm({ opportunity, canPublish }: { opportunity?: Opp
   const isPublished = o?.status === "published";
 
   return (
-    <form action={action} className="bg-white rounded-2xl border border-gray-100 p-6 space-y-5 max-w-3xl">
+    <form action={action} className={`${UI.card} max-w-3xl space-y-5 p-6`}>
       {o && <input type="hidden" name="id" value={o.id} />}
 
       <div className="space-y-1.5">
@@ -83,37 +83,35 @@ export function OpportunityForm({ opportunity, canPublish }: { opportunity?: Opp
         </div>
       </div>
 
-      <p className="text-xs text-gray-500 font-medium">
+      <p className={UI.muted}>
         {t("Los docentes que pulsen «Me interesa» te llegarán aquí, con su perfil y los datos de contacto que hayan indicado en él.")}
       </p>
 
       {state?.error && (
-        <p role="alert" className="text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">
-          {t(state.error)}
-        </p>
+        <p role="alert" className={UI.error}>{t(state.error)}</p>
       )}
 
       <div className="flex flex-wrap gap-3 pt-1">
         {isPublished ? (
           <button type="submit" name="intent" value="save" disabled={pending}
-            className="px-5 py-2.5 rounded-xl bg-fm-blue text-white text-sm font-bold disabled:opacity-60">
+            className={UI.primary}>
             {t("Guardar cambios")}
           </button>
         ) : (
           <>
             <button type="submit" name="intent" value="publish" disabled={pending || !canPublish}
-              className="px-5 py-2.5 rounded-xl bg-fm-blue text-white text-sm font-bold disabled:opacity-50">
+              className={UI.primary}>
               {t("Publicar")}
             </button>
             <button type="submit" name="intent" value="save" disabled={pending}
-              className="px-5 py-2.5 rounded-xl border border-gray-200 bg-white text-fm-navy text-sm font-bold disabled:opacity-60">
+              className={`${UI.secondary} h-10 px-5`}>
               {t("Guardar borrador")}
             </button>
           </>
         )}
       </div>
       {!canPublish && !isPublished && (
-        <p className="text-xs font-semibold text-amber-700">{t("Podrás publicar cuando verifiquemos tu institución.")}</p>
+        <p className={UI.muted}>{t("Podrás publicar cuando verifiquemos tu institución.")}</p>
       )}
     </form>
   );

@@ -64,7 +64,7 @@ const adminItems = [
   { label: "Ajustes",                   href: "/control/settings",     icon: Settings },
 ];
 
-export function Sidebar({ activeMode }: { activeMode?: string | null } = {}) {
+export function Sidebar({ activeMode, badges = {} }: { activeMode?: string | null; badges?: Record<string, number> } = {}) {
   const pathname = usePathname();
   const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
@@ -189,6 +189,12 @@ export function Sidebar({ activeMode }: { activeMode?: string | null } = {}) {
                       className={cn("flex-shrink-0 ml-0.5", isActive ? "text-white" : "text-white/60")}
                     />
                     <span className="flex-1">{t(item.label as Phrase)}</span>
+                    {badges[item.href] > 0 && (
+                      <span className="ml-auto rounded-md bg-white/15 px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums leading-none text-white"
+                        aria-label={String(badges[item.href])}>
+                        {badges[item.href]}
+                      </span>
+                    )}
                   </Link>
                 </div>
               );

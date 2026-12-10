@@ -371,6 +371,7 @@ function RowsSection() {
           bullets={[
             t("Área de conocimiento, acreditación ANECA e idioma de impartición"),
             t("Modalidad, disponibilidad real y tipo de perfil"),
+            t("Publica propuestas docentes y recibe a quienes muestran interés"),
           ]}
           href={href("/institutions")}
           cta={t("Acceder al directorio →")}

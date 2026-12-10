@@ -5,6 +5,7 @@ import { Topbar } from "@/components/topbar";
 import { I18nProvider } from "@/lib/i18n/context";
 import { HtmlLang } from "@/components/layout/HtmlLang";
 import { userLocale } from "@/lib/i18n";
+import { navBadges } from "@/lib/opportunities-server";
 import type { Metadata } from "next";
 
 // Título de pestaña en el idioma de la cuenta; cada pantalla pone el suyo
@@ -43,13 +44,15 @@ export default async function DashboardLayout({
     verification_status: profile?.verification_status || "pending",
   };
 
+  const badges = await navBadges(user.id, displayProfile.active_mode ?? displayProfile.role);
+
   return (
     <I18nProvider locale={locale}>
     <HtmlLang locale={locale} />
     <div className="h-dvh bg-[#F4F7FC] flex flex-col">
       <Topbar key={locale} user={{ id: user.id, email: user.email }} profile={displayProfile} />
       <div className="flex flex-1 min-h-0 overflow-hidden">
-        <Sidebar activeMode={displayProfile.active_mode ?? displayProfile.role} />
+        <Sidebar activeMode={displayProfile.active_mode ?? displayProfile.role} badges={badges} />
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             {children}

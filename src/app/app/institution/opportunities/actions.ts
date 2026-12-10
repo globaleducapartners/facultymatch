@@ -2,11 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifyFacultyOfNewProposal } from "@/lib/opportunities-notify";
 import { createAdminClient, getCurrentUser } from "@/lib/supabase-server";
 import { UNESCO_FIELDS } from "@/lib/unesco-fields";
 import {
   CONTRACT_TYPES, MAX_ACTIVE_OPPORTUNITIES, MODALITIES,
-  getOwnInstitution, institutionCanPublish, todayISO,
+  getOwnInstitution, institutionCanPublish, isExpired,
 } from "@/lib/opportunities";
 import type { Phrase } from "@/lib/i18n";
 
@@ -74,7 +76,7 @@ export async function saveOpportunity(_prev: SaveState, formData: FormData): Pro
     if (!institutionCanPublish(institution.status)) {
       return { error: "Podrás publicar cuando verifiquemos tu institución." };
     }
-    if (deadline && deadline < todayISO()) return { error: "La fecha límite ya ha pasado." };
+    if (isExpired({ deadline: deadline || null })) return { error: "La fecha límite ya ha pasado." };
     if (current?.status !== "published" && (await activeCount(admin, institution.id, current?.id)) >= MAX_ACTIVE_OPPORTUNITIES) {
       return { error: "Has llegado al máximo de propuestas publicadas. Cierra alguna para publicar otra." };
     }
@@ -94,13 +96,19 @@ export async function saveOpportunity(_prev: SaveState, formData: FormData): Pro
     row.closed_at = null;
   }
 
+  // Primera publicación (nunca publicada antes): se avisa a los docentes que encajan.
+  const firstPublication = intent === "publish" && current?.status !== "published" && !current?.published_at;
+  let savedId = current?.id;
+
   if (current) {
     const { error } = await admin.from("opportunities").update(row).eq("id", current.id);
     if (error) { console.error("[opportunities] update", error.message); return { error: "No hemos podido guardar los cambios. Inténtalo de nuevo." }; }
   } else {
-    const { error } = await admin.from("opportunities").insert({ ...row, institution_id: institution.id });
+    const { data: created, error } = await admin.from("opportunities").insert({ ...row, institution_id: institution.id }).select("id").single();
     if (error) { console.error("[opportunities] insert", error.message); return { error: "No hemos podido guardar la propuesta. Inténtalo de nuevo." }; }
+    savedId = created?.id;
   }
+  if (firstPublication && savedId) after(() => notifyFacultyOfNewProposal(admin, savedId!));
 
   revalidatePath("/app/institution/opportunities");
   redirect("/app/institution/opportunities?ok=" + (intent === "publish" ? "published" : "saved"));
@@ -128,11 +136,12 @@ export async function changeOpportunity(formData: FormData): Promise<void> {
   const now = new Date().toISOString();
   if (action === "publish" || action === "reopen") {
     if (!institutionCanPublish(institution.status)) back("?error=unverified");
-    if (opp!.deadline && opp!.deadline < todayISO()) back("?error=expired");
+    if (isExpired(opp!)) back("?error=expired");
     if ((await activeCount(admin, institution.id, id)) >= MAX_ACTIVE_OPPORTUNITIES) back("?error=limit");
     await admin.from("opportunities")
       .update({ status: "published", published_at: opp!.published_at ?? now, closed_at: null, updated_at: now })
       .eq("id", id);
+    if (!opp!.published_at) after(() => notifyFacultyOfNewProposal(admin, id));
   } else if (action === "close") {
     await admin.from("opportunities").update({ status: "closed", closed_at: now, updated_at: now }).eq("id", id);
   } else if (action === "delete") {

@@ -13,6 +13,7 @@ import AiImproveCard from "@/components/profile/AiImproveCard";
 import { formatDateTZ, formatDateTimeTZ } from "@/lib/utils";
 import { t, userLocale, type Phrase } from "@/lib/i18n";
 import { appTitle } from "@/lib/i18n/page-title";
+import { openProposalsForFaculty } from "@/lib/opportunities-server";
 
 export const generateMetadata = appTitle("Inicio", "Home");
 
@@ -157,6 +158,15 @@ export default async function EducatorDashboard() {
 
   const cardCls = "rounded-xl border border-fm-border bg-white";
 
+  // Anuncio de «Propuestas»: solo aparece cuando hay propuestas abiertas.
+  let openProposals: { fits: boolean }[] = [];
+  try {
+    openProposals = facultyProfile ? await openProposalsForFaculty(facultyProfile as any) : [];
+  } catch (e) {
+    console.error("[faculty/home] proposals", e);
+  }
+  const proposalsFit = openProposals.filter((o) => o.fits).length;
+
   return (
     <div className="space-y-6 pb-20 lg:pb-0">
 
@@ -174,6 +184,25 @@ export default async function EducatorDashboard() {
           <Link href="/app/faculty/profile">{progress === 100 ? t(locale, "Editar perfil") : t(locale, "Completar perfil")}</Link>
         </Button>
       </div>
+
+      {/* ── Propuestas de instituciones ── */}
+      {openProposals.length > 0 && (
+        <div className={`${cardCls} flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center`}>
+          <div>
+            <p className="text-[15px] font-bold text-fm-ink">
+              {t(locale, "Propuestas de instituciones")}
+            </p>
+            <p className="mt-0.5 max-w-[60ch] text-sm text-[#5B6B85]">
+              {t(locale, "Propuestas abiertas")}: {openProposals.length}
+              {proposalsFit > 0 && <> · {t(locale, "Encajan con tu área")}: {proposalsFit}</>}
+              {verificationStatus !== "verificado" && <> · {t(locale, "Para mostrar interés, tu perfil debe estar verificado.")}</>}
+            </p>
+          </div>
+          <Button asChild className="h-10 rounded-[10px] bg-fm-blue px-5 font-bold text-white hover:opacity-90">
+            <Link href="/app/faculty/opportunities">{t(locale, "Ver propuestas")}</Link>
+          </Button>
+        </div>
+      )}
 
       {/* ── Onboarding sin terminar ── */}
       {facultyProfile?.onboarding_status !== "completed" && verificationStatus !== "verificado" && (

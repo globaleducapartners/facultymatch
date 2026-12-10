@@ -1,13 +1,14 @@
 import { notFound, redirect } from "next/navigation";
+import { after } from "next/server";
 import Link from "next/link";
-import { Eye, Users } from "lucide-react";
 import { createAdminClient, getCurrentUser } from "@/lib/supabase-server";
-import { contractLabel, getOwnInstitution, type Opportunity } from "@/lib/opportunities";
+import { getOwnInstitution, opportunityMeta, type Opportunity } from "@/lib/opportunities";
 import { sharedContact } from "@/lib/faculty-contact";
-import { t, tv, userLocale } from "@/lib/i18n";
+import { t, userLocale } from "@/lib/i18n";
 import { unescoLabel } from "@/lib/unesco-en";
 import { appTitle } from "@/lib/i18n/page-title";
 import { ReplyButton } from "./ReplyButton";
+import { UI } from "@/lib/opportunities-ui";
 
 export const generateMetadata = appTitle("Propuesta", "Proposal");
 
@@ -45,35 +46,34 @@ export default async function InstitutionOpportunityDetail({ params }: { params:
   // Al abrir la pantalla quedan vistos; los que eran nuevos se marcan en esta carga.
   const unseenIds = rows.filter((r: any) => !r.seen_at).map((r: any) => r.id);
   if (unseenIds.length) {
-    await admin.from("opportunity_interests").update({ seen_at: new Date().toISOString() }).in("id", unseenIds);
+    after(async () => {
+      await admin.from("opportunity_interests").update({ seen_at: new Date().toISOString() }).in("id", unseenIds);
+    });
   }
 
-  const contract = contractLabel(o.contract_type);
-  const meta = [o.area ? unescoLabel(locale, o.area) : null, tv(locale, o.modality), contract ? t(locale, contract) : null,
-    [o.city, o.country].filter(Boolean).join(", ") || null, o.start_period].filter(Boolean).join(" · ");
+  const meta = opportunityMeta(o, locale, { startPeriod: true, area: (a) => unescoLabel(locale, a) });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20 lg:pb-0">
       <div>
-        <Link href="/app/institution/opportunities" className="text-sm font-bold text-fm-blue">← {t(locale, "Propuestas")}</Link>
-        <div className="flex flex-wrap items-start justify-between gap-3 mt-2">
+        <Link href="/app/institution/opportunities" className={UI.link}>← {t(locale, "Propuestas")}</Link>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold text-fm-navy">{o.title}</h1>
-            {meta && <p className="text-gray-500 font-medium mt-1">{meta}</p>}
+            <h1 className={UI.h1}>{o.title}</h1>
+            {meta && <p className={UI.sub}>{meta}</p>}
           </div>
-          <Link href={`/app/institution/opportunities/${o.id}/edit`} className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-bold text-fm-navy">{t(locale, "Editar")}</Link>
+          <Link href={`/app/institution/opportunities/${o.id}/edit`} className={UI.secondary}>{t(locale, "Editar")}</Link>
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4 max-w-md">
-        <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-3"><Eye className="text-gray-400" size={20} /><div><p className="text-2xl font-extrabold text-fm-navy">{viewCount ?? 0}</p><p className="text-xs font-semibold text-gray-500">{t(locale, "visualizaciones")}</p></div></div>
-        <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-3"><Users className="text-gray-400" size={20} /><div><p className="text-2xl font-extrabold text-fm-navy">{rows.length}</p><p className="text-xs font-semibold text-gray-500">{t(locale, "interesados")}</p></div></div>
-      </div>
+      <p className={UI.muted}>
+        {viewCount ?? 0} {t(locale, "visualizaciones")} · {rows.length} {t(locale, "interesados")}
+      </p>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold text-fm-navy">{t(locale, "Docentes interesados")}</h2>
+        <h2 className={UI.h2}>{t(locale, "Docentes interesados")}</h2>
         {rows.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-sm text-gray-500 font-medium">
+          <div className={`${UI.card} p-6 ${UI.muted}`}>
             {o.status === "published"
               ? t(locale, "Todavía nadie ha mostrado interés. Los docentes que encajan ven la propuesta en su panel.")
               : t(locale, "Esta propuesta no está publicada, así que aún no recibe interesados.")}
@@ -86,31 +86,33 @@ export default async function InstitutionOpportunityDetail({ params }: { params:
               const c = sharedContact(f);
               const isNew = !r.seen_at;
               const hasContact = c.email || c.phone || c.whatsapp || c.linkedin;
+              const name = u?.full_name || f?.full_name || t(locale, "Docente");
               return (
-                <div key={r.id} className="bg-white rounded-2xl border border-gray-100 p-5 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
+                <div key={r.id} className={`${UI.card} space-y-3 p-5`}>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="font-bold text-fm-navy">{u?.full_name || f?.full_name || t(locale, "Docente")}
-                        {isNew && <span className="ml-2 text-xs font-bold text-white bg-fm-blue rounded-full px-2 py-0.5">{t(locale, "Nuevo")}</span>}
+                      <p className="text-[15px] font-bold text-fm-ink">
+                        {name}
+                        {isNew && <span className="ml-2 text-sm font-semibold text-fm-blue">{t(locale, "Nuevo")}</span>}
                       </p>
-                      {f?.headline && <p className="text-sm text-gray-500 font-medium">{f.headline}</p>}
-                      <p className="text-xs text-gray-400 font-semibold mt-0.5">{new Date(r.created_at).toLocaleDateString(locale === "en" ? "en-GB" : "es-ES")}</p>
+                      {f?.headline && <p className={UI.muted}>{f.headline}</p>}
+                      <p className={`${UI.muted} mt-0.5`}>{new Date(r.created_at).toLocaleDateString(locale === "en" ? "en-GB" : "es-ES")}</p>
                     </div>
-                    <div className="shrink-0 flex flex-wrap items-center justify-end gap-2">
-                      <Link href={`/app/faculty/${r.faculty_id}`} className="px-3 py-1.5 rounded-lg text-xs font-bold border border-gray-200 text-fm-navy hover:bg-gray-50">{t(locale, "Ver perfil")}</Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/app/faculty/${r.faculty_id}`} className={UI.secondary}>{t(locale, "Ver perfil")}</Link>
                       {o.status !== "removed" && (
-                        <ReplyButton facultyId={r.faculty_id} facultyName={u?.full_name || f?.full_name || t(locale, "Docente")}
-                          institutionId={institution.id} opportunityId={o.id} alreadyReplied={repliedTo.has(r.faculty_id)} />
+                        <ReplyButton facultyId={r.faculty_id} facultyName={name} institutionId={institution.id}
+                          opportunityId={o.id} alreadyReplied={repliedTo.has(r.faculty_id)} />
                       )}
                     </div>
                   </div>
-                  {r.message && <p className="text-sm text-gray-700 bg-gray-50 rounded-xl px-4 py-3 whitespace-pre-line">{r.message}</p>}
+                  {r.message && <p className="whitespace-pre-line border-l-2 border-fm-border pl-4 text-sm text-fm-ink">{r.message}</p>}
                   {hasContact ? (
-                    <p className="text-sm font-medium text-gray-600 break-words">
+                    <p className={`${UI.muted} break-words`}>
                       {[c.email, c.phone, c.whatsapp && `WhatsApp ${c.whatsapp}`, c.linkedin].filter(Boolean).join(" · ")}
                     </p>
                   ) : (
-                    <p className="text-xs font-semibold text-gray-400">{t(locale, "Este docente prefiere ser contactado desde la plataforma. Pulsa «Responder» para escribirle.")}</p>
+                    <p className={UI.muted}>{t(locale, "Este docente prefiere ser contactado desde la plataforma. Pulsa «Responder» para escribirle.")}</p>
                   )}
                 </div>
               );
@@ -120,8 +122,8 @@ export default async function InstitutionOpportunityDetail({ params }: { params:
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-xl font-bold text-fm-navy">{t(locale, "Descripción")}</h2>
-        <p className="bg-white rounded-2xl border border-gray-100 p-5 text-sm text-gray-700 whitespace-pre-line">{o.description}</p>
+        <h2 className={UI.h2}>{t(locale, "Descripción")}</h2>
+        <p className={`${UI.card} whitespace-pre-line p-5 text-sm text-fm-ink`}>{o.description}</p>
       </section>
     </div>
   );
